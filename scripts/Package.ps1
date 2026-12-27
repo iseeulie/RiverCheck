@@ -74,14 +74,14 @@ if ($Signed) {
     }
 }
 foreach ($name in @(
-    'README.md', 'README.en.md', 'docs/testing.md', 'docs/signing.md', 'docs/updates.md',
-    'docs/preview.png', 'docs/preview-dark.png', 'data/catalog.tsv'
+    'README.md', 'README.ru.md', 'docs/testing.md', 'docs/signing.md', 'docs/updates.md',
+    'docs/preview.png', 'docs/preview-dark.png', 'docs/preview-tabs.png', 'data/catalog.tsv', 'data/repository.txt'
 )) {
     $desktop[$name] = Read-PackageFile $name
 }
 $tabs = [ordered]@{}
 foreach ($name in @(
-    'manifest.json', 'popup.html', 'popup.css', 'popup.mjs', 'scan.mjs', 'services.json',
+    'manifest.json', 'popup.html', 'popup.css', 'popup.mjs', 'locales.mjs', 'scan.mjs', 'services.json',
     'icons/16.png', 'icons/32.png', 'icons/64.png', 'icons/256.png', 'README.md'
 )) {
     $tabs[$name] = Read-PackageFile "extension/$name"

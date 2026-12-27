@@ -125,6 +125,7 @@ namespace RiverCheck
         {
             return new Rule { Level = level, Title = I18n.Display(title), Why = I18n.Display(why) };
         }
+        internal static bool IsVpn(Proc p) { return Vpn.Pattern.IsMatch(Name(p)) || Vpn.Pattern.IsMatch((p.Product ?? "").Trim()); }
         public static Rule Match(Proc p)
         {
             string n = Name(p), path = Location(p), product = (p.Product ?? "").Trim();

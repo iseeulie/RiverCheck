@@ -1,77 +1,75 @@
-name: "Ошибка распознавания / Detection issue"
-description: "Пропуск, ложная отметка или неверная группа / Missed detection, false positive or wrong group"
+name: "Detection issue"
+description: "Missed detection, false positive or wrong group"
 title: "[Detection] "
 body:
   - type: markdown
     attributes:
       value: |
-        **Заявка публичная.** Используйте только общедоступное название программы или вымышленный пример. Не прикладывайте отчёты, логи, снимки экрана, пути, PID, адреса и заголовки реальных вкладок, имена игроков и данные аккаунтов. Это касается и заголовка заявки.
-
         **This issue is public.** Use a public product name or a synthetic example. Omit reports, logs, screenshots, file paths, PIDs, real tab titles and URLs, player names and account details, including in the issue title.
   - type: input
     id: version
     attributes:
-      label: "Версия RiverCheck и базы / RiverCheck and catalog versions"
-      description: "Если версия базы не показана, укажите только версию программы или расширения. / If the catalog version is unavailable, enter the app or extension version only."
+      label: "RiverCheck and catalog versions"
+      description: "If the catalog version is unavailable, enter the app or extension version only."
       placeholder: "1.0.0-rc.1 / 2026122701"
     validations:
       required: true
   - type: dropdown
     id: platform
     attributes:
-      label: "Система / System"
+      label: "System"
       options:
         - "Windows 10 x64"
         - "Windows 11 x64"
-        - "Другая / Other"
+        - "Other"
     validations:
       required: true
   - type: dropdown
     id: surface
     attributes:
-      label: "Где возникла ошибка / Affected view"
+      label: "Affected view"
       options:
-        - "Приложения / Applications"
-        - "Процессы / Processes"
-        - "Вкладки в приложении / Desktop tab scan"
-        - "Расширение браузера / Browser extension"
+        - "Applications"
+        - "Processes"
+        - "Desktop tab scan"
+        - "Browser extension"
     validations:
       required: true
   - type: dropdown
     id: kind
     attributes:
-      label: "Что произошло / What happened"
+      label: "What happened"
       options:
-        - "Пропущено / Missed detection"
-        - "Ложная отметка / False positive"
-        - "Неверная категория или баллы / Incorrect category or score"
-        - "Неверная группировка / Incorrect grouping"
+        - "Missed detection"
+        - "False positive"
+        - "Incorrect label or category"
+        - "Incorrect grouping"
     validations:
       required: true
   - type: input
     id: sample
     attributes:
-      label: "Публичное название или тестовый пример / Public name or synthetic example"
+      label: "Public name or synthetic example"
       placeholder: "Zeno – study"
     validations:
       required: true
   - type: input
     id: outcome
     attributes:
-      label: "Что показано и чего вы ожидали / Actual and expected result"
-      description: "Достаточно двух отметок или чисел. / Two labels or numbers are enough."
-      placeholder: "Без отметки → Проверить / Unmarked → Review"
+      label: "Actual and expected result"
+      description: "Use the labels shown in the app or extension."
+      placeholder: "Unknown → Close"
     validations:
       required: true
   - type: input
     id: steps
     attributes:
-      label: "Как повторить на тестовых данных / Steps using test data"
-      description: "Для вкладок можно указать браузер и его версию. / For tabs, you may include the browser name and version."
+      label: "Steps using test data"
+      description: "For tabs, you may include the browser name and version."
   - type: checkboxes
     id: privacy
     attributes:
-      label: "Перед отправкой / Before submitting"
+      label: "Before submitting"
       options:
-        - label: "Я проверил заголовок и поля. В заявке нет личных данных и вложений. / I checked the title and fields. This issue contains no personal data or attachments."
+        - label: "I checked the title and fields. This issue contains no personal data or attachments."
           required: true

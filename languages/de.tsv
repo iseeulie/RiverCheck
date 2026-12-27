@@ -1,0 +1,250 @@
+001	RiverCheck ist bereits geöffnet. Wechsle mit Alt + Tab zum Fenster.
+002	Prozesse
+003	Markiert
+004	Auto · 15 s
+005	Aktualisieren
+006	Bericht
+007	Schließen
+008	Prüfen
+009	Behalten
+010	Unbekannt
+011	Textbericht speichern
+012	Name oder PID
+013	Name
+014	Aktion
+015	Task-Manager  ↗
+016	Drücke Strg + Umschalt + Esc.
+017	Task-Manager
+018	RiverCheck beenden
+019	Prozesse werden erfasst…
+020	Lokale Prüfung
+021	Beende RiverCheck vor dem Spiel.
+022	Liste veraltet
+023	Aktualisierung fehlgeschlagen.
+024	Geschlossen
+025	Geöffnet
+026	Neu gestartet
+027	Stand um
+028	Der Pokerclient läuft bereits. Beende die Prüfung und schließe RiverCheck.
+029	Beende RiverCheck vollständig, bevor du spielst.
+030	Prozesse:
+031	. Verfügbare DLL-Listen:
+032	Tabs werden geprüft…
+033	Tabs konnten nicht erfasst werden. Prüfe die Browserfenster manuell.
+034	Apps
+035	Tabs
+036	Änderungen
+037	Browser
+038	Zeit
+039	Starte rechts die separate Tab-Prüfung
+040	Hier siehst du, welche Apps du geöffnet oder geschlossen hast
+041	Keine Markierungen im Bericht der Erweiterung
+042	Keine Treffer
+043	Browser-Tabs
+044	Prüfe die zugänglichen Tab-Titel. Sie bleiben im Arbeitsspeicher und erscheinen in keinem Bericht.
+045	Private Fenster können enthalten sein und einzelne Tabs fehlen. Nutze RiverCheck Tabs für die Domainprüfung. Automatisch werden nur Prozesse aktualisiert.
+046	Prüfung läuft…
+047	Tab-Titel prüfen
+048	Tab-Titel erneut prüfen
+049	Schließe zuerst den Pokerclient.
+050	Liste leeren
+051	Was hat sich geändert?
+052	App auswählen
+053	Vergleicht aufeinanderfolgende Prüfungen innerhalb dieser Sitzung.
+054	Wähle eine Zeile, um Begründung und Prozessnamen zu sehen.
+055	um
+056	·   Zum Zeitpunkt des Ereignisses
+057	Wenn die Zuordnung stimmt, schließe den Tab im Browser und prüfe erneut.
+058	Dieser Prozess hat eine Python-Bibliothek geladen.
+059	Prüfe die Symbole neben der Uhr. Falls die App noch läuft, beende sie über das Menü ihres Symbols.
+060	Erinnerung entfernen
+061	Vor dem Spiel prüfen
+062	Lokale Erinnerung für diese App speichern
+063	Prüfe die Zugriffsrechte für den Ordner RiverCheck in LocalAppData.
+064	Erinnerung konnte nicht gespeichert werden
+065	Prozesse ·
+066	·   Fenster
+067	Dateipfade
+068	Dateipfad nicht verfügbar.
+069	Die Hinweise helfen bei der manuellen Prüfung. Keine Markierung garantiert, dass eine App erlaubt ist.
+070	. Geprüfte DLL-Listen:
+071	Der Bericht enthält keine Tab-Titel oder Dateipfade. Beende RiverCheck vor dem Spiel vollständig.
+072	LAUFENDE APPS
+073	ÄNDERUNGEN ZWISCHEN DEN PRÜFUNGEN
+074	ALLE PROZESSE AUSSER DIESER RIVERCHECK-INSTANZ
+075	App-Namen und PIDs können persönliche Daten enthalten. Prüfe den Bericht vor der Weitergabe. Du entscheidest, was du schließt.
+076	App-Namen und PIDs aufnehmen? Wähle „Nein“, um nur die Anzahl pro Kategorie zu speichern.
+077	Enthält App-Namen und PIDs. Vor dem Teilen prüfen.
+078	Nur Zusammenfassung
+079	Textbericht (*.txt)|*.txt
+080	Bericht gespeichert
+081	Bericht konnte nicht gespeichert werden
+082	Geprüfte Signatur ·
+083	Firma laut Datei ·
+084	Keine eingebettete Signatur gefunden.
+085	Die Signatur konnte offline nicht geprüft werden.
+086	Signatur nicht geprüft.
+087	Bibliotheken ·
+088	Eine geladene Bibliothek sagt nichts darüber aus, ob ihre Funktionen genutzt werden.
+089	Elternprozess ·
+090	Unterprozesse ·
+091	Die Zahlen beziehen sich nur auf Apps. Tabs werden nicht mitgezählt.
+092	Aus RiverCheck Tabs importieren
+093	Öffne eine JSON-Datei aus der Erweiterung, um die bisherige Liste zu ersetzen.
+094	Wähle eine lokale JSON-Datei aus RiverCheck Tabs mit maximal 64 KB.
+095	Importiert. Tabs insgesamt:
+096	. Ohne Markierung:
+097	. Exportiere die Daten für eine neue Prüfung erneut.
+098	Unbekannter Dienst
+099	Die Erweiterung hat ein Poker-Tool erkannt. Schließe die zugehörigen Tabs vor dem Spiel.
+100	Prüfe diese Tabs manuell. Der Bericht der Erweiterung enthält nur Dienstnamen und Anzahlen.
+101	Die Erweiterung konnte diese Tabs nicht zuordnen. Sieh sie dir im Browser an.
+102	Import
+103	Einstellungen und Updates
+104	Browser konnte nicht geöffnet werden.
+105	Einstellungen
+106	Dunkler Modus
+107	Regelkatalog ·
+108	Prüfe den Katalog und die App-Version bei Bedarf auf GitHub. App- und Tab-Listen bleiben auf deinem PC.
+109	Diese Version unterstützt Updates über eine lokale TSV-Datei.
+110	GitHub prüfen
+111	TSV importieren
+112	Zurücksetzen
+113	Versionen auf GitHub  ↗
+114	Erkennungsfehler melden  ↗
+115	Fertig
+116	Download
+117	Vorgang fehlgeschlagen.
+118	Mitgelieferten Katalog wiederherstellen? Heruntergeladene Regelupdates werden entfernt.
+119	Die Markierungen
+120	Speichere deine Arbeit und beende die App vor dem Spiel.
+121	Prüfe die aktiven Funktionen manuell.
+122	Zu wenig Hinweise. Lass Systemprozesse weiterlaufen.
+123	Prüfe die Einstellungen und die Regeln deiner Pokerplattform.
+124	Falsche oder fehlende Markierung? Gib im öffentlichen GitHub-Formular nur Dienstnamen und erwartete Markierung an. Es wird kein Bericht angehängt.
+125	Die Einstellungen gelten nur für diese Sitzung.
+126	Stand der Tab-Titel. Prüfe erneut, um die Liste zu aktualisieren.
+127	Solver und Rechner
+128	Speichere deine Berechnungen und beende die App, bevor du die Lobby öffnest. Solche Tools können während einer Hand Spielzüge vorschlagen.
+129	Statistiken und HUD
+130	Beende den Tracker und deaktiviere die Einblendungen am Tisch. Prüfe, ob die Aufzeichnung der Hände gestoppt wurde.
+131	Tischverwaltung
+132	Prüfe die Anordnung der Tische. Schalte die automatische Platzwahl, Gegnerauswahl und automatisierte Spielzüge aus.
+133	KI-Assistent
+134	Speichere deine Arbeit und beende den Assistenten. Teile keine laufenden Hände oder Bilder des Tisches.
+135	Prüfe deine Tabs auf Strategiecharts, Trainer, Solver und KI-Tools. RiverCheck liest keine Seiteninhalte.
+136	Chats und Anrufe
+137	Prüfe die Bildschirmfreigabe und den Zuschauerzugriff. Besprich während einer Hand keine anstehenden Spielzüge.
+138	VPN und Proxy
+139	Prüfe deine Verbindung und die Standortvorgaben. Eine laufende App allein zeigt nicht, ob der Datenverkehr über ein VPN läuft.
+140	Maus und Tastatur
+141	Prüfe das Profil und den internen Gerätespeicher. Deaktiviere Spielmakros und automatische Klickfolgen.
+142	Pokertrainer
+143	Schließe den Trainer und alle Strategiecharts vor dem Spiel. Prüfe auch offene Lernseiten.
+144	Pokerautomatisierung
+145	Der Name deutet auf automatisierte Spielzüge oder Live-Hilfe hin. Prüfe die Funktionen und beende die App vor dem Spiel.
+146	Prüfe das laufende Skript. Speichere deine Arbeit und stoppe es, falls du es nicht mehr brauchst.
+147	Makros und Autoklicker
+148	Prüfe Skripte und Tastenkürzel. Stoppe automatische Klicks, Tastenfolgen und automatisierte Spielzüge.
+149	Fernzugriff
+150	Prüfe die aktiven Verbindungen. Beende vor dem Spiel die Fernansicht und Fernsteuerung.
+151	Bildschirmaufnahme
+152	Prüfe, ob eine Aufnahme oder ein Livestream läuft. Beende unnötige Tischaufnahmen und Bildschirmfreigaben.
+153	Einblendungen und Wiederholungen
+154	Prüfe die Einblendungen am Tisch. Deaktiviere unnötige Widgets, Aufnahmen und Sofortwiederholungen.
+155	Virtuelle Umgebung
+156	Prüfe, wo der Client läuft und ob das Spielen in einer virtuellen Maschine oder einem Emulator erlaubt ist.
+157	YASB-Leiste
+158	Die Leiste kann eingebettetes Python nutzen. Wenn du ohne Python spielen möchtest, beende sie über ihr Menü.
+159	App-Dienst
+160	Dieser Dienst kann unabhängig von der Chat-App laufen. Prüfe die App selbst und lass den Dienst weiterlaufen.
+161	Eingebettetes Python
+162	Eine Python-Bibliothek ist geladen. Um ohne Python zu spielen, speichere deine Arbeit und beende die App.
+163	Skripte und Befehle
+164	Prüfe, was der Prozess macht. Stoppe Skripte, die Tische analysieren oder das Spiel steuern.
+165	App-Fenster
+166	Keine passende Regel. Prüfe das Fenster auf Live-Hilfe und Strategiecharts.
+167	Sonstiger Prozess
+168	Kein passender Name. Lass unbekannte Systemprozesse weiterlaufen.
+169	Codex-Sandbox-Dienst
+170	Editor
+171	Eingabeaufforderung
+172	Datei-Explorer
+173	Kein bekannter aktiver VPN-Adapter gefunden.
+174	Aktive Adapter mit VPN-Merkmalen:
+175	Status der VPN-Adapter nicht verfügbar.
+176	Diese App steht auf deiner persönlichen Prüfliste. Entscheide selbst, ob du sie vor dem Spiel schließt.
+177	Eine Python-Bibliothek ist geladen. Prüfe Erweiterungen und Skripte der App. Um ohne Python zu spielen, speichere deine Arbeit und beende die App.
+178	Geladene Bibliothek
+179	Erkanntes Modul
+180	. Prüfe seine Funktion. Eine geladene Bibliothek belegt nicht, dass ihre Funktionen aktiv sind.
+181	Die Dateibeschreibung stimmt überein. Prüfe, was das Programm macht.
+182	Mögliche Pokeranalyse
+183	Mögliches KI-Tool
+184	Das Modell erkannte „
+185	“ und „
+186	“. Prüfe, ob das Tool Live-Hilfe anbietet.
+187	Der Titel passt zu Zeno Solver. Schließe den Analyse-Tab vor dem Spiel und prüfe erneut.
+188	Pokeranalyse
+189	Der Titel passt zu einem Poker-Tool. Schließe vor dem Spiel alle Tabs mit Berechnungen oder Übungen.
+190	Der Name deutet auf ein Poker-Tool hin. Prüfe, ob Berechnungen oder Übungen laufen.
+191	Der Name entspricht einem KI-Dienst. Prüfe, ob ein Chat geöffnet ist, und schließe ihn vor dem Spiel.
+192	Tab
+193	Der Titel lässt sich nicht eindeutig zuordnen. Der Seiteninhalt wurde nicht geprüft.
+194	Yandex Browser
+195	Browserfenster:
+196	, geprüft:
+197	. Verfügbare Titel:
+198	Zugriffsfehler:
+199	Prüflimit erreicht.
+200	Übersprungene Titel:
+201	Es können Tabs fehlen, insbesondere in minimierten Fenstern.
+202	Bei der Prüfung waren keine Browserfenster zugänglich.
+203	Der Browser bearbeitet noch die letzte Anfrage.
+204	Die Prüfung der Browserfenster konnte nicht gestartet werden.
+205	Treffer im lokalen Katalog. Prüfe den Zweck und die aktiven Funktionen dieser App oder dieses Tabs.
+206	Kein Repository eingerichtet. Importiere eine TSV-Datei.
+207	Im Katalog steht keine neuere App-Version.
+208	Updates konnten nicht geprüft werden. Der aktuelle Katalog wurde beibehalten.
+209	Import fehlgeschlagen. Prüfe das TSV-Format, den lokalen Pfad und die Zugriffsrechte. Der aktuelle Katalog wurde beibehalten.
+210	Mitgelieferter Katalog wiederhergestellt
+211	Der Cache konnte nicht gelöscht werden. Der aktuelle Katalog wurde beibehalten.
+212	Persönliche Erinnerung
+213	Du hast diese App zur Prüfung vor dem Spiel markiert.
+214	Ohne Namen
+215	Verknüpfter Prozess
+216	Diese App startete
+217	. Prüfe diesen Unterprozess separat. Der Zusammenhang allein belegt keinen Verstoß.
+218	Allgemein
+219	Sprache
+220	Sprache auswählen
+221	Gilt für die Desktop-App. Die Sprache der Erweiterung wählst du in ihrem Menü.
+222	Fenster schließen
+223	Dieses Fenster schließen?
+224	Speichere zuerst deine Arbeit. RiverCheck fordert das Fenster zum Schließen auf. Die App kann im Infobereich weiterlaufen.
+225	Schließen angefordert. Prüfe, ob du zum Speichern aufgefordert wirst.
+226	Der ausgewählte Prozess läuft nicht mehr.
+227	Fenster noch geöffnet. Speichere deine Arbeit oder schließe es manuell.
+228	Die App läuft noch im Hintergrund.
+229	Geschlossen und geprüft.
+230	Dieses Fenster lässt sich hier nicht schließen. Nutze das Menü der App.
+231	Schließe den Tab über RiverCheck Tabs oder im Browser. Der Desktop-Bericht enthält keine aktuellen Tab-IDs.
+232	Installierte Apps
+233	Öffne die Windows-Einstellungen, um eine App selbst zu deinstallieren.
+234	Öffnet die Windows-Einstellungen. Es wird nichts automatisch entfernt.
+235	Schließen fehlgeschlagen. Nutze das Menü der App.
+236	Ergebnis wird geprüft…
+237	Anfrage gesendet
+238	Läuft noch
+239	Nicht verfügbar
+240	Läuft nicht mehr
+241	App-Aktionen
+242	Wähle unter „Prozesse“ einen Prozess aus, um sein Fenster zu schließen.
+243	Kein neuerer Katalog. Aktive Version
+244	Katalog aktualisiert auf
+245	RiverCheck {0} ist verfügbar.
+246	Sprache wählen
+247	App-Einstellungen öffnen
+248	Zuerst prüfen
+249	Öffne die Erweiterung, um einzelne Tabs zu schließen.
+250	Ein aktiver Pokerclient wurde erkannt. Beende RiverCheck vor dem Spiel.

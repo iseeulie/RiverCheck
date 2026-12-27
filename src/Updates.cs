@@ -27,7 +27,7 @@ namespace RiverCheck
         static readonly Regex Sections = new Regex(@"\s+[–—\-:]\s+|[|·•»›]");
         static readonly string Repository = ReadRepository();
 
-        static string Say(bool english, string ru, string en) { return english ? en : ru; }
+        static string Say(bool english, string ru, string en) { return english ? I18n.Translate(en) : ru; }
 
         // Only the executable's embedded resource selects the repository.
         internal static string RepositoryId(string value)
@@ -330,7 +330,7 @@ namespace RiverCheck
                 bool changed = Local.Database.Install(bytes);
                 reported = latest;
                 return Installed(changed, english) + " " + (NewRelease
-                    ? Say(english, "Доступна версия RiverCheck " + latest + ".", "RiverCheck " + latest + " is available.")
+                    ? String.Format(CultureInfo.InvariantCulture, Say(english, "Доступна версия RiverCheck {0}.", "RiverCheck {0} is available."), latest)
                     : Say(english, "Более новой версии приложения в базе нет.", "The catalog lists no newer app version."));
             }
             catch (Exception)

@@ -1,37 +1,37 @@
-# Подпись будущих выпусков RiverCheck
+# Signing a RiverCheck release
 
-Текущий выпуск RiverCheck распространяется **без цифровой подписи**. Этот шаг предназначен для издателя будущего выпуска. Обычная сборка, тесты и само приложение его не запускают.
+The current pre-release ships **without a publisher signature**. This optional step is for future releases. The app, standard build and tests never run it.
 
-## Что подготовить
+## Requirements
 
-- Windows x64 с PowerShell 5.1 или новее и Microsoft SignTool из Windows SDK.
-- Действующий сертификат подписи кода в личном хранилище текущего пользователя `Cert:\CurrentUser\My`. Издателю нужен доступ к закрытому ключу через его поставщика, например аппаратный токен. Храните ключ, PIN и пароли вне репозитория.
-- Доступ к службе меток времени DigiCert. Во время подписания скрипт обращается к `http://timestamp.digicert.com`. Проверка доверия Windows также может использовать сеть.
+- Windows x64, PowerShell 5.1 or later and Microsoft SignTool from the Windows SDK.
+- A valid code-signing certificate in the current user's personal store, `Cert:\CurrentUser\My`. The publisher needs access to the private key through its provider, for example a hardware token. Keep private keys, PINs and passwords out of the repository.
+- Access to the DigiCert timestamp service at `http://timestamp.digicert.com`. Windows trust checks may also use the network.
 
-## Подготовка и проверка
+## Select the certificate
 
-В корне проверенной копии исходников выполните `.\build.cmd` и `.\test.cmd`. Продолжайте только после успешного завершения обеих команд. Просмотрите подходящие сертификаты и выберите отпечаток своего издателя.
+Run `.\build.cmd` and `.\test.cmd` from a reviewed copy of the source tree. Continue only after both succeed. List the available certificates and select the publisher's thumbprint.
 
 ```powershell
 Get-ChildItem -Path Cert:\CurrentUser\My -CodeSigningCert |
     Select-Object Subject, Thumbprint, NotAfter, HasPrivateKey
-$thumbprint = Read-Host 'Отпечаток сертификата'
+$thumbprint = Read-Host 'Certificate thumbprint'
 .\scripts\Sign.ps1 -Thumbprint $thumbprint -WhatIf
 ```
 
-Команда с `-WhatIf` показывает назначение операции. Она не использует ключ и не проверяет наличие сертификата или SDK. Для подписи выбранной сборки выполните отдельную команду.
+The `-WhatIf` preview shows the target. It leaves the key untouched and skips certificate and SDK checks. To sign the selected build, run the following command.
 
 ```powershell
 .\scripts\Sign.ps1 -Thumbprint $thumbprint
 ```
 
-По умолчанию скрипт ищет x64-версию SignTool в стандартной папке Windows SDK. Если SDK находится в другом месте, передайте параметр `-SignToolPath` с полным путём к `signtool.exe`. Скрипт проверяет подпись Microsoft у инструмента. Параметр `/sha1` выбирает сертификат по отпечатку. Для подписи файла и метки времени RFC 3161 используются `/fd SHA256` и `/td SHA256`.
+The script looks for the x64 version of SignTool in the default Windows SDK directory and checks its Microsoft signature. For a custom installation, supply the full path to `signtool.exe` with `-SignToolPath`. The `/sha1` option selects a certificate by thumbprint. The file digest and RFC 3161 timestamp use `/fd SHA256` and `/td SHA256`.
 
-## Результат
+## Verify the result
 
-Скрипт подписывает временную копию `bin\RiverCheck.exe`. Он проверяет все подписи командой `signtool verify /pa /all /v /tw`, затем сверяет статус `Valid`, отпечаток подписанта и наличие сертификата службы меток времени через `Get-AuthenticodeSignature`. Предупреждение SignTool тоже останавливает выпуск.
+The script signs a temporary copy of `bin\RiverCheck.exe` and runs `signtool verify /pa /all /v /tw`. It then uses `Get-AuthenticodeSignature` to verify the `Valid` status, the signer's thumbprint and the presence of a timestamp certificate. A SignTool warning stops the signing process.
 
-После успешных проверок готовый файл появится в `bin\signed\RiverCheck.exe`. Исходная сборка остаётся без изменений. Скрипт выводит SHA-256 подписанного файла, не перезаписывает предыдущий выпуск и ничего не публикует. Вычисляйте контрольную сумму распространяемого архива после упаковки подписанного файла.
+After verification, find the signed executable in `bin\signed\RiverCheck.exe`. The original build remains unchanged. The script prints the signed file's SHA-256 digest, preserves any earlier signed build and publishes nothing.
 
 ```powershell
 Get-AuthenticodeSignature -LiteralPath .\bin\signed\RiverCheck.exe |
@@ -39,4 +39,6 @@ Get-AuthenticodeSignature -LiteralPath .\bin\signed\RiverCheck.exe |
 Get-FileHash -LiteralPath .\bin\signed\RiverCheck.exe -Algorithm SHA256
 ```
 
-Описание параметров есть в документации [Microsoft SignTool](https://learn.microsoft.com/en-us/windows/win32/seccrypto/signtool) и [Get-AuthenticodeSignature](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.security/get-authenticodesignature?view=powershell-5.1). [DigiCert](https://docs.digicert.com/en/software-trust-manager/code-signing/sign-with-third-party-signing-tools/windows-applications/sign-authenticode-files-with-signtool-using-ksp-library.html) приводит пример подписи по отпечатку с меткой времени.
+Run `.\scripts\Package.ps1 -Signed` to include the verified executable in the release. Check the final archive against its generated checksum before distribution.
+
+For the command options, see [Microsoft SignTool](https://learn.microsoft.com/en-us/windows/win32/seccrypto/signtool) and [Get-AuthenticodeSignature](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.security/get-authenticodesignature?view=powershell-5.1). [DigiCert](https://docs.digicert.com/en/software-trust-manager/code-signing/sign-with-third-party-signing-tools/windows-applications/sign-authenticode-files-with-signtool-using-ksp-library.html) provides an example using a certificate thumbprint and a timestamp.

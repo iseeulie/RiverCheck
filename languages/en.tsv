@@ -1,0 +1,250 @@
+001	RiverCheck is already open. Switch to it with Alt + Tab.
+002	Processes
+003	Flagged
+004	Auto · 15 s
+005	Refresh
+006	Report
+007	Close
+008	Review
+009	Keep
+010	Unknown
+011	Save a text report
+012	Name or PID
+013	Name
+014	Action
+015	Task Manager  ↗
+016	Press Ctrl + Shift + Esc.
+017	Task Manager
+018	Exit RiverCheck
+019	Reading processes…
+020	Local check
+021	Exit RiverCheck before playing.
+022	Snapshot out of date
+023	Refresh failed.
+024	Closed
+025	Opened
+026	Restarted
+027	Snapshot at
+028	Client already running. Finish the check and exit.
+029	Exit RiverCheck completely before you start playing.
+030	Processes:
+031	. DLL lists available:
+032	Checking tabs…
+033	Could not read tabs. Check browser windows manually.
+034	Apps
+035	Tabs
+036	Changes
+037	Browser
+038	Time
+039	Start a separate tab check on the right
+040	Apps you open or close will appear here
+041	No flags in the extension report
+042	No matches
+043	Browser tabs
+044	Check accessible tab titles here. Titles stay in memory and are omitted from reports.
+045	This can include private windows and miss some tabs. For domain matching, use RiverCheck Tabs. Refresh checks processes only.
+046	Checking…
+047	Check tab titles
+048	Check titles again
+049	Close the poker client first.
+050	Clear list
+051	What changed
+052	Choose an app
+053	Compares consecutive snapshots during this session only.
+054	Select a row for the reason and process names.
+055	at
+056	·   At the time of the event
+057	If this matches, close the tab in your browser and check again.
+058	This process has a Python library loaded.
+059	Check the tray next to the clock. If the app is still running, quit from its tray menu.
+060	Remove reminder
+061	Flag before playing
+062	Save a local reminder for this app
+063	Check permissions for the RiverCheck folder in LocalAppData.
+064	Could not save reminder
+065	Processes ·
+066	·   window
+067	File paths
+068	File path unavailable.
+069	These are suggestions for manual review. No label guarantees that an app is allowed.
+070	. DLL lists checked:
+071	Tab titles and paths are omitted. Exit RiverCheck completely before playing.
+072	RUNNING APPLICATIONS
+073	CHANGES BETWEEN SNAPSHOTS
+074	ALL PROCESSES EXCEPT THIS INSTANCE OF RIVERCHECK
+075	App names and PIDs may be personal. Review before sharing. You decide what to close.
+076	Include app names and PIDs? Choose No for counts only.
+077	Includes app names and PIDs. Review before sharing.
+078	Summary only
+079	Text report (*.txt)|*.txt
+080	Report saved
+081	Could not save report
+082	Verified signature ·
+083	Company in file ·
+084	No embedded signature found.
+085	Signature could not be verified offline.
+086	Signature not checked.
+087	Libraries ·
+088	A loaded library does not prove its functions are in use.
+089	Parent ·
+090	Children ·
+091	Counts refer to applications only. Tabs are excluded.
+092	Import from RiverCheck Tabs
+093	Open a JSON file from the extension to replace the previous list.
+094	Choose a local RiverCheck Tabs JSON file up to 64 KB.
+095	Imported. Total tabs:
+096	. Unflagged:
+097	. Re-export for a fresh check.
+098	Unidentified service
+099	The extension recognized a poker tool. Close the matching tabs before playing.
+100	Check these tabs manually. The extension report contains only service names and counts.
+101	The extension could not classify these tabs. Inspect them in your browser.
+102	Import
+103	Settings and updates
+104	Could not open your browser.
+105	Settings
+106	Dark mode
+107	Rule catalog ·
+108	Check the catalog and app version on GitHub on demand. App and tab lists stay on your PC.
+109	This build supports updates from a local TSV file.
+110	Check GitHub
+111	Import TSV
+112	Reset
+113	GitHub releases  ↗
+114	Report a detection issue  ↗
+115	Done
+116	Get
+117	Operation failed.
+118	Restore the built-in catalog? Downloaded rule updates will be removed.
+119	Reading the results
+120	Save your work and quit before playing.
+121	Check active features manually.
+122	Limited evidence. Leave system processes running.
+123	Check settings and the rules where you play.
+124	Wrong or missing label? Share only the service name and expected label in the public GitHub form. No report is attached.
+125	Settings will last for this session only.
+126	Title snapshot. Check again to refresh.
+127	Solvers and calculators
+128	Save your calculations and quit before opening the lobby. These tools may suggest decisions during a hand.
+129	Statistics and HUD
+130	Exit the tracker and turn off table overlays. Check that hand collection has stopped.
+131	Table management
+132	Check layout features. Turn off automatic seating, opponent selection and actions on your behalf.
+133	AI assistant
+134	Save your work and exit the assistant. Keep live hands and table images private.
+135	Check for charts, trainers, solvers and AI tools in your tabs. RiverCheck does not inspect page content.
+136	Chat and calls
+137	Check screen sharing and viewer access. Avoid discussing live decisions during a hand.
+138	VPN and proxy
+139	Check your connection and location restrictions. A running app alone cannot confirm whether traffic goes through a VPN.
+140	Mouse and keyboard
+141	Check your profile and onboard memory. Disable gameplay macros and repeated clicks.
+142	Poker trainer
+143	Close the trainer and any strategy charts. Check open study pages as well.
+144	Poker automation
+145	The name suggests automation or live advice. Check what it does and quit before playing.
+146	Check the running script. Save your work and stop it if you no longer need it.
+147	Macros and clickers
+148	Check scripts and hotkeys. Stop automatic clicks, keystroke sequences and actions on your behalf.
+149	Remote access
+150	Check active connections. End remote viewing and control sessions before playing.
+151	Screen capture
+152	Check for recordings or live streams. Stop unnecessary table capture and screen sharing.
+153	Overlays and replays
+154	Check overlays on the table. Turn off unnecessary widgets, recording and instant replays.
+155	Virtual environment
+156	Check where the client runs and whether play in a VM or emulator is allowed.
+157	YASB bar
+158	The bar may use embedded Python. To play without Python, exit via its menu.
+159	Application service
+160	This service can run separately from the chat app. Check the app itself and leave the service running.
+161	Embedded Python
+162	A Python library is loaded. To play without Python, save your work and quit the app.
+163	Scripts and commands
+164	Check what the process does. Stop scripts that analyze tables or control play.
+165	Application window
+166	No matching rule. Check the window for live assistance and charts.
+167	Other process
+168	No matching name. Leave unfamiliar system processes running.
+169	Codex Sandbox service
+170	Notepad
+171	Command Prompt
+172	File Explorer
+173	No matching active VPN adapter found.
+174	Active VPN-like adapters:
+175	VPN adapter status unavailable.
+176	This app is on your personal checklist. Decide whether to close it before playing.
+177	A Python library is loaded. Check app extensions and scripts. To play without Python, save your work and quit the app.
+178	Loaded library
+179	Detected module
+180	. Check what it does. Loading a library does not establish that its features are active.
+181	The file description matched. Check what this program does.
+182	Possible poker analysis
+183	Possible AI tool
+184	Model matched “
+185	” and “
+186	”. Check whether it provides live advice.
+187	The title matches Zeno Solver. Close the study tab before playing and check again.
+188	Poker analysis
+189	The title matches a poker tool. Close any calculations or training tabs before playing.
+190	The name resembles a poker tool. Check for active calculations or training.
+191	The name matches an AI service. Check for an open chat and close it before playing.
+192	Tab
+193	The title has no clear match. Page content was not inspected.
+194	Yandex Browser
+195	Browser windows:
+196	, checked:
+197	. Available titles:
+198	Access errors:
+199	Check limit reached.
+200	Skipped titles:
+201	Some tabs may be missing, especially in minimized windows.
+202	No accessible browser windows in the snapshot.
+203	The browser is still responding to the last check.
+204	Could not start checking browser windows.
+205	Local catalog match. Check the purpose and active features of this app or tab.
+206	No repository is configured. Import a TSV file instead.
+207	The catalog lists no newer app version.
+208	Could not check for updates. The current catalog was kept.
+209	Import failed. Check the TSV format, local path and file access. The current catalog was kept.
+210	Restored the bundled catalog
+211	Could not delete the cache. The current catalog was kept.
+212	Personal reminder
+213	You marked this app for a check before playing.
+214	Unnamed
+215	Related process
+216	This app started
+217	. Check this child process separately. The link alone does not imply a violation.
+218	General
+219	Language
+220	Choose your language
+221	Applies to the desktop app. Choose the extension language in its popup.
+222	Close window
+223	Close this window?
+224	Save your work first. RiverCheck will ask this window to close. The app may stay in the system tray.
+225	Window close requested. Check for a save prompt.
+226	The selected process is no longer running.
+227	Window still open. Save your work or close it manually.
+228	The app is still running in the background.
+229	Closed and checked.
+230	This window cannot be closed here. Use the app’s own menu.
+231	Close the tab in RiverCheck Tabs or in the browser. The desktop report has no live tab IDs.
+232	Installed apps
+233	Open Windows Settings to uninstall an app yourself.
+234	This opens Windows Settings. Nothing will be removed automatically.
+235	Close request failed. Use the app’s own menu.
+236	Checking the result…
+237	Request sent
+238	Still running
+239	Unavailable
+240	No longer running
+241	App actions
+242	Select one process under Processes to close its window.
+243	No newer catalog. Active version
+244	Catalog updated to
+245	RiverCheck {0} is available.
+246	Choose a language
+247	Open app settings
+248	Review first
+249	Open the extension to close individual tabs.
+250	An active client was detected. Exit RiverCheck before playing.

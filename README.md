@@ -1,49 +1,60 @@
 # RiverCheck
 
-[English](README.en.md) · [Выпуски](https://github.com/iseeulie/RiverCheck/releases) · [Сообщить о пропуске или ошибке](https://github.com/iseeulie/RiverCheck/issues/new?template=detection.yml)
+[Download for Windows](https://github.com/iseeulie/RiverCheck/releases/download/v1.0.0-rc.1/RiverCheck-1.0.0-rc.1-win-x64.zip) · [Browser extension](https://github.com/iseeulie/RiverCheck/releases/download/v1.0.0-rc.1/RiverCheck-1.0.0-rc.1-tabs.zip) · [Russian guide](README.ru.md) · [Report a detection issue](https://github.com/iseeulie/RiverCheck/issues/new?template=detection.yml)
 
-RiverCheck помогает перед покерной сессией найти открытые солверы, тренажёры, ИИ-помощники, скрипты и другие программы, которые стоит проверить. Работает локально в Windows. Приложение объясняет каждую рекомендацию. Какие программы и вкладки закрывать, решаете вы.
+RiverCheck helps poker players review running apps and open browser tabs before a session. It looks for solvers, training tools, AI assistants, scripts and other tools on your Windows computer. It explains its findings and leaves every decision to you.
 
-**1.0.0-rc.1** — предварительный выпуск для Windows 10 и 11 x64 с .NET Framework 4.8. Исполняемый файл пока не подписан издателем. В выпуске есть контрольные суммы SHA-256.
+**1.0.0-rc.1** is a pre-release for Windows 10 and 11 x64 with .NET Framework 4.8. The executable is unsigned. The release includes SHA-256 checksums.
 
-![Список приложений и объяснение отметки на тестовых данных](docs/preview.png)
+![Running apps and an explanation of a solver recommendation](docs/preview.png)
 
-## Перед первой игрой
+The app starts in English. In **Settings → Language**, choose English, German, Spanish, Brazilian Portuguese or Russian, then select **Done**. Use **General** for dark mode and catalog updates. The extension has its own language selector.
 
-1. Скачайте `RiverCheck-1.0.0-rc.1-win-x64.zip` из [выпуска](https://github.com/iseeulie/RiverCheck/releases/tag/v1.0.0-rc.1). Распакуйте и запустите `RiverCheck.exe` с обычными правами до открытия игрового клиента. Установка не нужна.
-2. В разделе **Приложения** выберите строку. Справа появятся причина, имена процессов, доступные сведения об издателе, библиотеках и связанных процессах. **Процессы** показывает отдельные записи, включая фоновые и системные. Поиск работает по имени и PID. «С отметками» оставляет красные и оранжевые строки.
-3. В **Вкладках** нажмите **Проверить заголовки** или импортируйте отчёт расширения. Для Zeno Solver достаточно заголовка «Zeno – study». Одно слово «Zeno» слишком неоднозначно.
-4. Сохраните работу и вручную закройте ненужные программы. **Обновить** делает новый снимок процессов. При включённом автообновлении список обновляется каждые 15 секунд, пока окно не свёрнуто. **Изменения** показывает появившиеся и исчезнувшие приложения, а также перезапуски между снимками. Вкладки проверьте повторно отдельно.
-5. Нажмите **Выйти из RiverCheck** и закройте всплывающее окно расширения перед игрой. RiverCheck не устанавливает службу, автозапуск или значок в трее. Расширение остаётся установленным до удаления, фонового сканирования у него нет.
+## Before you play
 
-## Как понимать рекомендации
+1. Download `RiverCheck-1.0.0-rc.1-win-x64.zip` from the [release](https://github.com/iseeulie/RiverCheck/releases/tag/v1.0.0-rc.1), extract it and start `RiverCheck.exe` as a standard user before opening a poker client. No installation required.
+2. Select a row in **Apps** for an explanation, process names, available publisher information, modules and related processes. **Processes** lists separate records, including background and system processes. Search by name or PID. **Flagged** shows red and orange results.
+3. Under **Tabs**, use **Check tab titles** or import a report from the extension. For example, “Zeno – study” identifies Zeno Solver. “Zeno” alone is ambiguous.
+4. Save your work. Quit apps yourself or select **Close window** and confirm the individual window. Click **Refresh** for a new snapshot. Auto refresh checks processes every 15 seconds while the window is not minimized. **Changes** shows which apps appeared, disappeared or restarted between snapshots. Check tabs again separately.
+5. **Exit RiverCheck** and close the extension popup before you play. The app installs no background service, startup entry or tray icon. The extension stays installed until you remove it. It runs no background scans.
 
-| Отметка | Что делать |
+## Window and tab controls
+
+- **Close window** sends a normal close request to one eligible window after confirmation. Check the executable, PID and location. An app can prompt you to save, minimize to the tray or stay open. The app checks again and shows the outcome. A request in **Changes** does not establish that an app exited. There is no force-quit or bulk action.
+- When a group has multiple eligible processes, choose one under **Processes**. Unavailable actions may indicate a background process, an inaccessible window or a protected program. The app excludes known poker clients, VPNs, Windows components and its own process. It rechecks the process identity and ownership before sending a request.
+- **Installed apps** opens Windows Settings. You choose what to uninstall there. RiverCheck does not remove files.
+- To close an eligible background tab, open **RiverCheck Tabs**, run a scan and expand the matching service. Check the window and tab number. Select **Close…** and confirm. Active, pinned and other [protected tabs](extension/README.md#closing-a-tab) must be closed manually. To close only one tab, avoid closing the browser window. The desktop app never closes tabs from a title or an imported report.
+
+## Reading the results
+
+| Label | Suggested action |
 | --- | --- |
-| 🔴 Закрыть | Сохраните расчёты и выйдите из распознанного покерного инструмента до игры. |
-| 🟠 Проверить | Уточните назначение. Это может быть ИИ, Python, макрос, захват экрана, удалённый доступ или совпадение по косвенным признакам. |
-| 🟡 Неизвестно | Данных недостаточно. Проверьте издателя и назначение. Не завершайте незнакомые системные процессы. |
-| 🟢 Оставить | По найденным признакам закрытие обычно не требуется. Проверьте подключение, макросы или демонстрацию экрана, если они есть. |
+| 🔴 Close | Save your work and quit the recognized poker tool before playing. |
+| 🟠 Review | Check what the program does. It might involve AI, Python, macros, screen capture, remote access or an indirect match. |
+| 🟡 Unknown | There is too little evidence. Review the publisher and purpose. Leave unfamiliar system processes running. |
+| 🟢 Keep | No immediate action suggested. Review settings such as screen sharing, macros or network access when relevant. |
 
-Список основан на запущенных приложениях. Профилей покерных румов нет. Сверяйтесь с актуальными правилами своей площадки. Ни один цвет не гарантирует, что программа разрешена или что аккаунт не заблокируют. При обнаружении известного игрового клиента RiverCheck пропускает проверку DLL, очищает результаты вкладок и предупреждает о необходимости выхода. Не все клиенты можно распознать.
+RiverCheck evaluates running software without room profiles. Check the current rules of your poker site. No label guarantees compliance or protection from account restrictions. When a known poker client is detected, the app skips module inspection, clears tab results and asks you to exit. Some clients may go undetected.
 
-## Проверка вкладок
+## Two ways to check tabs
 
-- **Без расширения** приложение по кнопке запрашивает доступные названия вкладок через Windows UI Automation. В списке могут оказаться приватные окна. Часть вкладок, особенно в свёрнутых окнах и недоступных интерфейсах, может отсутствовать. Проверка ограничена 16 окнами, 500 вкладками и примерно 6 секундами ожидания. Некоторые адреса в заголовке заменяются названием знакомого сервиса, остальные отбрасываются.
-- **С расширением** [RiverCheck Tabs](extension/README.md) проверяет домены и заголовки в обычных окнах текущего профиля Chrome, Edge, Brave или Firefox. Папка `extension` уже есть в полном архиве. Для других профилей повторите проверку. Импорт локального JSON заменяет предыдущий список сводкой по сервисам. Повторный экспорт нужен после изменений. В режиме Firefox для разработчика установка временная.
-- Если браузер перестал отвечать или при проверке возникла задержка, прекратите проверку заголовков и проверьте вкладки вручную или через расширение. Никакие страницы для тестирования открывать не требуется.
+- **Desktop check** uses Windows UI Automation to request available tab titles on demand. Private windows may be included. Minimized or inaccessible windows may be incomplete. Limits include 16 windows, 500 tabs and about six seconds of waiting. Some URL-shaped titles are reduced to a known service name. Other addresses are discarded.
+- **[RiverCheck Tabs](extension/README.md)** checks domains and titles in ordinary windows of the current browser profile. The full ZIP contains the `extension` folder for Chrome, Edge, Brave and Firefox. The Firefox developer installation is temporary. Run it separately in other profiles. Importing a local JSON summary replaces previous results. Export again after changes.
+- If the browser is slow or unresponsive, stop using the title check and review tabs manually or via the extension.
 
-## Точность и конфиденциальность
+![Example tab summary in dark mode](docs/preview-tabs.png)
 
-- Правила учитывают имя, продукт, описание, путь, известные модули, доступные связи родителя и потомка. Проверка встроенной подписи использует локальный кэш Windows. Подписант и поле компании в описании файла различаются. Для неизвестных названий работает небольшой наивный байесовский классификатор на примерах из исходного кода. Модель не обучается на пользовательских данных. Возможны пропуски и ложные совпадения.
-- Доступ к дополнительным сведениям ограничен, в частности для системных процессов, других пользователей и защищённых приложений. RiverCheck не определяет, работает ли конкретный скрипт с раздачами, и не читает текст страниц, переписку, историю или пароли. Наличие VPN-адаптера не определяет маршрут трафика.
-- **Отчёт** предлагает сводку по количеству отметок. Подробный файл включает имена программ, PID и изменения. Вкладки и полные пути не включаются в отчёт приложения. У расширения отдельный JSON с названиями сервисов и количеством вкладок. Не прикладывайте личные отчёты к публичным обращениям.
-- В `%LOCALAPPDATA%\RiverCheck` могут храниться язык и тема (`appearance.txt`), личные отметки (`marks.txt`), загруженная база (`catalog.tsv`) и созданный вами список дополнительных EXE (`review.txt`, по одному абсолютному пути в строке). История снимков хранится только в памяти.
-- Телеметрии нет. В настройках доступны русский и английский, тёмная и светлая темы и [ручное обновление базы](docs/updates.md). По кнопке проверки GitHub получает сетевой запрос за файлом базы без списка программ и вкладок. Новую версию EXE пользователь скачивает самостоятельно. Расширение обновляется отдельно. Ссылки на выпуски и форму обратной связи открывают GitHub в браузере.
+## Accuracy and privacy
 
-## Сборка из исходников
+- Rules use names, product descriptions, locations, selected modules and available parent–child links. Windows verifies embedded signatures using its local cache. A verified publisher is distinct from the company named in file metadata. A small naive Bayes classifier uses examples bundled with the source for unfamiliar names. It does not learn from your activity. False positives and missed detections are possible.
+- Protected processes, system services and other user accounts often expose limited information. The app cannot tell whether a script is analyzing hands. It does not read page contents, messages, browsing history or passwords. A network adapter alone cannot confirm VPN routing.
+- **Report** offers a counts-only summary. An optional full report contains app names, process IDs and changes. Desktop reports omit tabs and file paths. While the extension popup is open, it temporarily keeps identifiers, titles and addresses in memory to verify the tab you select. The separate JSON contains recognized service names, categories and counts. Keep personal reports out of public issues.
+- `%LOCALAPPDATA%\RiverCheck` may contain language and theme (`appearance.txt`), personal reminders (`marks.txt`), an updated catalog (`catalog.tsv`) and an optional list of additional executables (`review.txt`, one absolute path per line). Snapshot history stays in memory.
+- No telemetry. Settings include five languages, light and dark themes and [manual catalog updates](docs/updates.md). A manual GitHub check requests a data file without sending app or tab lists. Download new executables and extension versions separately. Release and feedback links open GitHub in your browser.
 
-В корне репозитория на Windows x64 с компилятором .NET Framework 4.8 и WPF запустите следующие команды. Для проверки расширения нужен Node.js 18 или новее.
+## Build from source
+
+Run these commands from the repository root on Windows x64 with the .NET Framework 4.8 compiler and WPF. Extension tests use Node.js 18 or newer.
 
 ```powershell
 .\build.cmd
@@ -52,4 +63,4 @@ node extension/test.mjs
 .\scripts\Package.ps1 -Version 1.0.0-rc.1
 ```
 
-Исполняемый файл появится в `bin`, архивы в `bin\release`. Для ручной проверки используйте [план испытаний](docs/testing.md). [Процедура подписи](docs/signing.md) предназначена для будущих выпусков с сертификатом издателя.
+The executable goes to `bin` and release archives to `bin\release`. See [manual tests](docs/testing.md) and [publisher signing instructions](docs/signing.md).

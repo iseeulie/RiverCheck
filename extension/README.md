@@ -1,38 +1,8 @@
 # RiverCheck Tabs
 
-[English instructions](#english)
+RiverCheck Tabs checks open tabs before a poker session. You can use it independently or export a summary to RiverCheck for Windows.
 
-Разовая локальная проверка вкладок перед игрой. Расширение работает независимо от приложения Windows. Оно ничего не закрывает.
-
-## Установка на компьютере
-
-Распакуйте архив в постоянную папку. Выберите папку с файлом `manifest.json`. Если скачали весь проект, это папка `extension`. Загружайте только проверенные копии. Расширение не публиковалось в магазинах.
-
-| Браузер | Как установить |
-| --- | --- |
-| [Chrome](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world) | Откройте `chrome://extensions`, включите режим разработчика, нажмите «Загрузить распакованное расширение» и выберите папку. |
-| [Edge](https://learn.microsoft.com/en-us/microsoft-edge/extensions/getting-started/extension-sideloading) | Откройте `edge://extensions`, включите режим разработчика, нажмите «Загрузить распакованное расширение» и выберите папку. |
-| [Brave](https://support.brave.app/hc/en-us/articles/360017909112-How-can-I-add-extensions-to-Brave) | Перейдите на `brave://extensions`, включите режим разработчика, нажмите «Загрузить распакованное расширение» и выберите папку. |
-| [Firefox](https://extensionworkshop.com/documentation/develop/temporary-installation-in-firefox/) | Откройте `about:debugging#/runtime/this-firefox`, нажмите «Загрузить временное дополнение» и укажите файл `manifest.json`. После перезапуска Firefox загрузите его снова. Постоянная установка обычной версии Firefox требует подписи Mozilla. |
-
-## Проверка
-
-1. Откройте RiverCheck Tabs из меню расширений и нажмите **Проверить вкладки**. Всплывающее окно можно переключить на английский язык и тёмную тему. Настройки действуют до закрытия окна.
-2. Разверните строку результата. Окна пронумерованы в порядке выдачи браузера, вкладки внутри окна слева направо с единицы. Если окон несколько, номера условны. После перемещения или закрытия вкладок запустите проверку ещё раз.
-3. **Лучше закрыть** отмечает известные покерные инструменты. **Проверить** показывает ИИ, программы связи и совпадения по имени. **Неясно** означает комбинацию ключевых слов или нехватку данных. «Без отметки» означает, что проверка не нашла совпадений. Решение принимаете вы. Содержимое страниц и соблюдение правил проверка не определяет.
-4. При желании нажмите **Сохранить JSON** и импортируйте файл `RiverCheck-tabs.json` в приложение RiverCheck для Windows. В файле есть названия распознанных сервисов, поэтому обратите внимание, кому вы его показываете.
-
-## Данные
-
-Разрешение [tabs](https://developer.chrome.com/docs/extensions/reference/api/tabs) позволяет читать заголовки и адреса открытых вкладок. Браузер может описать это как доступ к истории. Расширение запрашивает список только при нажатии кнопки, в обычных окнах текущего профиля. Оно не читает историю посещений, текст страниц и переписку. Нет фоновой службы, передачи данных по сети и локального хранилища.
-
-Имена и адреса страниц не сохраняются. До закрытия окна доступны категории, фиксированные названия сервисов, причины, позиции вкладок и счётчики. В JSON попадают только версия формата, категории, фиксированные названия и числа. Файл остаётся в загрузках, пока вы его не удалите. Для других профилей и браузеров повторите проверку отдельно.
-
-## English
-
-RiverCheck Tabs performs a one-time local check before a poker session. It works without the Windows application. You decide what to close.
-
-### Desktop installation
+## Desktop installation
 
 Extract the archive to a permanent folder. Choose the directory containing `manifest.json`, named `extension` in the full source package. Use a trusted copy. This build is not listed in any extension store.
 
@@ -43,23 +13,36 @@ Extract the archive to a permanent folder. Choose the directory containing `mani
 | [Brave](https://support.brave.app/hc/en-us/articles/360017909112-How-can-I-add-extensions-to-Brave) | Open `brave://extensions`, enable **Developer mode**, select **Load unpacked**, then choose the directory. |
 | [Firefox](https://extensionworkshop.com/documentation/develop/temporary-installation-in-firefox/) | Open `about:debugging#/runtime/this-firefox`, select **Load Temporary Add-on**, then select `manifest.json`. Repeat after restarting Firefox. Permanent installation on standard Firefox requires Mozilla signing. |
 
-### Checking tabs
+## Checking tabs
 
-1. Open RiverCheck Tabs from the extensions menu. Select **Scan tabs**. Language and theme switches apply only to the current popup.
-2. Expand any result to find its positions. Windows are numbered in the order returned by the browser. Within each window, tabs are numbered from one, left to right. Scan again if you move or close tabs.
-3. **Consider closing** marks known poker tools. **Review** includes AI, communication services and name matches. **Uncertain** means a possible keyword match or limited access. Unmarked tabs have no match. Open a page yourself to verify. The check cannot assess page contents or rule compliance.
-4. Optionally select **Save JSON** and import `RiverCheck-tabs.json` in RiverCheck for Windows. The report identifies matched services, so be mindful when sharing it.
+1. Open **RiverCheck Tabs** and select **Scan tabs**. The initial language is English. Choose English, Deutsch, Español, Português (Brasil) or Русский at the top. Language and theme settings last until the popup closes.
+2. Expand a result to find each matching tab. Windows are numbered in the order returned by the browser. Tab numbers start at one for each window. Scan again after moving tabs. Run a separate check for each profile and browser.
+3. **Consider closing** marks recognized poker tools. **Review** includes AI services, communication tools and name matches. **Uncertain** means limited access or a possible keyword match. Unmarked tabs have no match. This check can miss tools or produce false positives. It cannot determine compliance with any site's rules.
+4. Optionally select **Save JSON** and import `RiverCheck-tabs.json` in RiverCheck for Windows. The report identifies matching services. Review it before sharing.
 
-### Privacy
+## Closing a tab
 
-The [tabs permission](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/API/tabs/query) allows access to titles and addresses of open tabs. Your browser may describe this as access to browsing history. The popup queries regular windows in this profile only when you click Scan. It does not read your history, page contents or messages. There are no background tasks, network requests or persistent add-on storage.
+A scan leaves all tabs open. For an eligible tab, select **Close…** beside its window and tab number. Verify the service name and position, then select **Close this tab** or **Cancel**. Only one tab can be selected. Saving or importing a report never closes a tab.
 
-Page addresses and titles are discarded after classification. The popup holds labels, reasons, positions and counts until closed. The optional download contains just the format version, fixed labels, categories and counts. It remains in Downloads until you delete it. Check each browser and profile separately.
+Save any work first. Unsaved edits may be lost. If you are unsure which tab is listed, cancel and inspect it in the browser.
 
-### Export / Формат
+- **Check manually** means the match relies on a title, keywords or incomplete information. The popup only offers closing for known service domains.
+- **Protected** includes active, pinned, highlighted, audible, muted, hidden, discarded, loading or incomplete tabs. Private tabs are excluded.
+- Immediately before closing, the popup rechecks the tab ID, window, position, URL, title and protection flags. If the tab changed or became unavailable, the extension skips closing it. The browser offers separate operations for reading and closing, so a change in that brief interval remains possible.
+- After each attempt the extension checks the list again. If the refresh fails, check the browser yourself and start a new scan.
+
+## Privacy
+
+The [tabs permission](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/API/tabs/query) provides titles and addresses for open tabs. Your browser may describe this as access to browsing history. The popup requests the tab list on **Scan tabs** and refreshes it after a confirmed close attempt. There are no background tasks, network requests or persistent extension storage. The extension does not inspect page contents, messages or browsing history.
+
+While the popup is open, eligible targets retain their browser identifiers, positions, addresses and titles in memory for verification. A new scan replaces them. Closing the popup clears them. The optional JSON file contains only the format version, fixed service labels, categories and counts. Tab addresses, titles, positions and browser identifiers are excluded. The file remains in Downloads until deleted.
+
+## Sample export
 
 ```json
 {"format":"rivercheck-tabs-v1","total":4,"neutral":1,"items":[{"category":"Close","service":"Zeno Solver","count":1},{"category":"Review","service":"ChatGPT","count":1},{"category":"Unknown","service":"Unidentified","count":1}]}
 ```
 
-Run `node test.mjs` with Node.js 18 or newer for offline tests. The tests use synthetic data and a mock popup. No browser or package installation is needed.
+## Offline tests
+
+From the source directory, run `node extension/test.mjs` with Node.js 18 or newer. Synthetic tests use an in-memory popup and simulated browser calls. They cannot access real tabs.

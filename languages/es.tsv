@@ -1,0 +1,250 @@
+001	RiverCheck ya está abierto. Usa Alt + Tab para volver a la ventana.
+002	Procesos
+003	Marcados
+004	Auto · 15 s
+005	Actualizar
+006	Informe
+007	Cerrar
+008	Revisar
+009	Mantener
+010	Sin identificar
+011	Guardar informe de texto
+012	Nombre o PID
+013	Nombre
+014	Acción
+015	Administrador de tareas  ↗
+016	Pulsa Ctrl + Mayús + Esc.
+017	Administrador de tareas
+018	Salir de RiverCheck
+019	Leyendo procesos…
+020	Comprobación local
+021	Sal de RiverCheck antes de jugar.
+022	Lista desactualizada
+023	No se pudo actualizar.
+024	Cierre
+025	Apertura
+026	Reinicio
+027	Lista de las
+028	El cliente ya está abierto. Termina la revisión y sal.
+029	Cierra RiverCheck por completo antes de empezar a jugar.
+030	Procesos:
+031	. Listas de DLL disponibles:
+032	Revisando pestañas…
+033	No se pudieron leer las pestañas. Revisa el navegador manualmente.
+034	Apps
+035	Pestañas
+036	Cambios
+037	Navegador
+038	Hora
+039	Inicia la revisión de pestañas en el panel derecho
+040	Aquí aparecerán las aplicaciones que abras o cierres
+041	La extensión no ha marcado ninguna pestaña
+042	Sin coincidencias
+043	Pestañas del navegador
+044	Revisa los títulos de pestañas disponibles. Solo se guardan en memoria y se excluyen de los informes.
+045	Pueden aparecer ventanas privadas y faltar algunas pestañas. Para comprobar dominios, usa RiverCheck Tabs. «Actualizar» solo revisa procesos.
+046	Comprobando…
+047	Revisar títulos de pestañas
+048	Volver a revisar títulos
+049	Cierra primero el cliente de póker.
+050	Borrar lista
+051	Cambios detectados
+052	Elige una aplicación
+053	Compara las listas consecutivas de esta sesión.
+054	Selecciona una fila para ver el motivo y los nombres de los procesos.
+055	a las
+056	·   En el momento del cambio
+057	Si la marca es correcta, cierra la pestaña en el navegador y vuelve a comprobarlo.
+058	Este proceso tiene cargada una biblioteca de Python.
+059	Mira los iconos junto al reloj. Si la aplicación sigue activa, sal desde el menú de su icono.
+060	Quitar recordatorio
+061	Marcar antes de jugar
+062	Guardar un recordatorio local para esta aplicación
+063	Revisa los permisos de la carpeta RiverCheck en LocalAppData.
+064	No se pudo guardar el recordatorio
+065	Procesos ·
+066	·   ventana
+067	Rutas de archivos
+068	Ruta de archivo no disponible.
+069	Son recomendaciones para una revisión manual. Ninguna marca garantiza que la aplicación esté permitida.
+070	. Listas de DLL revisadas:
+071	Se omiten los títulos de pestañas y las rutas. Cierra RiverCheck por completo antes de jugar.
+072	APLICACIONES EN EJECUCIÓN
+073	CAMBIOS ENTRE REVISIONES
+074	TODOS LOS PROCESOS SALVO ESTA INSTANCIA DE RIVERCHECK
+075	Los nombres y PID pueden contener datos personales. Revisa el informe antes de compartirlo. Tú decides qué cerrar.
+076	¿Incluir nombres de aplicaciones y PID? Elige «No» para ver solo las cantidades.
+077	Incluye nombres de aplicaciones y PID. Revísalo antes de compartirlo.
+078	Solo resumen
+079	Informe de texto (*.txt)|*.txt
+080	Informe guardado
+081	No se pudo guardar el informe
+082	Firma verificada ·
+083	Empresa según el archivo ·
+084	No se encontró ninguna firma integrada.
+085	No se pudo verificar la firma sin conexión.
+086	Firma sin comprobar.
+087	Bibliotecas ·
+088	Cargar una biblioteca no implica que se estén usando sus funciones.
+089	Proceso principal ·
+090	Procesos secundarios ·
+091	El recuento solo incluye aplicaciones. Se excluyen las pestañas.
+092	Importar de RiverCheck Tabs
+093	Abre un archivo JSON de la extensión para sustituir la lista anterior.
+094	Elige un archivo JSON local de RiverCheck Tabs de hasta 64 KB.
+095	Importación completa. Total de pestañas:
+096	. Sin marcar:
+097	. Vuelve a exportar para actualizar los datos.
+098	Servicio sin identificar
+099	La extensión reconoció una herramienta de póker. Cierra las pestañas correspondientes antes de jugar.
+100	Revisa las pestañas manualmente. El informe de la extensión solo incluye nombres de servicios y cantidades.
+101	La extensión no pudo clasificar estas pestañas. Revísalas en el navegador.
+102	Importación
+103	Ajustes y actualizaciones
+104	No se pudo abrir el navegador.
+105	Ajustes
+106	Modo oscuro
+107	Catálogo de reglas ·
+108	Puedes consultar el catálogo y la versión en GitHub cuando quieras. Las listas de aplicaciones y pestañas permanecen en tu equipo.
+109	Esta versión admite actualizaciones desde un archivo TSV local.
+110	Consultar GitHub
+111	Importar TSV
+112	Restablecer
+113	Versiones en GitHub  ↗
+114	Informar de un error de detección  ↗
+115	Listo
+116	Descargar
+117	No se pudo completar la operación.
+118	¿Restaurar el catálogo original? Se eliminarán las actualizaciones de reglas descargadas.
+119	Cómo leer los resultados
+120	Guarda tu trabajo y sal antes de jugar.
+121	Revisa las funciones activas manualmente.
+122	Faltan datos. Deja activos los procesos del sistema.
+123	Revisa los ajustes y las reglas de la sala.
+124	¿Falta una marca o es incorrecta? En el formulario público de GitHub solo indica el servicio y la marca esperada. No se adjunta ningún informe.
+125	Los ajustes solo se conservarán durante esta sesión.
+126	Lista de títulos. Vuelve a revisarlos para actualizarla.
+127	Solvers y calculadoras
+128	Guarda los cálculos y sal antes de abrir el lobby. Estas herramientas pueden sugerir jugadas durante una mano.
+129	Estadísticas y HUD
+130	Cierra el programa de seguimiento y desactiva las estadísticas sobre la mesa. Comprueba que ya no se registren manos.
+131	Gestión de mesas
+132	Revisa la distribución de mesas. Desactiva la asignación automática de asientos, la selección de rivales y las acciones en tu nombre.
+133	Asistente de IA
+134	Guarda tu trabajo y sal del asistente. No compartas manos en curso ni imágenes de la mesa.
+135	Busca tablas, entrenadores, solvers y herramientas de IA en las pestañas. RiverCheck no lee el contenido de las páginas.
+136	Chat y llamadas
+137	Revisa si compartes pantalla y quién puede verla. Evita comentar decisiones mientras juegas una mano.
+138	VPN y proxy
+139	Comprueba la conexión y las restricciones de ubicación. Que la aplicación esté abierta no confirma que el tráfico pase por una VPN.
+140	Ratón y teclado
+141	Revisa el perfil y la memoria integrada del dispositivo. Desactiva las macros de juego y los clics repetidos.
+142	Entrenador de póker
+143	Cierra el entrenador y las tablas de estrategia. Revisa también las páginas de estudio abiertas.
+144	Automatización de póker
+145	El nombre sugiere automatización o ayuda en tiempo real. Comprueba su función y sal antes de jugar.
+146	Revisa el script en ejecución. Guarda tu trabajo y detenlo si ya no lo necesitas.
+147	Macros y clics automáticos
+148	Revisa los scripts y los atajos de teclado. Detén los clics automáticos, las secuencias de teclas y las acciones en tu nombre.
+149	Acceso remoto
+150	Comprueba las conexiones activas. Finaliza las sesiones de visualización y control remoto antes de jugar.
+151	Captura de pantalla
+152	Comprueba si hay grabaciones o emisiones en directo. Detén las capturas de mesa y el uso compartido de pantalla que no necesites.
+153	Superposiciones y repeticiones
+154	Revisa lo que aparece sobre la mesa. Desactiva los widgets, la grabación y las repeticiones instantáneas que no necesites.
+155	Entorno virtual
+156	Comprueba dónde se ejecuta el cliente y si se permite jugar en una máquina virtual o un emulador.
+157	Barra YASB
+158	La barra puede usar Python integrado. Para jugar sin Python, sal desde su menú.
+159	Servicio de aplicación
+160	Este servicio puede funcionar por separado. Revisa la aplicación de chat y deja el servicio activo.
+161	Python integrado
+162	Hay una biblioteca de Python cargada. Para jugar sin Python, guarda tu trabajo y sal de la aplicación.
+163	Scripts y comandos
+164	Comprueba qué hace el proceso. Detén los scripts que analicen las mesas o jueguen por ti.
+165	Ventana de aplicación
+166	Ninguna regla coincide. Busca ayuda en tiempo real y tablas de estrategia en la ventana.
+167	Otro proceso
+168	El nombre no coincide con el catálogo. Deja activos los procesos del sistema que no reconozcas.
+169	Servicio de Codex Sandbox
+170	Bloc de notas
+171	Símbolo del sistema
+172	Explorador de archivos
+173	No se detectó ningún adaptador de VPN activo conocido.
+174	Adaptadores activos con indicios de VPN:
+175	Estado de los adaptadores de VPN no disponible.
+176	Esta aplicación figura en tu lista personal. Decide si quieres cerrarla antes de jugar.
+177	Hay una biblioteca de Python cargada. Revisa las extensiones y los scripts. Para jugar sin Python, guarda tu trabajo y sal de la aplicación.
+178	Biblioteca cargada
+179	Módulo detectado
+180	. Revisa su función. Una biblioteca cargada no implica que sus funciones estén activas.
+181	Coincide la descripción del archivo. Comprueba qué hace el programa.
+182	Posible análisis de póker
+183	Posible herramienta de IA
+184	El modelo detectó «
+185	» y «
+186	». Comprueba si ofrece ayuda en tiempo real.
+187	El título coincide con Zeno Solver. Cierra la pestaña de estudio antes de jugar y vuelve a comprobarlo.
+188	Análisis de póker
+189	El título coincide con una herramienta de póker. Cierra las pestañas de cálculo o entrenamiento antes de jugar.
+190	El nombre se parece al de una herramienta de póker. Comprueba si hay cálculos o entrenamientos activos.
+191	El nombre coincide con un servicio de IA. Comprueba si hay un chat abierto y ciérralo antes de jugar.
+192	Pestaña
+193	El título no permite identificar la herramienta. No se revisó el contenido de la página.
+194	Navegador Yandex
+195	Ventanas del navegador:
+196	, revisadas:
+197	. Títulos disponibles:
+198	Errores de acceso:
+199	Se alcanzó el límite de revisión.
+200	Títulos omitidos:
+201	Pueden faltar pestañas, sobre todo en ventanas minimizadas.
+202	No había ventanas del navegador accesibles durante la revisión.
+203	El navegador sigue procesando la revisión anterior.
+204	No se pudo iniciar la revisión de las ventanas del navegador.
+205	Coincidencia en el catálogo local. Revisa el uso y las funciones activas de la aplicación o pestaña.
+206	No se ha configurado un repositorio. Importa un archivo TSV.
+207	El catálogo no indica ninguna versión más reciente de la aplicación.
+208	No se pudieron buscar actualizaciones. Se conservó el catálogo actual.
+209	Falló la importación. Comprueba el formato TSV, la ruta local y el acceso al archivo. Se conservó el catálogo actual.
+210	Se restauró el catálogo original
+211	No se pudo borrar la caché. Se conservó el catálogo actual.
+212	Recordatorio personal
+213	Marcaste esta aplicación para revisarla antes de jugar.
+214	Sin nombre
+215	Proceso relacionado
+216	Esta aplicación inició
+217	. Revisa el proceso secundario por separado. Esta relación por sí sola no implica una infracción.
+218	General
+219	Idioma
+220	Elige tu idioma
+221	Se aplica a la aplicación de escritorio. Elige el idioma de la extensión en su ventana emergente.
+222	Cerrar ventana
+223	¿Cerrar esta ventana?
+224	Guarda tu trabajo primero. RiverCheck solicitará el cierre de la ventana. La aplicación puede seguir activa junto al reloj.
+225	Se solicitó el cierre de la ventana. Comprueba si se te pide guardar los cambios.
+226	El proceso seleccionado ya no está en ejecución.
+227	La ventana sigue abierta. Guarda tu trabajo o ciérrala manualmente.
+228	La aplicación sigue en segundo plano.
+229	Cierre confirmado.
+230	Esta ventana no se puede cerrar desde aquí. Usa el menú de la aplicación.
+231	Cierra la pestaña en RiverCheck Tabs o en el navegador. El informe de escritorio no incluye los identificadores de las pestañas abiertas.
+232	Apps instaladas
+233	Abre Configuración de Windows para desinstalar una aplicación manualmente.
+234	Se abrirá Configuración de Windows. No se eliminará nada automáticamente.
+235	Falló la solicitud de cierre. Usa el menú de la aplicación.
+236	Comprobando el resultado…
+237	Solicitud enviada
+238	Sigue activo
+239	No disponible
+240	Ya no está activo
+241	Acciones de la aplicación
+242	Selecciona un proceso en «Procesos» para cerrar su ventana.
+243	El catálogo está al día. Versión activa
+244	Catálogo actualizado a
+245	RiverCheck {0} está disponible.
+246	Elige un idioma
+247	Abrir ajustes de la aplicación
+248	Revisar primero
+249	Abre la extensión para cerrar pestañas individuales.
+250	Se detectó un cliente activo. Sal de RiverCheck antes de jugar.

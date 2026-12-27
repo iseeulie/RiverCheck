@@ -11,7 +11,7 @@ set "MANIFEST="
 if exist "assets\RiverCheck.ico" set "ICON=/win32icon:assets\RiverCheck.ico /resource:assets\RiverCheck.ico,RiverCheck.Icon"
 if exist "app.manifest" set "MANIFEST=/win32manifest:app.manifest"
 
-set "DATA=/resource:extension\services.json,RiverCheck.Services /resource:data\catalog.tsv,RiverCheck.Catalog"
+set "DATA=/resource:languages\en.tsv,RiverCheck.Lang.en /resource:languages\de.tsv,RiverCheck.Lang.de /resource:languages\es.tsv,RiverCheck.Lang.es /resource:languages\pt-BR.tsv,RiverCheck.Lang.pt-BR /resource:extension\services.json,RiverCheck.Services /resource:data\catalog.tsv,RiverCheck.Catalog"
 if exist "data\repository.txt" set "DATA=%DATA% /resource:data\repository.txt,RiverCheck.Repository"
 
 echo Building RiverCheck for Windows x64...

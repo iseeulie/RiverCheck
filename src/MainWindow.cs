@@ -16,7 +16,7 @@ using System.Windows.Threading;
 using Microsoft.Win32;
 using System.Reflection;
 [assembly:AssemblyTitle("RiverCheck")]
-[assembly:AssemblyDescription("Локальная проверка перед покерной сессией")]
+[assembly:AssemblyDescription("Local pre-session checks for poker players")]
 [assembly:AssemblyVersion("1.0.0.0")]
 [assembly:AssemblyInformationalVersion("1.0.0-rc.1")]
 
@@ -66,7 +66,12 @@ namespace RiverCheck
         int tab;
         bool scanning,rendering;
         string detailKey="";
-        class Change {public AppGroup App; public string What; public DateTime At;}
+        class Change {
+            public AppGroup App;
+            public int Kind;
+            public string What {get{return Kind==3?I18n.T("Запрос отправлен","Request sent"):Kind==0?I18n.T("Закрыто","Closed"):Kind==1?I18n.T("Открыто","Opened"):I18n.T("Перезапуск","Restarted");}}
+            public DateTime At;
+        }
         class Row { public BrowserTab Browser; public string Id; public AppGroup Group; public Change Event; }
         static readonly Dictionary<string,Brush> palette=new Dictionary<string,Brush>();
         static Brush Paint(string c)
@@ -232,7 +237,7 @@ namespace RiverCheck
         readonly string warning=I18n.T("Перед игрой выйдите из RiverCheck.","Exit RiverCheck before playing.");
         async Task Scan()
         {
-            if(scanning||readingTabs||optionsOpen)return;
+            if(scanning||readingTabs||closingApp||optionsOpen)return;
             scanning=true;refresh.IsEnabled=false;
             if(tab==2)RenderDetail(true);
             try{
@@ -248,11 +253,11 @@ namespace RiverCheck
                 var before=apps.ToDictionary(a=>a.Key);
                 var after=next.ToDictionary(a=>a.Key);
                 foreach(var a in apps)if(!after.ContainsKey(a.Key))
-                    changes.Insert(0,new Change{App=a,What=I18n.T("Закрыто","Closed"),At=value.At});
+                    changes.Insert(0,new Change{App=a,Kind=0,At=value.At});
                 foreach(var a in next){
                     AppGroup old;
-                    if(!before.TryGetValue(a.Key,out old))changes.Insert(0,new Change{App=a,What=I18n.T("Открыто","Opened"),At=value.At});
-                    else if(!a.Processes.Any(p=>old.Processes.Any(o=>Key(o)==Key(p))))changes.Insert(0,new Change{App=a,What=I18n.T("Перезапуск","Restarted"),At=value.At});
+                    if(!before.TryGetValue(a.Key,out old))changes.Insert(0,new Change{App=a,Kind=1,At=value.At});
+                    else if(!a.Processes.Any(p=>old.Processes.Any(o=>Key(o)==Key(p))))changes.Insert(0,new Change{App=a,Kind=2,At=value.At});
                 }
                 if(changes.Count>250)changes.RemoveRange(250,changes.Count-250);
             }
@@ -266,7 +271,7 @@ namespace RiverCheck
         }
         async Task TabsScan()
         {
-            if(readingTabs||scanning||optionsOpen||snap==null||snap.RoomOpen)return;
+            if(readingTabs||scanning||closingApp||optionsOpen||snap==null||snap.RoomOpen)return;
             readingTabs=true;refresh.IsEnabled=false;stamp.Text=I18n.T("Проверяю вкладки…","Checking tabs…");RenderDetail(false);
             try{
                 var now=await Task.Run(()=>Engine.Scan());
@@ -324,7 +329,7 @@ namespace RiverCheck
                 var grid=GridOf("*","41 * 88 122");grid.Height=tab==1?37:48;
                 Add(grid,Gap(IconFor(group,tab==1?18:23),4,0,8));Add(grid,Gap(One(name,14,Ink,tab!=1),1,0,12),0,1);
                 Add(grid,Gap(One(col,13,Muted),0,0,5),0,2);
-                Add(grid,row.Event==null?Label(Slug(r.Level),Tint(r.Level)):Label(row.Event.What,row.Event.What==I18n.T("Закрыто","Closed")?Accent:Muted),0,3);
+                Add(grid,row.Event==null?Label(Slug(r.Level),Tint(r.Level)):Label(row.Event.What,row.Event.Kind==0?Accent:Muted),0,3);
                 var box=new Border{BorderBrush=Paint("#EEECE6"),BorderThickness=new Thickness(0,0,0,1),Child=grid,Padding=new Thickness(10,0,0,0)};
                 var li=new ListBoxItem{Content=box,Tag=row,ToolTip=name};
                 System.Windows.Automation.AutomationProperties.SetName(li,name+" "+col+" "+Slug(r.Level));
@@ -357,7 +362,7 @@ namespace RiverCheck
                 DetailText(I18n.T("Приложение проверяет доступные заголовки. Они остаются в памяти и не попадают в отчёт.","Check accessible tab titles here. Titles stay in memory and are omitted from reports."));
                 DetailText(I18n.T("В списке могут быть приватные окна и пропуски. Для проверки доменов используйте RiverCheck Tabs. Автообновление касается только процессов.","This can include private windows and miss some tabs. For domain matching, use RiverCheck Tabs. Refresh checks processes only."),12);
                 var check=Btn(readingTabs?I18n.T("Идёт проверка…","Checking…"):browser==null?I18n.T("Проверить заголовки","Check tab titles"):I18n.T("Проверить заголовки снова","Check titles again"),Ink,White);
-                check.IsEnabled=!readingTabs && !scanning && snap!=null && !snap.RoomOpen;check.Click+=async(s,e)=>await TabsScan();Add(details,Gap(check,0,13));
+                check.IsEnabled=!readingTabs && !closingApp && !scanning && snap!=null && !snap.RoomOpen;check.Click+=async(s,e)=>await TabsScan();Add(details,Gap(check,0,13));
                 AddImport();
                 if(snap!=null&&snap.RoomOpen)DetailText(I18n.T("Сначала закройте игровой клиент.","Close the poker client first."),13,"#8A570B");
                 if(browser!=null){DetailText(browserAt.ToString("HH:mm:ss")+"   "+browser.Status,12);
@@ -375,12 +380,13 @@ namespace RiverCheck
             if(row.Event!=null)DetailText(row.Event.What+I18n.T(" в "," at ")+row.Event.At.ToString("HH:mm:ss")+I18n.T("   ·   Состояние на момент события","   ·   At the time of the event"),12,Muted,true);
             DetailText(Slug(rule.Level)+"   ·   "+rule.Title,13,Tint(rule.Level),true,18);
             var reason=Txt(rule.Why,14,Ink);reason.LineHeight=20;Add(details,Gap(reason,0,7));
-            if(row.Browser!=null){if(row.Browser.Pid>0)DetailText(row.Browser.Browser+"   ·   PID "+row.Browser.Pid);if(rule.Level<=Level.Review)DetailText(I18n.T("Если отметка верна, закройте вкладку в браузере и повторите проверку.","If this matches, close the tab in your browser and check again."));detailScroll.ScrollToTop();return;}
+            if(row.Browser!=null){if(row.Browser.Pid>0)DetailText(row.Browser.Browser+"   ·   PID "+row.Browser.Pid);if(rule.Level<=Level.Review)DetailText(I18n.T("Закройте вкладку через RiverCheck Tabs или в браузере. В отчёте нет идентификаторов вкладок.","Close the tab in RiverCheck Tabs or in the browser. The desktop report has no live tab IDs."));detailScroll.ScrollToTop();return;}
             if(g.Processes.Any(p=>p.Python))DetailText(I18n.T("В процессе загружена библиотека Python.","This process has a Python library loaded."),13,"#8A570B",true);
             if(rule.Title.IndexOf("VPN",StringComparison.OrdinalIgnoreCase)>=0)DetailText(I18n.Network(snap.Network),13,Ink,true);
+            if(row.Event==null && !snap.RoomOpen)AppActions(g);
             if(row.Event==null && rule.Level<=Level.Review)
                 DetailText(I18n.T("После выхода проверьте значок рядом с часами. Если программа осталась в списке, закройте её через меню значка.","Check the tray next to the clock. If the app is still running, quit from its tray menu."),13);
-            if(tab==0 && rule.Level!=Level.Close && g.Processes.Any(p=>p.Owned && !Rules.IsRoom(p))){
+            if(tab==0 && !snap.RoomOpen && rule.Level!=Level.Close && g.Processes.Any(p=>p.Owned && !Rules.IsRoom(p))){
                 var personal=Btn(Policy.Marked(g.Key)?I18n.T("Убрать личную отметку","Remove reminder"):I18n.T("Отмечать перед игрой","Flag before playing"),"#F8F7F2",Accent);
                 personal.BorderBrush=Paint("#DDD6C9");personal.MinHeight=32;personal.Padding=new Thickness(11,6,11,6);
                 personal.ToolTip=I18n.T("Сохранить локальную отметку для этой программы","Save a local reminder for this app");

@@ -1,0 +1,175 @@
+using System;
+using System.Diagnostics;
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Security.Principal;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using Microsoft.Win32.SafeHandles;
+
+namespace RiverCheck
+{
+    public enum CloseResult { Sent, Gone, Blocked, Failed }
+
+    // The caller must confirm the individual application with the user first.
+    // Sent means a normal close request was posted. The app can cancel or prompt.
+    public static class AppCloser
+    {
+        const StringComparison IgnoreCase = StringComparison.OrdinalIgnoreCase;
+        const RegexOptions Flags = RegexOptions.CultureInvariant | RegexOptions.IgnoreCase;
+        static readonly Regex SystemName = new Regex(
+            @"\A(?:system|idle|registry|memory compression|secure system|smss|csrss|wininit|winlogon|logonui|services|lsass|lsaiso|svchost|sihost|explorer|dwm|fontdrvhost|runtimebroker|taskhostw?|taskmgr|dllhost|conhost|ctfmon|rdpclip|audiodg|spoolsv|wmiprvse|rundll32|userinit|consent|credentialuibroker|applicationframehost|textinputhost|shellhost|shellexperiencehost|startmenuexperiencehost|searchhost|searchapp|searchui|searchindexer|backgroundtaskhost|systemsettings|lockapp|securityhealth\w*|sechealthui|msmpeng|mssense|nissrv|smartscreen|mpcmdrun|trustedinstaller|tiworker|wudfhost|winlogon)\z", Flags);
+        static readonly Regex Reserved = new Regex(
+            @"rivercheck|vpn|wireguard|mullvad|sota[ _-]?(?:connect|tunnel)|windows[ _-]+(?:defender|security|operating system)|microsoft\.windows\.|защитник windows|безопасность windows|операционная система microsoft", Flags);
+        static readonly Regex Drive = new Regex(@"\A[A-Za-z]:\\", Flags);
+        static readonly string WindowsRoot = Environment.GetFolderPath(Environment.SpecialFolder.Windows).TrimEnd('\\') + "\\";
+        static readonly int Self = SelfId();
+        static int busy;
+
+        static int SelfId() { using (var self = Process.GetCurrentProcess()) return self.Id; }
+        static bool Excluded(string value)
+        {
+            if (String.IsNullOrWhiteSpace(value)) return false;
+            var tag = new Proc { Name = value.Trim() };
+            return SystemName.IsMatch(tag.Name) || Reserved.IsMatch(tag.Name) || Rules.IsRoom(tag) || Rules.IsVpn(tag);
+        }
+
+        // Cheap snapshot predicate for drawing the button. No file or window access.
+        public static bool Eligible(Proc p)
+        {
+            if (p == null || p.Pid <= 4 || p.Pid == Self || !p.Owned || !p.HasWindow ||
+                p.Started <= 0 || String.IsNullOrWhiteSpace(p.Name) || String.IsNullOrEmpty(p.Path)) return false;
+            try
+            {
+                string path = p.Path;
+                if (path.Length >= 260 || !Drive.IsMatch(path) || path.IndexOf(':', 2) >= 0 ||
+                    path.IndexOf('/') >= 0 || !path.Equals(Path.GetFullPath(path), IgnoreCase) ||
+                    !path.EndsWith(".exe", IgnoreCase) || !Path.GetFileNameWithoutExtension(path).Equals(p.Name, IgnoreCase) ||
+                    path.StartsWith(WindowsRoot, IgnoreCase) || path.IndexOf(@"\Windows\", IgnoreCase) >= 0 ||
+                    path.IndexOf(@"\System32\", IgnoreCase) >= 0 || path.IndexOf(@"\SysWOW64\", IgnoreCase) >= 0)
+                    return false;
+                if (Excluded(p.Name) || Excluded(p.Product) || Excluded(p.Description) ||
+                    Rules.IsRoom(p) || Rules.IsVpn(p) || Rules.IsRoom(new Proc { Name="launcher", Path=path }))
+                    return false;
+                // Also protect helpers living in a known client or VPN directory.
+                foreach (var part in Path.GetDirectoryName(path).Substring(3).Split('\\'))
+                    if (Excluded(part)) return false;
+                return true;
+            }
+            catch (Exception) { return false; }
+        }
+
+        // Null = continue to native identity checks, never an acknowledgement of closure.
+        internal static CloseResult? ValidateSnapshot(Proc selected, Snapshot now)
+        {
+            if (!Eligible(selected) || now == null || now.RoomOpen || now.Items == null) return CloseResult.Blocked;
+            Proc live = null;
+            foreach (var item in now.Items)
+            {
+                if (item == null || Rules.IsRoom(item)) return CloseResult.Blocked;
+                if (item.Pid != selected.Pid) continue;
+                if (live != null) return CloseResult.Blocked;
+                live = item;
+            }
+            if (live == null) return CloseResult.Gone;
+            if (!Eligible(live) || live.Started != selected.Started ||
+                !selected.Name.Equals(live.Name, IgnoreCase) || !selected.Path.Equals(live.Path, IgnoreCase))
+                return CloseResult.Blocked;
+            return null;
+        }
+
+        const uint QueryLimited = 0x1000, TokenQuery = 8;
+        const int ProtectionInfo = 7, TokenElevation = 20;
+        const uint Unprotected = 0xfffffffe, CloseMessage = 0x0010;
+        const int Owner = 4;
+        [DllImport("kernel32.dll")] static extern SafeProcessHandle OpenProcess(uint access, bool inherit, int pid);
+        [DllImport("kernel32.dll")] static extern bool GetProcessTimes(SafeProcessHandle h, out long creation, out long exit, out long kernel, out long user);
+        [DllImport("kernel32.dll")] static extern bool IsProcessCritical(SafeProcessHandle h, out bool critical);
+        [DllImport("kernel32.dll")] static extern bool GetProcessInformation(SafeProcessHandle h, int kind, out uint level, uint size);
+        [DllImport("kernel32.dll")] static extern bool ProcessIdToSessionId(int pid, out int session);
+        [DllImport("kernel32.dll", CharSet=CharSet.Unicode)] static extern bool QueryFullProcessImageName(SafeProcessHandle h, int flags, StringBuilder path, ref int length);
+        [DllImport("advapi32.dll")] static extern bool OpenProcessToken(SafeProcessHandle h, uint access, out SafeFileHandle token);
+        [DllImport("advapi32.dll")] static extern bool GetTokenInformation(SafeFileHandle token, int kind, out int value, int size, out int written);
+        [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr window, out int pid);
+        [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr window);
+        [DllImport("user32.dll")] static extern bool IsWindowEnabled(IntPtr window);
+        [DllImport("user32.dll")] static extern bool IsHungAppWindow(IntPtr window);
+        [DllImport("user32.dll")] static extern IntPtr GetWindow(IntPtr window, int command);
+        [DllImport("user32.dll", ExactSpelling=true)] static extern bool PostMessageW(IntPtr window, uint message, IntPtr wParam, IntPtr lParam);
+
+        static bool SameUser(SafeProcessHandle process, int pid)
+        {
+            int currentSession, session;
+            if (!ProcessIdToSessionId(Self, out currentSession) || currentSession <= 0 ||
+                !ProcessIdToSessionId(pid, out session) || session != currentSession) return false;
+            bool critical;
+            uint level;
+            if (!IsProcessCritical(process, out critical) || critical ||
+                !GetProcessInformation(process, ProtectionInfo, out level, 4) || level != Unprotected) return false;
+            SafeFileHandle token;
+            if (!OpenProcessToken(process, TokenQuery, out token)) return false;
+            using (token)
+            {
+                int elevated, written;
+                if (token.IsInvalid || !GetTokenInformation(token, TokenElevation, out elevated, 4, out written) ||
+                    written != 4 || elevated != 0) return false;
+                using (var me = WindowsIdentity.GetCurrent())
+                using (var owner = new WindowsIdentity(token.DangerousGetHandle()))
+                    return !me.IsSystem && !owner.IsSystem && me.User != null && me.User.Equals(owner.User);
+            }
+        }
+
+        static bool SameImage(SafeProcessHandle handle, Proc target)
+        {
+            long creation, exit, kernel, user;
+            if (!GetProcessTimes(handle, out creation, out exit, out kernel, out user) || exit != 0 ||
+                creation <= 0 || DateTime.FromFileTimeUtc(creation).Ticks != target.Started) return false;
+            var path = new StringBuilder(1024);
+            int size = path.Capacity;
+            return QueryFullProcessImageName(handle, 0, path, ref size) && target.Path.Equals(path.ToString(), IgnoreCase);
+        }
+
+        static bool SameWindow(IntPtr window, int pid, uint thread)
+        {
+            int owner;
+            return window != IntPtr.Zero && thread != 0 && IsWindowVisible(window) && IsWindowEnabled(window) &&
+                GetWindow(window, Owner) == IntPtr.Zero && !IsHungAppWindow(window) &&
+                GetWindowThreadProcessId(window, out owner) == thread && owner == pid;
+        }
+
+        // Run off the UI thread. Only the process selected by the user can receive a message.
+        public static CloseResult Request(Proc selected)
+        {
+            if (!Eligible(selected) || Interlocked.CompareExchange(ref busy, 1, 0) != 0) return CloseResult.Blocked;
+            try
+            {
+                var target = new Proc { Pid=selected.Pid, Name=selected.Name, Started=selected.Started,
+                    Path=selected.Path, Product=selected.Product, Description=selected.Description,
+                    Owned=selected.Owned, HasWindow=selected.HasWindow };
+                if (Engine.ClientStarted()) return CloseResult.Blocked;
+                var stop = ValidateSnapshot(target, Engine.Scan());
+                if (stop.HasValue) return stop.Value;
+                if (!Engine.IsLocalFile(target.Path)) return CloseResult.Blocked;
+                using (var handle = OpenProcess(QueryLimited, false, target.Pid))
+                {
+                    if (handle.IsInvalid || !SameImage(handle, target) || !SameUser(handle, target.Pid)) return CloseResult.Blocked;
+                    using (var process = Process.GetProcessById(target.Pid))
+                    {
+                        if (!target.Name.Equals(process.ProcessName, IgnoreCase)) return CloseResult.Blocked;
+                        IntPtr window = process.MainWindowHandle;
+                        int owner;
+                        if (window == IntPtr.Zero) return CloseResult.Blocked;
+                        uint thread = GetWindowThreadProcessId(window, out owner);
+                        if (owner != target.Pid || !SameWindow(window, target.Pid, thread)) return CloseResult.Blocked;
+                        if (Engine.ClientStarted() || !SameImage(handle, target) || !SameWindow(window, target.Pid, thread))
+                            return CloseResult.Blocked;
+                        return PostMessageW(window, CloseMessage, IntPtr.Zero, IntPtr.Zero) ? CloseResult.Sent : CloseResult.Failed;
+                    }
+                }
+            }
+            catch (Exception) { return CloseResult.Failed; }
+            finally { Interlocked.Exchange(ref busy, 0); }
+        }
+    }
+}

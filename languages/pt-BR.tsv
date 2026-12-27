@@ -1,0 +1,250 @@
+001	O RiverCheck já está aberto. Use Alt + Tab para voltar à janela.
+002	Processos
+003	Marcados
+004	Auto · 15 s
+005	Atualizar
+006	Relatório
+007	Fechar
+008	Verificar
+009	Manter
+010	Indefinido
+011	Salvar relatório de texto
+012	Nome ou PID
+013	Nome
+014	Ação
+015	Gerenciador de Tarefas  ↗
+016	Pressione Ctrl + Shift + Esc.
+017	Gerenciador de Tarefas
+018	Sair do RiverCheck
+019	Lendo processos…
+020	Verificação local
+021	Saia do RiverCheck antes de jogar.
+022	Lista desatualizada
+023	Falha ao atualizar.
+024	Fechamento
+025	Abertura
+026	Reinício
+027	Lista das
+028	O cliente já está aberto. Conclua a verificação e saia.
+029	Feche o RiverCheck por completo antes de começar a jogar.
+030	Processos:
+031	. Listas de DLLs disponíveis:
+032	Verificando abas…
+033	Não foi possível ler as abas. Confira as janelas do navegador manualmente.
+034	Apps
+035	Abas
+036	Alterações
+037	Navegador
+038	Hora
+039	Inicie a verificação das abas no painel à direita
+040	Os aplicativos que você abrir ou fechar aparecerão aqui
+041	Nenhuma aba marcada no relatório da extensão
+042	Nenhum resultado
+043	Abas do navegador
+044	Confira os títulos das abas disponíveis. Eles ficam apenas na memória e não entram nos relatórios.
+045	A lista pode incluir janelas anônimas e omitir algumas abas. Para verificar domínios, use o RiverCheck Tabs. “Atualizar” só verifica processos.
+046	Verificando…
+047	Verificar títulos das abas
+048	Verificar títulos de novo
+049	Feche o cliente de pôquer primeiro.
+050	Limpar lista
+051	O que mudou
+052	Escolha um aplicativo
+053	Compara verificações consecutivas apenas nesta sessão.
+054	Selecione uma linha para ver o motivo e os nomes dos processos.
+055	às
+056	·   No momento da alteração
+057	Se a marcação estiver correta, feche a aba no navegador e verifique de novo.
+058	Este processo carregou uma biblioteca do Python.
+059	Confira os ícones ao lado do relógio. Se o aplicativo ainda estiver em execução, saia pelo menu do ícone.
+060	Remover lembrete
+061	Marcar antes de jogar
+062	Salvar um lembrete local para este aplicativo
+063	Verifique as permissões da pasta RiverCheck em LocalAppData.
+064	Não foi possível salvar o lembrete
+065	Processos ·
+066	·   janela
+067	Caminhos dos arquivos
+068	Caminho do arquivo indisponível.
+069	São sugestões para verificação manual. Nenhuma marcação garante que o uso do aplicativo seja permitido.
+070	. Listas de DLLs verificadas:
+071	Os títulos das abas e os caminhos dos arquivos foram omitidos. Feche o RiverCheck por completo antes de jogar.
+072	APLICATIVOS EM EXECUÇÃO
+073	ALTERAÇÕES ENTRE VERIFICAÇÕES
+074	TODOS OS PROCESSOS, EXCETO ESTA INSTÂNCIA DO RIVERCHECK
+075	Nomes e PIDs podem conter dados pessoais. Revise o relatório antes de compartilhá-lo. Você decide o que fechar.
+076	Incluir nomes dos aplicativos e PIDs? Escolha “Não” para incluir apenas as quantidades.
+077	Inclui nomes dos aplicativos e PIDs. Confira antes de compartilhar.
+078	Apenas resumo
+079	Relatório de texto (*.txt)|*.txt
+080	Relatório salvo
+081	Não foi possível salvar o relatório
+082	Assinatura verificada ·
+083	Empresa indicada no arquivo ·
+084	Nenhuma assinatura incorporada encontrada.
+085	Não foi possível verificar a assinatura offline.
+086	Assinatura não verificada.
+087	Bibliotecas ·
+088	O carregamento de uma biblioteca não comprova o uso de suas funções.
+089	Processo pai ·
+090	Processos filhos ·
+091	A contagem inclui apenas aplicativos. As abas ficam de fora.
+092	Importar do RiverCheck Tabs
+093	Abra um arquivo JSON da extensão para substituir a lista anterior.
+094	Escolha um arquivo JSON local do RiverCheck Tabs de até 64 KB.
+095	Importação concluída. Total de abas:
+096	. Sem marcação:
+097	. Exporte de novo para atualizar os dados.
+098	Serviço não identificado
+099	A extensão reconheceu uma ferramenta de pôquer. Feche as abas correspondentes antes de jogar.
+100	Verifique as abas manualmente. O relatório da extensão contém apenas nomes dos serviços e quantidades.
+101	A extensão não conseguiu classificar estas abas. Confira no navegador.
+102	Importação
+103	Configurações e atualizações
+104	Não foi possível abrir o navegador.
+105	Configurações
+106	Modo escuro
+107	Catálogo de regras ·
+108	Consulte o catálogo e a versão no GitHub quando quiser. As listas de aplicativos e abas ficam no computador.
+109	Esta versão aceita atualizações por arquivo TSV local.
+110	Consultar GitHub
+111	Importar TSV
+112	Restaurar
+113	Versões no GitHub  ↗
+114	Informar erro de detecção  ↗
+115	Pronto
+116	Baixar
+117	Falha na operação.
+118	Restaurar o catálogo original? As atualizações de regras baixadas serão removidas.
+119	Como ler os resultados
+120	Salve seu trabalho e saia antes de jogar.
+121	Confira os recursos ativos manualmente.
+122	Dados insuficientes. Mantenha os processos do sistema em execução.
+123	Confira as configurações e as regras da sala.
+124	Marcação ausente ou incorreta? Informe apenas o serviço e a marcação esperada no formulário público do GitHub. Nenhum relatório será anexado.
+125	As configurações valem apenas para esta sessão.
+126	Lista de títulos. Verifique de novo para atualizar.
+127	Solvers e calculadoras
+128	Salve os cálculos e saia antes de abrir o lobby. Essas ferramentas podem sugerir jogadas durante uma mão.
+129	Estatísticas e HUD
+130	Feche o rastreador e desative as estatísticas sobre a mesa. Confirme que o registro de mãos parou.
+131	Gerenciamento de mesas
+132	Confira a organização das mesas. Desative a escolha automática de assentos, a seleção de adversários e as ações em seu nome.
+133	Assistente de IA
+134	Salve seu trabalho e saia do assistente. Não compartilhe mãos em andamento nem imagens da mesa.
+135	Confira se há tabelas, treinadores, solvers e ferramentas de IA nas abas. O RiverCheck não lê o conteúdo das páginas.
+136	Chat e chamadas
+137	Confira o compartilhamento de tela e quem pode assistir. Evite discutir decisões durante uma mão.
+138	VPN e proxy
+139	Confira a conexão e as restrições de localização. Um aplicativo aberto não confirma que o tráfego passa por uma VPN.
+140	Mouse e teclado
+141	Confira o perfil e a memória interna do dispositivo. Desative macros de jogo e cliques repetidos.
+142	Treinador de pôquer
+143	Feche o treinador e as tabelas de estratégia. Confira também as páginas de estudo abertas.
+144	Automação de pôquer
+145	O nome sugere automação ou assistência em tempo real. Confira a função e saia antes de jogar.
+146	Confira o script em execução. Salve seu trabalho e pare o script se não precisar mais dele.
+147	Macros e cliques automáticos
+148	Confira os scripts e atalhos. Interrompa cliques automáticos, sequências de teclas e ações em seu nome.
+149	Acesso remoto
+150	Confira as conexões ativas. Encerre as sessões de visualização e controle remoto antes de jogar.
+151	Captura de tela
+152	Veja se há gravações ou transmissões ao vivo. Interrompa capturas da mesa e compartilhamentos de tela desnecessários.
+153	Sobreposições e replays
+154	Confira o que aparece sobre a mesa. Desative widgets, gravações e replays instantâneos desnecessários.
+155	Ambiente virtual
+156	Confira onde o cliente está rodando e se é permitido jogar em máquina virtual ou emulador.
+157	Barra YASB
+158	A barra pode usar Python integrado. Para jogar sem Python, saia pelo menu da barra.
+159	Serviço do aplicativo
+160	O serviço pode funcionar separado do aplicativo de chat. Confira o aplicativo e mantenha o serviço em execução.
+161	Python integrado
+162	Uma biblioteca do Python foi carregada. Para jogar sem Python, salve seu trabalho e saia do aplicativo.
+163	Scripts e comandos
+164	Confira a função do processo. Pare os scripts que analisam mesas ou controlam o jogo.
+165	Janela do aplicativo
+166	Nenhuma regra correspondente. Veja se há assistência em tempo real ou tabelas na janela.
+167	Outro processo
+168	O nome não consta no catálogo. Mantenha ativos os processos do sistema que você não reconhece.
+169	Serviço do Codex Sandbox
+170	Bloco de Notas
+171	Prompt de Comando
+172	Explorador de Arquivos
+173	Nenhum adaptador de VPN ativo reconhecido.
+174	Adaptadores ativos com indícios de VPN:
+175	Status dos adaptadores de VPN indisponível.
+176	Este aplicativo está na sua lista pessoal. Decida se deseja fechá-lo antes de jogar.
+177	Uma biblioteca do Python foi carregada. Confira as extensões e scripts. Para jogar sem Python, salve seu trabalho e saia do aplicativo.
+178	Biblioteca carregada
+179	Módulo detectado
+180	. Confira a função do módulo. Uma biblioteca carregada não indica que seus recursos estão em uso.
+181	A descrição do arquivo corresponde a uma regra. Confira a função do programa.
+182	Possível análise de pôquer
+183	Possível ferramenta de IA
+184	O modelo identificou “
+185	” e “
+186	”. Veja se a ferramenta oferece assistência em tempo real.
+187	O título corresponde ao Zeno Solver. Feche a aba de estudo antes de jogar e verifique de novo.
+188	Análise de pôquer
+189	O título corresponde a uma ferramenta de pôquer. Feche as abas de cálculo ou treino antes de jogar.
+190	O nome lembra uma ferramenta de pôquer. Veja se há cálculos ou treinos em andamento.
+191	O nome corresponde a um serviço de IA. Veja se há um chat aberto e feche-o antes de jogar.
+192	Aba
+193	O título não permite identificar a ferramenta. O conteúdo da página não foi verificado.
+194	Yandex Browser
+195	Janelas do navegador:
+196	, verificadas:
+197	. Títulos disponíveis:
+198	Erros de acesso:
+199	Limite de verificação atingido.
+200	Títulos ignorados:
+201	Algumas abas podem não aparecer, principalmente em janelas minimizadas.
+202	Nenhuma janela do navegador estava acessível durante a verificação.
+203	O navegador ainda está processando a verificação anterior.
+204	Não foi possível iniciar a verificação das janelas do navegador.
+205	Correspondência no catálogo local. Confira a finalidade e os recursos ativos do aplicativo ou da aba.
+206	Nenhum repositório configurado. Importe um arquivo TSV.
+207	O catálogo não indica uma versão mais recente do aplicativo.
+208	Não foi possível buscar atualizações. O catálogo atual foi mantido.
+209	Falha na importação. Confira o formato TSV, o caminho local e o acesso ao arquivo. O catálogo atual foi mantido.
+210	Catálogo original restaurado
+211	Não foi possível excluir o cache. O catálogo atual foi mantido.
+212	Lembrete pessoal
+213	Você marcou este aplicativo para verificar antes de jogar.
+214	Sem nome
+215	Processo relacionado
+216	Este aplicativo iniciou
+217	. Verifique o processo filho separadamente. A relação entre os processos por si só não indica uma infração.
+218	Geral
+219	Idioma
+220	Escolha seu idioma
+221	A preferência vale para o aplicativo de computador. Escolha o idioma da extensão na janela dela.
+222	Fechar janela
+223	Fechar esta janela?
+224	Salve seu trabalho primeiro. O RiverCheck solicitará o fechamento da janela. O aplicativo pode continuar ativo na bandeja do sistema.
+225	Fechamento solicitado. Veja se apareceu uma mensagem para salvar as alterações.
+226	O processo selecionado não está mais em execução.
+227	A janela continua aberta. Salve seu trabalho ou feche a janela manualmente.
+228	O aplicativo continua em segundo plano.
+229	Fechamento confirmado.
+230	Não é possível fechar esta janela aqui. Use o menu do aplicativo.
+231	Feche a aba no RiverCheck Tabs ou no navegador. O relatório do computador não inclui os identificadores das abas abertas.
+232	Apps instalados
+233	Abra as Configurações do Windows para desinstalar um aplicativo manualmente.
+234	As Configurações do Windows serão abertas. Nada será removido automaticamente.
+235	Falha ao solicitar o fechamento. Use o menu do aplicativo.
+236	Conferindo o resultado…
+237	Solicitação enviada
+238	Ainda em execução
+239	Indisponível
+240	Encerrado
+241	Ações do aplicativo
+242	Selecione um processo em “Processos” para fechar a janela dele.
+243	Catálogo em dia. Versão ativa
+244	Catálogo atualizado para
+245	O RiverCheck {0} está disponível.
+246	Escolha um idioma
+247	Abrir configurações do aplicativo
+248	Verificar primeiro
+249	Abra a extensão para fechar abas individuais.
+250	Um cliente ativo foi detectado. Saia do RiverCheck antes de jogar.

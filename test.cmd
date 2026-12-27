@@ -33,14 +33,21 @@ echo Running read-only process checks...
 if not "%ERRORLEVEL%"=="0" goto :failed
 "%FX%\csc.exe" %COMMON% /out:bin\tests\TabImportTests.exe /main:RiverCheck.TabImportTests ^
     /reference:"%FX%\System.dll" /reference:"%FX%\System.Core.dll" /reference:"%FX%\System.Web.Extensions.dll" ^
-    /resource:extension\services.json,RiverCheck.Services src\Contracts.cs src\Updates.cs src\TabImport.cs tests\TabImportTests.cs
+    /resource:extension\services.json,RiverCheck.Services src\Contracts.cs src\I18n.cs src\Updates.cs src\TabImport.cs tests\TabImportTests.cs
 if not "%ERRORLEVEL%"=="0" goto :failed
 "bin\tests\TabImportTests.exe"
 if not "%ERRORLEVEL%"=="0" goto :failed
 "%FX%\csc.exe" %COMMON% /out:bin\tests\UpdateTests.exe /main:RiverCheck.UpdateTests /resource:data\catalog.tsv,RiverCheck.Catalog ^
-    /reference:"%FX%\System.dll" /reference:"%FX%\System.Core.dll" src\Contracts.cs src\Updates.cs tests\UpdateTests.cs
+    /reference:"%FX%\System.dll" /reference:"%FX%\System.Core.dll" src\Contracts.cs src\I18n.cs src\Updates.cs tests\UpdateTests.cs
 if not "%ERRORLEVEL%"=="0" goto :failed
 "bin\tests\UpdateTests.exe"
+if not "%ERRORLEVEL%"=="0" goto :failed
+echo Running close-request safety tests...
+"%FX%\csc.exe" %COMMON% /out:bin\tests\CloseTests.exe /main:RiverCheck.CloseTests ^
+    /reference:"%FX%\System.dll" /reference:"%FX%\System.Core.dll" ^
+    src\Contracts.cs src\Rules.cs src\I18n.cs src\Engine.cs src\AppCloser.cs tests\CloseTests.cs
+if not "%ERRORLEVEL%"=="0" goto :failed
+"bin\tests\CloseTests.exe"
 if not "%ERRORLEVEL%"=="0" goto :failed
 echo Running synthetic integration and layout checks...
 "%FX%\csc.exe" %COMMON% /out:bin\tests\IntegrationTests.exe /main:IntegrationTests ^
@@ -50,6 +57,7 @@ echo Running synthetic integration and layout checks...
     /reference:"%FX%\WPF\UIAutomationClient.dll" /reference:"%FX%\WPF\UIAutomationTypes.dll" ^
     /reference:"%FX%\WPF\PresentationFramework.dll" /resource:extension\services.json,RiverCheck.Services ^
     /resource:assets\RiverCheck.ico,RiverCheck.Icon /resource:data\catalog.tsv,RiverCheck.Catalog ^
+    /resource:languages\en.tsv,RiverCheck.Lang.en /resource:languages\de.tsv,RiverCheck.Lang.de /resource:languages\es.tsv,RiverCheck.Lang.es /resource:languages\pt-BR.tsv,RiverCheck.Lang.pt-BR ^
     src\*.cs tests\IntegrationTests.cs
 if not "%ERRORLEVEL%"=="0" goto :failed
 "bin\tests\IntegrationTests.exe"

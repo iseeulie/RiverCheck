@@ -114,9 +114,9 @@ export function identify(tab) {
   return null;
 }
 
-// Keep only counts, constant labels and ordinal positions for the open popup.
-// Browser identifiers, titles, paths and URLs do not survive this call.
-export function scan(tabs) {
+// Returned snapshots contain counts, fixed labels and ordinal positions only.
+// The popup may associate a position with a temporary in-memory action.
+export function scan(tabs, onPosition) {
   const rows = new Map(), windows = new Map();
   let total = 0, neutral = 0;
   for (const tab of tabs) {
@@ -128,7 +128,9 @@ export function scan(tabs) {
     const key = hit.category+'|'+hit.service+'|'+hit.reason;
     if (!rows.has(key)) rows.set(key, {...hit, positions:[]});
     const index = Number.isSafeInteger(tab.index) && tab.index >= 0 ? tab.index+1 : null;
-    rows.get(key).positions.push([windows.get(tab.windowId),index]);
+    const position = [windows.get(tab.windowId),index];
+    rows.get(key).positions.push(position);
+    onPosition?.(position,tab,hit);
   }
   return {total,neutral,rows:[...rows.values()]};
 }

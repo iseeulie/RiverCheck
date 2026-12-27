@@ -7,25 +7,64 @@ namespace RiverCheck
 {
     public static class I18n
     {
-        public static bool English, Dark;
-        public static string T(string ru,string en) { return English ? en : ru; }
+        public static bool Dark;
+        public static readonly string[] Codes={"en","de","es","pt-BR","ru"};
+        public static readonly string[] NativeNames={"English","Deutsch","Español","Português (Brasil)","Русский"};
+        static string language="ru";
+        static Dictionary<string,string> translations=new Dictionary<string,string>();
+        public static string Language {
+            get {return language;}
+            set {
+                string code=Array.IndexOf(Codes,value)<0?"en":value;
+                var pairs=new Dictionary<string,string>(StringComparer.Ordinal);
+                if(code!="ru" && code!="en") {
+                    var english=Read("en");var locale=Read(code);
+                    if(english.Count!=locale.Count)throw new InvalidDataException("Locale size mismatch.");
+                    foreach(var entry in english) pairs.Add(entry.Value,locale[entry.Key]);
+                }
+                translations=pairs;language=code;
+            }
+        }
+        // Legacy classifiers take a binary switch for their Russian source strings.
+        public static bool English { get{return language!="ru";} set{Language=value?"en":"ru";} }
+        static Dictionary<string,string> Read(string code) {
+            var result=new Dictionary<string,string>(StringComparer.Ordinal);
+            using(var stream=typeof(I18n).Assembly.GetManifestResourceStream("RiverCheck.Lang."+code))
+            using(var reader=new StreamReader(stream,System.Text.Encoding.UTF8,true)) {
+                string line;
+                while((line=reader.ReadLine())!=null){
+                    if(line.Length==0)continue;
+                    int separator=line.IndexOf('\t');
+                    if(separator<1 || separator==line.Length-1) throw new InvalidDataException("Malformed locale.");
+                    result.Add(line.Substring(0,separator),line.Substring(separator+1).Trim());
+                }
+            }
+            return result;
+        }
+        public static string Translate(string en) {
+            if(language=="ru" || language=="en" || String.IsNullOrEmpty(en))return en;
+            string key=en.Trim(),value;
+            if(!translations.TryGetValue(key,out value))return en;
+            int start=en.Length-en.TrimStart().Length;
+            return en.Substring(0,start)+value+en.Substring(start+key.Length);
+        }
+        public static string T(string ru,string en) { return English ? Translate(en) : ru; }
         static readonly string Settings = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"RiverCheck","appearance.txt");
         public static void Load()
         {
-            English = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName != "ru";
+            Language="en";Dark=false;
             try {
                 if (!File.Exists(Settings) || new FileInfo(Settings).Length > 32) return;
-                string value = File.ReadAllText(Settings).Trim();
-                if (value=="ru light" || value=="ru dark" || value=="en light" || value=="en dark") {
-                    English=value.StartsWith("en",StringComparison.Ordinal);
-                    Dark=value.EndsWith("dark",StringComparison.Ordinal);
+                string[] options = File.ReadAllText(Settings).Trim().Split(' ');
+                if (options.Length==2 && (options[1]=="dark" || options[1]=="light")) {
+                    Language=options[0]; Dark=options[1]=="dark";
                 }
             } catch (IOException) {} catch (UnauthorizedAccessException) {}
         }
         public static void Save()
         {
             Directory.CreateDirectory(Path.GetDirectoryName(Settings));
-            File.WriteAllText(Settings, (English ? "en" : "ru") + (Dark ? " dark" : " light"));
+            File.WriteAllText(Settings, Language + (Dark ? " dark" : " light"));
         }
         static readonly Dictionary<string,string> EnglishText = new Dictionary<string,string> {
             {"Солвер и расчёты","Solvers and calculators"},
@@ -79,13 +118,13 @@ namespace RiverCheck
         };
         public static string Display(string ru) {
             string en;
-            return English && EnglishText.TryGetValue(ru,out en) ? en : ru;
+            return English && EnglishText.TryGetValue(ru,out en) ? Translate(en) : ru;
         }
         public static string Network(string value) {
             if (!English || String.IsNullOrEmpty(value)) return value;
-            return value.Replace("Активных VPN-адаптеров по известным признакам не видно.","No matching active VPN adapter found.")
-                .Replace("Активных адаптеров с признаками VPN — ","Active VPN-like adapters: ")
-                .Replace("Состояние VPN-адаптеров неизвестно.","VPN adapter status unavailable.");
+            return value.Replace("Активных VPN-адаптеров по известным признакам не видно.",Translate("No matching active VPN adapter found."))
+                .Replace("Активных адаптеров с признаками VPN — ",Translate("Active VPN-like adapters: "))
+                .Replace("Состояние VPN-адаптеров неизвестно.",Translate("VPN adapter status unavailable."));
         }
     }
 }

@@ -1,97 +1,171 @@
 import {scan, report} from './scan.mjs';
+import {locales} from './locales.mjs';
 
 const byId = id => document.getElementById(id);
 const api = globalThis.browser || globalThis.chrome;
-let ru = (api.i18n.getUILanguage() || '').toLowerCase().startsWith('ru');
-let dark = matchMedia('(prefers-color-scheme: dark)').matches;
-let snapshot = null, busy = false, state = '';
-const t = (a,b) => ru ? a : b;
-function texts() {
-  return {
-    title:t('Проверка вкладок','Check open tabs'),
-    intro:snapshot ? t('Разверните строку, чтобы найти вкладки. Закройте ненужные вручную.','Expand a row to locate tabs. Close any you do not need yourself.')
-      : t('Разовая проверка названий и адресов вкладок во всех обычных окнах этого профиля. Вкладки останутся открыты.','Check tab titles and addresses once across regular windows in this profile. Tabs stay open.'),
-    privacy:t('Всё на устройстве. В JSON только названия сервисов из справочника, категории и числа. Проверка может пропустить подсказки.','On this device only. JSON contains fixed service names, categories and counts. Some tools may go undetected.'),
-    Close:t('Лучше закрыть','Consider closing'),Review:t('Проверить','Review'),Unknown:t('Неясно','Uncertain'),
-    domain:t('Совпал домен сервиса. Проверьте, открыт ли помощник или анализ раздач.','Service domain matched. Check for assistance or hand analysis.'),
-    label:t('Совпало только название. Проверьте страницу вручную.','Title match only. Check the page manually.'),
-    study:t('Заголовок похож на страницу покерного тренажёра. Если это она, закройте её перед игрой.','The title matches a poker study page. If confirmed, close it before play.'),
-    sharing:t('Проверьте удалённый доступ и показ экрана.','Check remote access and screen sharing.'),
-    limited:t('Недостаточно данных для проверки.','Not enough information to classify.'),
-    poker:t('В названии есть признаки покерной аналитики.','The title suggests a poker analysis tool.'),
-    ai:t('Название похоже на чат с ИИ.','The title suggests an AI chat.'),
-    failed:t('Проверка недоступна. Проверьте разрешение на доступ к вкладкам.','Scan failed. Check the tabs permission.'),
-    exportError:t('Не удалось создать отчёт.','Could not create the report.'),
-    saved:t('Запрошено сохранение JSON.','JSON download requested.')
-  };
+let language = 'en', dark = matchMedia('(prefers-color-scheme: dark)').matches;
+let snapshot = null, busy = false, state = '', notice = '', selected = null, disposed = false;
+// Only the popup retains action targets. Keys are the exact position pairs
+// from this scan. DOM handlers capture ordinal positions, never browser data.
+let targets = new WeakMap();
+const located = (s,[w,t]) => s.window+' '+w+' · '+s.tab+' '+(t ?? '?');
+const domainMatch = row => row.reason === 'domain' || row.reason === 'sharing';
+function eligible(tab) {
+  return tab && [tab.id,tab.windowId,tab.index].every(n => Number.isSafeInteger(n) && n>=0)
+    && tab.incognito===false && tab.active===false && tab.pinned===false && tab.audible===false
+    && !tab.highlighted && !tab.mutedInfo?.muted && !tab.discarded && !tab.hidden
+    && !tab.pendingUrl && tab.status==='complete' && typeof tab.title==='string'
+    && typeof tab.url==='string' && /^https?:\/\//i.test(tab.url);
 }
+function remember(position,tab,hit) {
+  if (!domainMatch(hit) || !eligible(tab)) return;
+  const {id,windowId,index,url,title} = tab;
+  targets.set(position,{id,windowId,index,url,title,service:hit.service});
+}
+function current(tab,expected) {
+  return eligible(tab) && tab.id===expected.id && tab.windowId===expected.windowId
+    && tab.index===expected.index && tab.title===expected.title && tab.url===expected.url;
+}
+function clear() {
+  targets=new WeakMap();
+  selected=null;
+  snapshot=null;
+}
+globalThis.addEventListener('pagehide',()=>{ disposed=true; clear(); },{once:true});
+
 function element(tag, text) {
   const el = document.createElement(tag);
   if (text !== undefined) el.textContent = text;
   return el;
 }
+for (const [code,s] of Object.entries(locales)) {
+  const option=element('option',s.name);
+  option.value=code;
+  byId('language').append(option);
+}
+function requestClose(event,position) {
+  if (!event.isTrusted || busy || selected || disposed || !targets.has(position)) return;
+  selected=position;
+  draw();
+  byId('cancel').focus();
+}
 function draw() {
-  const strings = texts();
-  document.documentElement.lang = ru ? 'ru' : 'en';
-  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  for (const id of ['title','intro','privacy']) byId(id).textContent = strings[id];
-  byId('language').textContent = t('EN','RU');
-  byId('theme').textContent = dark ? t('День','Light') : t('Ночь','Dark');
-  byId('scan').disabled = busy;
-  byId('scan').textContent = busy ? t('Проверяем…','Checking…') :
-    snapshot ? t('Ещё раз','Scan again') : t('Проверить вкладки','Scan tabs');
-  byId('export').textContent = t('Сохранить JSON','Save JSON');
-  byId('export').hidden = !snapshot;
-  const results = byId('results');
+  const s = locales[language];
+  document.documentElement.lang=language;
+  document.documentElement.dataset.theme=dark?'dark':'light';
+  byId('title').textContent=s.title;
+  byId('intro').textContent=snapshot?s.results:s.intro;
+  byId('privacy').textContent=s.privacy;
+  byId('language').value=language;
+  byId('language').setAttribute('aria-label',s.language);
+  byId('theme').textContent=dark?s.light:s.dark;
+  byId('scan').textContent=busy?s.checking:snapshot?s.again:s.scan;
+  byId('export').textContent=s.save;
+  byId('export').hidden=!snapshot;
+  for(const id of ['scan','theme','language','export']) byId(id).disabled=busy || !!selected;
+  byId('confirm').hidden=!selected;
+  byId('cancel').textContent=s.cancel;
+  byId('accept').textContent=s.accept;
+  byId('accept').disabled=!selected || busy;
+  byId('question').textContent=s.question;
+  byId('target').textContent=selected?targets.get(selected).service+' · '+located(s,selected):'';
+  byId('warning').textContent=s.warning;
+  const results=byId('results');
   results.replaceChildren();
-  results.hidden = !snapshot?.rows.length;
-  byId('status').textContent = strings[state] || '';
-  if (!snapshot) return;
-  const {total,neutral,rows} = snapshot;
-  const summary = t('Всего ','Total ') + total + t('  ·  Без отметки ','  ·  Unmarked ') + neutral;
-  byId('status').textContent = summary + (state ? ' · '+strings[state] : '');
-  for (const category of ['Close','Review','Unknown']) {
-    const group = rows.filter(r => r.category === category);
-    if (!group.length) continue;
-    const count = group.reduce((n,r) => n + r.positions.length,0);
-    const heading = element('h2', strings[category] + ' · ' + count);
-    heading.className = category;
+  results.hidden=!snapshot?.rows.length || !!selected;
+  const messages=[state,notice].filter(Boolean).map(k=>s[k]);
+  if(snapshot) messages.unshift(s.total+' '+snapshot.total,s.neutral+' '+snapshot.neutral);
+  byId('status').textContent=messages.join(' · ');
+  if (!snapshot || selected) return;
+  for(const category of ['Close','Review','Unknown']) {
+    const group=snapshot.rows.filter(r => r.category===category);
+    if(!group.length) continue;
+    const count=group.reduce((n,r)=>n+r.positions.length,0);
+    const heading=element('h2',s[category]+' · '+count);
+    heading.className=category;
     results.append(heading);
-    for (const row of group) {
-      const section = element('details');
-      const name = row.service === 'Unidentified' ? ({poker:t('Покерный инструмент','Poker tool'),ai:t('ИИ-помощник','AI assistant'),limited:t('Мало данных','Limited details')})[row.reason] : row.service;
-      const label = element('summary', name);
+    for(const row of group) {
+      const section=element('details');
+      const name=row.service==='Unidentified'?s[row.reason+'Label']:row.service;
+      const label=element('summary',name);
       label.append(element('span','× '+row.positions.length));
-      const where = row.positions.map(([window, tab]) =>
-        t('Окно ','Window ') + window + t(' / вкладка ',' / tab ') + (tab ?? '?')).join(' · ');
-      section.append(label, element('p',strings[row.reason]), element('p',where));
+      section.append(label,element('p',s[row.reason]));
+      for(const position of row.positions) {
+        const line=element('div');
+        line.className='position';
+        line.append(element('span',located(s,position)));
+        if (targets.has(position)) {
+          const button=element('button',s.close);
+          button.setAttribute('aria-label',s.close+' '+name+' · '+located(s,position));
+          button.addEventListener('click',e=>requestClose(e,position));
+          line.append(button);
+        } else line.append(element('small',domainMatch(row)?s.protected:s.manual));
+        section.append(line);
+      }
       results.append(section);
     }
   }
 }
-byId('language').addEventListener('click', () => { ru = !ru; draw(); });
-byId('theme').addEventListener('click', () => { dark = !dark; draw(); });
-byId('scan').addEventListener('click', async () => {
-  if (busy) return;
-  snapshot = null;
-  state = '';
-  busy = true;
+async function refresh(result='',removedId=null) {
+  clear();
+  busy=true;
+  state=notice='';
   draw();
-  try { snapshot = scan(await api.tabs.query({})); }
-  catch { state = 'failed'; }
-  finally { busy = false; draw(); }
-});
-byId('export').addEventListener('click', () => {
-  if (!snapshot || busy) return;
   try {
-    const json = JSON.stringify(report(snapshot),null,2);
-    const link = element('a');
-    link.href = URL.createObjectURL(new Blob([json],{type:'application/json'}));
-    link.download = 'RiverCheck-tabs.json';
+    const tabs=await api.tabs.query({});
+    if(disposed) return;
+    snapshot=scan(tabs,remember);
+    state=removedId!==null && tabs.some(t=>t.id===removedId)?'notClosed':result;
+  } catch {
+    clear();
+    state=result==='closed'?'notClosed':result;
+    notice=result?'stale':'failed';
+  } finally {
+    busy=false;
+    if(!disposed) draw();
+  }
+}
+byId('language').addEventListener('change',()=>{
+  if(!busy && !selected && Object.hasOwn(locales,byId('language').value)){
+    language=byId('language').value; draw();
+  }
+});
+byId('theme').addEventListener('click',()=>{ if(!busy && !selected){ dark=!dark; draw(); } });
+byId('scan').addEventListener('click',()=>{ if(!busy && !selected && !disposed) return refresh(); });
+byId('cancel').addEventListener('click',()=>{ if(!busy){ selected=null; draw(); } });
+byId('accept').addEventListener('click',async event=>{
+  if(!event.isTrusted || event.detail>1 || !selected || busy || disposed) return;
+  const expected=targets.get(selected);
+  if(!expected) return;
+  clear();
+  busy=true;
+  state=notice='';
+  draw();
+  let result='changed';
+  try {
+    const tab=await api.tabs.get(expected.id);
+    if(disposed || document.hidden) return;
+    // Check immediately before the single removal. Browser APIs do not offer
+    // an atomic compare-and-close. Never retry or switch to another ID.
+    if(current(tab,expected)) {
+      result='notClosed';
+      await api.tabs.remove(expected.id);
+      result='closed';
+    }
+  } catch { /* Never display browser errors containing private data. */ }
+  finally { if(!disposed) await refresh(result,result==='closed'?expected.id:null); }
+});
+byId('export').addEventListener('click',()=>{
+  if(!snapshot || busy || selected || disposed) return;
+  try {
+    const json=JSON.stringify(report(snapshot),null,2);
+    const link=element('a');
+    link.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));
+    link.download='RiverCheck-tabs.json';
     document.body.append(link);
-    try { link.click(); state = 'saved'; }
-    finally { link.remove(); setTimeout(() => URL.revokeObjectURL(link.href),3000); }
-  } catch { state = 'exportError'; }
+    try { link.click(); state='saved'; }
+    finally { link.remove(); setTimeout(()=>URL.revokeObjectURL(link.href),3000); }
+  } catch { state='exportError'; }
   draw();
 });
 draw();

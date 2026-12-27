@@ -67,11 +67,18 @@ public static class IntegrationTests
             Check(Caption(@"C:\Private\file.html")=="","private path");
             Check(Policy.Tab("Zeno Solver - YouTube").Level==Level.Other,"catalog must respect article filter");
             Check(Policy.Tab("Zeno").Level==Level.Other,"Zeno alone");
-            foreach(bool en in new[]{false,true})foreach(bool dark in new[]{false,true}) {
-                I18n.Dark=dark;I18n.English=en;
+            foreach(string code in I18n.Codes)foreach(bool dark in new[]{false,true}) {
+                I18n.Dark=dark;I18n.Language=code;
                 var w=new MainWindow(false);
                 w.Present(snap);Layout(w);
-                Check(w.Report().Contains(en?"RUNNING APPLICATIONS":"ЗАПУЩЕННЫЕ ПРИЛОЖЕНИЯ"),"report locale");
+                Check(w.Report().Contains(I18n.T("ЗАПУЩЕННЫЕ ПРИЛОЖЕНИЯ","RUNNING APPLICATIONS")),"report locale");
+                Check(I18n.Language==code,"active locale");
+                Check(I18n.T("Закрыть","Close")==new[]{"Close","Schließen","Cerrar","Fechar","Закрыть"}[Array.IndexOf(I18n.Codes,code)],"label locale");
+                Check(I18n.T("Текстовый отчёт (*.txt)|*.txt","Text report (*.txt)|*.txt").EndsWith("|*.txt"),"dialog filter");
+                Check(I18n.T("Снимок в ","Snapshot at ").EndsWith(" "),"spacing");
+                var panel=(StackPanel)typeof(MainWindow).GetField("details",Private).GetValue(w);
+                Check(panel.Children.OfType<WrapPanel>().Any(p=>p.Children.OfType<Button>().Count()>=2),"app actions");
+                Check(I18n.Translate("RiverCheck {0} is available.").Contains("{0}"),"format string");
                 Check(!w.Report().Contains(@"C:\Examples") && !w.Summary().Contains("Fixture42"),"report privacy");
                 typeof(MainWindow).GetField("tab",Private).SetValue(w,2);
                 w.Present(snap);

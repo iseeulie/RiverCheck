@@ -117,10 +117,10 @@ namespace RiverCheck
         {
             var button=Btn(T("Импорт из RiverCheck Tabs","Import from RiverCheck Tabs"),White,Ink);
             button.BorderBrush=Paint(Line);
-            button.IsEnabled=!readingTabs && !scanning && snap!=null && !snap.RoomOpen;
+            button.IsEnabled=!readingTabs && !scanning && !closingApp && snap!=null && !snap.RoomOpen;
             button.ToolTip=T("Откройте JSON из расширения. Он заменит предыдущий список.","Open a JSON file from the extension to replace the previous list.");
             button.Click+=async(s,e)=>{
-                if(scanning || readingTabs || snap==null || snap.RoomOpen)return;
+                if(scanning || readingTabs || closingApp || snap==null || snap.RoomOpen)return;
                 readingTabs=true;refresh.IsEnabled=false;
                 try{
                     var dialog=new OpenFileDialog{Filter="RiverCheck Tabs (*.json)|*.json",CheckFileExists=true};
@@ -161,7 +161,8 @@ namespace RiverCheck
         }
         void AddSettings(Grid top)
         {
-            var settings=Btn("",Bg);settings.Content=Glyph("\uE713",Ink,17);
+            var settings=Btn("",Bg);var icon=Stack(true);
+            Add(icon,Gap(One(I18n.Language.Substring(0,2).ToUpperInvariant(),11.5,Muted,true),1,0,7));Add(icon,Glyph("\uE713",Ink,16));settings.Content=icon;
             settings.ToolTip=T("Настройки и обновления","Settings and updates");
             System.Windows.Automation.AutomationProperties.SetName(settings,(string)settings.ToolTip);
             settings.Padding=new Thickness(8);settings.Click+=(s,e)=>Options();
@@ -173,23 +174,61 @@ namespace RiverCheck
         }
         void Options()
         {
-            if(optionsOpen || readingTabs)return;
+            if(optionsOpen || readingTabs || closingApp)return;
             optionsOpen=true;
             try{
-                var panel=Stack();
+                var panel=Stack();var layout=GridOf("a a * a","*");
+                var body=GridOf("*","*");Add(layout,body,2);
+                var mainPage=new ScrollViewer{Content=Gap(panel,26,0,26,9),VerticalScrollBarVisibility=ScrollBarVisibility.Auto};
+                var languagePage=Stack();
+                var languages=new ScrollViewer{Content=Gap(languagePage,26,0,26,9),VerticalScrollBarVisibility=ScrollBarVisibility.Auto,Visibility=Visibility.Collapsed};
+                Add(body,mainPage);Add(body,languages);
                 var box=new Window{Owner=this,Title=T("Настройки","Settings")+" · RiverCheck",
-                    FontFamily=FontFamily,Width=Math.Min(520,SystemParameters.WorkArea.Width),
-                    Height=Math.Min(690,SystemParameters.WorkArea.Height),MinWidth=340,MinHeight=300,
-                    WindowStartupLocation=WindowStartupLocation.CenterOwner,Background=Paint(Bg),ShowInTaskbar=false,
-                    Content=new ScrollViewer{Content=Gap(panel,26,22,26,22),VerticalScrollBarVisibility=ScrollBarVisibility.Auto}};
+                    FontFamily=FontFamily,Width=Math.Min(504,SystemParameters.WorkArea.Width),
+                    Height=Math.Min(650,SystemParameters.WorkArea.Height),MinWidth=335,MinHeight=340,
+                    WindowStartupLocation=WindowStartupLocation.CenterOwner,Background=Paint(Bg),ShowInTaskbar=false,Content=layout};
                 box.Resources[typeof(Button)]=ButtonStyle();
-                var head=GridOf("a","* a");Add(panel,head);
+                var head=GridOf("a","* a");Add(layout,Gap(head,26,19,26,8));
                 Add(head,Serif(T("Настройки","Settings"),26));
                 Add(head,Txt("RiverCheck 1.0.0-rc.1",12,Muted),0,1);
-                var languages=GridOf("a","* a");Add(panel,Gap(languages,0,19,0,19));
-                var english=new CheckBox{Content="English / Английский",IsChecked=I18n.English,FontSize=14};
+                string selectedLanguage=I18n.Language;
+                var switches=Stack(true);Add(layout,Gap(switches,24,0,23,13),1);
+                var general=Btn(T("Основные","General"),Bg);
+                var language=Btn(T("Язык","Language")+"   ·   "+I18n.Language.Substring(0,2).ToUpperInvariant(),Bg);
+                Add(switches,general);Add(switches,Gap(language,8));
+                Action<bool> switchPage=showLanguages=>{
+                    languages.Visibility=showLanguages?Visibility.Visible:Visibility.Collapsed;
+                    mainPage.Visibility=showLanguages?Visibility.Collapsed:Visibility.Visible;
+                    general.Foreground=Paint(showLanguages?Muted:Ink);
+                    language.Foreground=Paint(showLanguages?Ink:Muted);
+                    general.Background=Paint(showLanguages?Bg:"#F5EAE2");
+                    language.Background=Paint(showLanguages?"#F5EAE2":Bg);
+                };
+                general.Click+=(s,e)=>switchPage(false);language.Click+=(s,e)=>switchPage(true);
+                switchPage(false);
+                Add(languagePage,Gap(Serif(T("Выбор языка","Choose your language"),19),0,4,0,9));
+                var choices=new List<Button>();
+                Action<string> selectLanguage=code=>{
+                    selectedLanguage=code;
+                    for(int i=0;i<choices.Count;i++){
+                        bool on=I18n.Codes[i]==code;var b=choices[i];
+                        var row=GridOf("a","* a");Add(row,Txt(I18n.NativeNames[i],14,Ink,on));
+                        if(on)Add(row,Glyph("\uE73E",Accent,14),0,1);
+                        b.Content=row;b.BorderBrush=Paint(on?Accent:Line);
+                        b.Background=Paint(on?"#F5EAE2":White);
+                        System.Windows.Automation.AutomationProperties.SetName(b,I18n.NativeNames[i]+(on?" ✓":""));
+                    }
+                    language.Content=T("Язык","Language")+"   ·   "+code.Substring(0,2).ToUpperInvariant();
+                };
+                foreach(string key in I18n.Codes){
+                    string code=key;
+                    var option=Btn("");option.HorizontalContentAlignment=HorizontalAlignment.Stretch;
+                    option.Click+=(s,e)=>selectLanguage(code);choices.Add(option);Add(languagePage,Gap(option,0,0,0,6));
+                }
+                selectLanguage(selectedLanguage);
+                Add(languagePage,Gap(Txt(T("Это язык приложения. Язык расширения выбирается в его окне.","Applies to the desktop app. Choose the extension language in its popup."),13,Muted),0,7));
                 var night=new CheckBox{Content=T("Тёмная тема","Dark mode"),IsChecked=I18n.Dark,FontSize=14};
-                ToggleSkin(english);ToggleSkin(night);Add(languages,english);Add(languages,night,0,1);
+                ToggleSkin(night);Add(panel,Gap(night,0,2,0,14));
                 RuleLine(panel,0);
                 var rev=Serif("",19);Add(panel,Gap(rev,0,15,0,7));
                 Action refreshRev=()=>rev.Text=T("База правил · ","Rule catalog · ")+Updates.DatabaseVersion;
@@ -251,10 +290,10 @@ namespace RiverCheck
                 }
                 release.Click+=(s,e)=>Launch(Updates.ReleasesUrl);
                 issue.Click+=(s,e)=>Launch(Updates.ReleasesUrl.Replace("/releases","/issues/new?template=detection.yml"));
-                done.Click+=(s,e)=>box.DialogResult=true;Add(panel,done);
-                if(box.ShowDialog()!=true || (I18n.English==english.IsChecked && I18n.Dark==night.IsChecked))return;
-                bool changed=I18n.English!=english.IsChecked;
-                I18n.English=english.IsChecked==true;I18n.Dark=night.IsChecked==true;
+                done.Click+=(s,e)=>box.DialogResult=true;Add(layout,Gap(done,26,10,26,17),3);
+                if(box.ShowDialog()!=true || (I18n.Language==selectedLanguage && I18n.Dark==night.IsChecked))return;
+                bool changed=I18n.Language!=selectedLanguage;
+                I18n.Language=selectedLanguage;I18n.Dark=night.IsChecked==true;
                 try{I18n.Save();}catch(Exception){MessageBox.Show(this,T("Настройки действуют только до выхода.","Settings will last for this session only."),"RiverCheck");}
                 Reopen(changed);
             }finally{optionsOpen=false;}
@@ -267,7 +306,6 @@ namespace RiverCheck
             next.tab=tab;
             foreach(var c in changes) {
                 if(languageChanged) {
-                    c.What=c.What=="Закрыто" || c.What=="Closed"?T("Закрыто","Closed"):c.What=="Открыто" || c.What=="Opened"?T("Открыто","Opened"):T("Перезапуск","Restarted");
                     var copy=new Snapshot(); copy.Items.AddRange(c.App.Processes);
                     c.App=Apps.List(copy).FirstOrDefault()??c.App;
                 }
