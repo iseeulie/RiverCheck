@@ -31,6 +31,44 @@ public static class ClassifierTests
             Check(Classifier.Tab(s).Level == Level.Other, s);
             Check(Classifier.Unknown(new Proc { Name = s }) == null, s);
         }
+        foreach (string s in new [] {
+            "Pokerrechner", "Handanalyse beim Poker", "Pokeranalyse", "KI-Assistent",
+            "Pokerassistent", "Asistente de póquer", "Assistente de poker", "Estatísticas de pôquer",
+            "OrionKiChat", "Chat mit künstlicher Intelligenz", "AsistenteIA", "Chat con inteligencia artificial",
+            "Calculadora de póker", "Análisis de manos de póquer", "Entrenador de poker",
+            "Assistente de IA", "Chat com inteligência artificial", "Treinador de pôquer",
+            "Calculadora de poker", "Análise de mãos de pôquer", "Agente de IA"
+        })
+        {
+            Check(Classifier.Tab(s).Level == Level.Review, "localized title: " + s);
+            var proc = Classifier.Unknown(new Proc { Name = "Other", Description = s });
+            Check(proc != null && proc.Level == Level.Review, "localized description: " + s);
+            var exe = Classifier.Unknown(new Proc { Name = s + ".exe" });
+            Check(exe != null && exe.Level == Level.Review, "localized executable: " + s);
+        }
+        Check(Classifier.Tab("Análise de pôquer").Why.Contains("análise"), "original wording");
+        Check(Classifier.Tab("GitHub Copilot").Level == Level.Review, "Copilot service");
+        Check(Classifier.Tab("Hand Review – GTO Wizard").Level == Level.Review, "ambiguous study workspace");
+        foreach (string s in new [] {
+            "Anleitung | GTO Wizard", "KI-Assistent – Google-Suche", "Nachrichten | ChatGPT",
+            "Noticias de hoy | GTO Wizard", "Guía de análisis de póker", "Asistente de IA – Buscar con Google",
+            "Notícias | GTO Wizard", "Assistente de IA - Pesquisa Google", "Como usar a calculadora de pôquer",
+            "Hand Review – GTO Wizard - YouTube", "Copilot - GitHub", "GitHub Copilot | Documentation"
+        })
+        {
+            Check(Classifier.IsArticle(s), "reference filter: " + s);
+            Check(Classifier.Tab(s).Level == Level.Other, "unflagged reference: " + s);
+        }
+        foreach (string s in new [] {
+            "KI", "IA", "KI Kamera", "Pokerturnier", "Rechner", "Torneo de póker",
+            "Poker Turnier-Assistent", "Asistente de reglas de póker", "Assistente de torneio de poker",
+            "Asistente de actualización", "Cámara IA", "Calculadora", "Editor de fotos com IA",
+            "Torneio de pôquer", "Assistente de instalação", "PioViewerNotes"
+        })
+        {
+            Check(Classifier.Tab(s).Level == Level.Other, "neutral title: " + s);
+            Check(Classifier.Unknown(new Proc { Name = s }) == null, "neutral app: " + s);
+        }
         Check(Classifier.Unknown(new Proc { Name = "app", Path = @"C:\Games\NewPokerSolver\app.exe" }) != null, "directory");
         Check(Classifier.Unknown(new Proc { Name = "app", Path = @"C:\Games\NewPokerSolver\other\app.exe" }) == null, "ancestor");
         Check(Classifier.Unknown(null) == null && Classifier.Tab(null).Level == Level.Other, "empty");

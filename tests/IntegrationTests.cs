@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Reflection;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -17,7 +18,8 @@ public static class IntegrationTests
         count++;
     }
     static Proc Item(string name, int id) {
-        return new Proc {Name=name, Owned=true, HasWindow=true, Pid=id, Started=id, Path=@"C:\Examples\"+name+".exe"};
+        return new Proc {Name=name, Owned=true, HasWindow=true, WindowCount=1, WindowHandle=new IntPtr(id),
+            WindowThread=17, Pid=id, Started=id, Path=@"C:\Examples\"+name+".exe"};
     }
     static string Caption(string name) {
         return (string)typeof(BrowserReader).GetMethod("Caption", BindingFlags.NonPublic|BindingFlags.Static).Invoke(null,new object[]{name});
@@ -25,6 +27,13 @@ public static class IntegrationTests
     static Button ImportButton(MainWindow w) {
         var panel=(StackPanel)typeof(MainWindow).GetField("details",Private).GetValue(w);
         return panel.Children.OfType<Button>().Single(b=>b.Content.ToString().Contains("RiverCheck Tabs"));
+    }
+    static T Field<T>(MainWindow w,string name) {
+        return (T)typeof(MainWindow).GetField(name,Private).GetValue(w);
+    }
+    static void Press(Button button) {
+        Check(button.IsEnabled,"command enabled");
+        button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
     }
     static void Layout(MainWindow w) {
         var root=(FrameworkElement)w.Content;
@@ -67,6 +76,13 @@ public static class IntegrationTests
             Check(Caption(@"C:\Private\file.html")=="","private path");
             Check(Policy.Tab("Zeno Solver - YouTube").Level==Level.Other,"catalog must respect article filter");
             Check(Policy.Tab("Zeno").Level==Level.Other,"Zeno alone");
+            var now=new DateTime(2026,12,27,10,30,0,DateTimeKind.Utc);
+            Check(MainWindow.SnapshotAge(now.AddSeconds(-299),now)=="","fresh title check");
+            Check(MainWindow.SnapshotAge(now.AddMinutes(-5),now)!="","age boundary");
+            Check(MainWindow.SnapshotAge(now.AddDays(-1),now)!="","previous day");
+            Check(MainWindow.SnapshotAge(null,now)!="","unknown time");
+            Check(MainWindow.SnapshotAge(now.AddSeconds(1),now)!="","future time");
+            Check(Policy.Match(Item("PioViewer",412)).Level==Level.Close,"PioViewer without product metadata");
             foreach(string code in I18n.Codes)foreach(bool dark in new[]{false,true}) {
                 I18n.Dark=dark;I18n.Language=code;
                 var w=new MainWindow(false);
@@ -80,16 +96,46 @@ public static class IntegrationTests
                 Check(panel.Children.OfType<WrapPanel>().Any(p=>p.Children.OfType<Button>().Count()>=2),"app actions");
                 Check(I18n.Translate("RiverCheck {0} is available.").Contains("{0}"),"format string");
                 Check(!w.Report().Contains(@"C:\Examples") && !w.Summary().Contains("Fixture42"),"report privacy");
-                typeof(MainWindow).GetField("tab",Private).SetValue(w,2);
+                var counts=Field<Button[]>(w,"counts");var list=Field<ListBox>(w,"list");
+                var summary=Field<Button>(w,"tabSummary");
+                Check(AutomationProperties.GetName(summary).Contains(I18n.T("Не проверены","Not checked")),"no automatic scan");
+                Check(!counts[0].IsEnabled && list.Items.Count==2,"overview totals");
+                Press(counts[1]);
+                Check(list.Items.Count==1 && ((ListBoxItem)list.Items[0]).ToolTip.ToString().ToLowerInvariant().Contains("python"),"filter review");
+                Press(counts[2]);
+                Check(list.Items.Count==1 && ((ListBoxItem)list.Items[0]).ToolTip.ToString()=="Fixture42","filter unknown");
+                w.Present(snap);
+                Check(list.Items.Count==1,"filter after refresh");
+                Press(counts[2]);
+                Check(list.Items.Count==2,"clear selected filter");
+                Press(summary);
+                Check(Field<int>(w,"tab")==2 && Field<TabSnapshot>(w,"browser")==null,"open tab view only");
                 w.Present(snap);
                 Check(ImportButton(w).IsEnabled,"import after refresh");
                 var imported=new TabImport{Total=1};
                 imported.Items.Add(new TabImport.Entry{Level=Level.Close,Service="Zeno Solver",Count=1});
                 typeof(MainWindow).GetMethod("ShowImport",Private).Invoke(w,new object[]{imported});
                 Layout(w);
+                var legacy=I18n.T("Время неизвестно","Time unknown");
+                Check(AutomationProperties.GetName(summary).Contains(legacy),"old report has no clock");
+                var clockLabel=(TextBlock)summary.Content;
+                Check(clockLabel.ActualWidth>0 && clockLabel.DesiredSize.Width<=clockLabel.ActualWidth+1,
+                    "visible summary in compact layout");
+                w.Present(snap);
+                Check(AutomationProperties.GetName(summary).Contains(legacy),"process refresh does not freshen report");
+                var oldCheck=DateTime.UtcNow.AddHours(-2);
+                typeof(TabImport).GetProperty("ScannedUtc").SetValue(imported,(DateTime?)oldCheck);
+                imported.Items[0].Count=3;imported.Total=3;
+                typeof(MainWindow).GetMethod("ShowImport",Private).Invoke(w,new object[]{imported});
+                string caption=AutomationProperties.GetName(summary);
+                Check(caption.Contains(I18n.T("Проверить снова","Recheck")) && caption.Contains("3"),"stale export and grouped tab count");
+                Check(Field<TextBlock>(w,"tabClock").Text.Contains(oldCheck.ToLocalTime().ToString("yyyy-MM-dd HH:mm")),"actual scan time");
+                Check(!w.Report().Contains(oldCheck.ToLocalTime().ToString("yyyy-MM-dd HH:mm")),"tab time stays private");
+                Check(code=="en" || legacy!="Time unknown","tab clock translated");
                 Check(!w.Report().Contains("Zeno") && !w.Summary().Contains("Zeno"),"keep tabs out of reports");
                 w.Present(new Snapshot{RoomOpen=true,At=snap.At.AddMinutes(1)});
                 Check(!ImportButton(w).IsEnabled,"room guard");
+                Check(!summary.IsEnabled && !AutomationProperties.GetName(summary).Contains(legacy),"summary blocked");
                 Check(typeof(MainWindow).GetField("imported",Private).GetValue(w)==null,"clear in-memory import");
                 w.Close();
             }

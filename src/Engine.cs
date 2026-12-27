@@ -45,7 +45,10 @@ namespace RiverCheck
         delegate bool WindowVisitor(IntPtr hwnd, IntPtr state);
         [DllImport("user32")] static extern bool EnumWindows(WindowVisitor visit, IntPtr state);
         [DllImport("user32")] static extern bool IsWindowVisible(IntPtr hwnd);
-        [DllImport("user32")] static extern int GetWindowThreadProcessId(IntPtr hwnd, out int pid);
+        [DllImport("user32")] static extern bool IsWindowEnabled(IntPtr hwnd);
+        [DllImport("user32")] static extern IntPtr GetWindow(IntPtr hwnd, int command);
+        [DllImport("user32")] static extern uint GetWindowThreadProcessId(IntPtr hwnd, out int pid);
+        const int WindowOwner = 4;
 
         static readonly int Self = Process.GetCurrentProcess().Id;
         static readonly int Session = Process.GetCurrentProcess().SessionId;
@@ -60,16 +63,40 @@ namespace RiverCheck
         static readonly Regex Tunnel = new Regex(@"tun[0-9]|sing-tun|wintun|wireguard|tap-windows|vpn|amnezia|mullvad|tailscale|cloudflare warp",
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
-        static HashSet<int> VisibleWindows()
+        // Keep any visible window for reporting. A close target must be the
+        // only visible, unowned top-level window, and must be enabled.
+        internal static void RecordWindow(Proc p, IntPtr hwnd, uint thread, bool unowned, bool enabled)
         {
-            var ids = new HashSet<int>();
-            EnumWindows(delegate(IntPtr hwnd, IntPtr state)
+            p.HasWindow = true;
+            if (!unowned) return;
+            p.WindowCount++;
+            bool single = p.WindowCount == 1 && enabled && hwnd != IntPtr.Zero && thread != 0;
+            p.WindowHandle = single ? hwnd : IntPtr.Zero;
+            p.WindowThread = single ? thread : 0;
+        }
+
+        // Called once on fresh rows, including a single fresh probe immediately
+        // before a close request. Do not read titles or send window messages.
+        internal static void CaptureWindows(IEnumerable<Proc> items)
+        {
+            var rows = items.ToDictionary(p => p.Pid);
+            bool complete = EnumWindows(delegate(IntPtr hwnd, IntPtr state)
             {
+                if (!IsWindowVisible(hwnd)) return true;
                 int pid;
-                if (IsWindowVisible(hwnd) && GetWindowThreadProcessId(hwnd, out pid) != 0) ids.Add(pid);
+                uint thread = GetWindowThreadProcessId(hwnd, out pid);
+                Proc row;
+                if (thread != 0 && rows.TryGetValue(pid, out row))
+                    RecordWindow(row, hwnd, thread, GetWindow(hwnd, WindowOwner) == IntPtr.Zero, IsWindowEnabled(hwnd));
                 return true;
             }, IntPtr.Zero);
-            return ids;
+            if (!complete)
+                foreach (var row in rows.Values)
+                {
+                    row.WindowCount = -1;
+                    row.WindowHandle = IntPtr.Zero;
+                    row.WindowThread = 0;
+                }
         }
 
         static List<Proc> Names()
@@ -233,7 +260,7 @@ namespace RiverCheck
         {
             var snap = new Snapshot { At = DateTime.Now };
             snap.Items.AddRange(Names());
-            var windows = VisibleWindows();
+            CaptureWindows(snap.Items);
             var products = new Dictionary<string, ExecutableInfo>(StringComparer.OrdinalIgnoreCase);
             var local = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             using (var me = WindowsIdentity.GetCurrent())
@@ -241,7 +268,6 @@ namespace RiverCheck
                 var user = me.User;
                 foreach (var p in snap.Items)
                 {
-                    p.HasWindow = windows.Contains(p.Pid);
                     try { ReadIdentity(p, user); }
                     catch (UnauthorizedAccessException) { }
                     catch (System.Security.SecurityException) { }

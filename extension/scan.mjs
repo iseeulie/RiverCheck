@@ -62,7 +62,12 @@ const catalog = services.map(([category, service, hosts, titles]) => ({
   hosts: hosts.split(' ').filter(Boolean).map(h => h.split('/')),
   labels: titles.split('|')
 }));
-const reading = /(?:^|[^\p{L}])(?:news|guide|blog|reviews?|article|youtube|reddit|tutorial|forum|comparison|wiki\p{L}*|sponsored|ads?|pricing|docs|help|how to|search|новост\p{L}*|стать[яи]|обзор\p{L}*|реклам\p{L}*|поиск\p{L}*|нашлось|скачать|инструкци\p{L}*|руководств\p{L}*|форум|википеди\p{L}*)(?=$|[^\p{L}])/iu;
+const reading = new RegExp(String.raw`(?:^|[^\p{L}])(?:` + [
+  String.raw`news|guide|blog|reviews?|article|youtube|reddit|tutorial|forum|comparison|wiki\p{L}*|sponsored|ads?|pricing|docs|help|how to|search`,
+  String.raw`новост\p{L}*|стать[яи]|обзор\p{L}*|реклам\p{L}*|поиск\p{L}*|нашлось|скачать|инструкци\p{L}*|руководств\p{L}*|форум|википеди\p{L}*`,
+  'anleitung(?:en)?|ratgeber|handbuch|bewertung(?:en)?|vergleich|hilfe|suche|nachrichten|werbung|preise',
+  'gu[ií]as?|reseñas?|opiniones|art[ií]culos?|artigos?|comparativa|comparação|not[ií]cias?|ayuda|ajuda|búsqueda|busca|precios|preços|foro|fórum'
+].join('|') + String.raw`)(?=$|[^\p{L}])`, 'iu');
 const referencePath = /^\/(?:[a-z]{2}\/)?(?:blog|docs|learn|news|help|article|articles|support|about|pricing|forum)(?:\/|$)/i;
 const poker = /^(poker|preflop|postflop|holdem|gto|equity|icm|покер\p{L}*|префлоп\p{L}*|постфлоп\p{L}*|раздач\p{L}*|эквити|гто)$/u;
 const advice = /^(solver|trainer|calculator|analysis|analyzer|assistant|coach|advice|ranges?|chart|tracker|hud|bot|солвер\p{L}*|анализ\p{L}*|калькулятор\p{L}*|тренаж[её]р\p{L}*|тренер|подсказк\p{L}*|диапазон\p{L}*)$/u;
@@ -98,25 +103,40 @@ export function identify(tab) {
   }
   if (reading.test(title)) return null;
   // Study pages have distinctive titles. "Zeno" or "Apex" alone are ambiguous.
+  // An unrelated web origin weakens the match. No title-only hit permits a close action.
+  const study = service => ({category:url && url.protocol!=='file:'?'Review':'Close',service,reason:'study'});
   if (/^zeno\s*[-‐‑‒–—―−]\s*study$/iu.test(title))
-    return {category:'Close',service:'Zeno Solver',reason:'study'};
+    return study('Zeno Solver');
   if (/^apex solver\s*[·|‐‑‒–—―−-]\s*tournament poker study$/iu.test(title))
-    return {category:'Close',service:'Apex Solver',reason:'study'};
+    return study('Apex Solver');
   if (/^dashboard\s*[-‐‑‒–—―−]\s*gto wizard$/iu.test(title))
-    return {category:'Close',service:'GTO Wizard',reason:'study'};
+    return study('GTO Wizard');
   const pieces = title.split(/\s+[-–—:]\s+|[|·•»›]/u).map(s => s.trim());
   const byTitle = catalog.find(s => s.labels.some(label => pieces.includes(label)));
   // Generic names and imitated titles are not reliable evidence of an actual site.
   if (byTitle) return {category:'Review',service:byTitle.service,reason:'label'};
-  const words = raw.replace(/(\p{Ll})(\p{Lu})/gu,'$1 $2').toLowerCase().match(/\p{L}+/gu) || [];
+  // For unfamiliar tools, a topic and an action are both required. These
+  // guesses remain unidentified and cannot enable the tab close button.
+  const words = raw.replace(/(\p{Ll})(\p{Lu})/gu,'$1 $2').toLowerCase()
+    .replace(/\bpoker(rechner|analyse|handanalyse|trainer|solver|assistent|statistik)\b/gu,'poker $1')
+    .replace(/\b(?:intelig[eê]ncia artificial|künstliche[rn]? intelligenz)\b/gu,'ai')
+    .match(/\p{L}+/gu)?.map(w=>synonyms.get(w) ?? w) || [];
   if (words.some(s => poker.test(s)) && words.some(s => advice.test(s))) return uncertain('poker');
   if (words.some(s => intelligence.test(s)) && words.some(s => conversation.test(s))) return uncertain('ai');
   return null;
 }
 
-// Returned snapshots contain counts, fixed labels and ordinal positions only.
-// The popup may associate a position with a temporary in-memory action.
+const synonyms=new Map([
+  ['poker','póker póquer pôquer poquer'], ['calculator','rechner calculadora'],
+  ['analysis','analyse handanalyse análisis analisis análise analise statistik estadísticas estatísticas'],
+  ['analyzer','analizador analisador'], ['trainer','entrenador treinador entrenamiento treinamento'],
+  ['ai','ia ki'], ['assistant','assistent assistentin asistente assistente'], ['agent','agente']
+].flatMap(([key,words])=>words.split(' ').map(word=>[word,key])));
+
+// Capture the scan time once, rounded down to the UTC minute. Export can happen later.
+// Only the popup uses ordinal positions for its temporary actions. Reports omit them.
 export function scan(tabs, onPosition) {
+  const scannedMinute = Math.floor(Date.now()/60000);
   const rows = new Map(), windows = new Map();
   let total = 0, neutral = 0;
   for (const tab of tabs) {
@@ -132,7 +152,7 @@ export function scan(tabs, onPosition) {
     rows.get(key).positions.push(position);
     onPosition?.(position,tab,hit);
   }
-  return {total,neutral,rows:[...rows.values()]};
+  return {scannedMinute,total,neutral,rows:[...rows.values()]};
 }
 
 export function report(snapshot) {
@@ -150,5 +170,9 @@ export function report(snapshot) {
   if (![snapshot.total,snapshot.neutral].every(n => Number.isSafeInteger(n) && n>=0) ||
       items.some(i => !Number.isSafeInteger(i.count) || i.count<1) ||
       items.reduce((n,i) => n+i.count, snapshot.neutral) !== snapshot.total) throw Error('Invalid counts');
-  return {format:'rivercheck-tabs-v1', total:snapshot.total,neutral:snapshot.neutral,items};
+  const {scannedMinute,total,neutral} = snapshot;
+  // The desktop reader supports Unix time through 9999-12-31 23:59 UTC.
+  if (!Number.isSafeInteger(scannedMinute) || scannedMinute<0 || scannedMinute>4223371679)
+    throw Error('Invalid scan time');
+  return {format:'rivercheck-tabs-v2',scannedMinute,total,neutral,items};
 }

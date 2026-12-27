@@ -4,6 +4,8 @@
 
 RiverCheck Tabs revisa las pestañas abiertas antes de una sesión de póker. Puedes usar la extensión por separado o exportar un resumen a RiverCheck para Windows.
 
+**RiverCheck Tabs 1.0.1** exporta informes en formato v2. **RiverCheck 1.0.0-rc.2** para Windows abre informes v2 y v1. La versión 1.0.0-rc.1 solo admite v1. Actualiza la aplicación de escritorio antes de importar un informe nuevo.
+
 ## Instalación en el navegador de escritorio
 
 Descomprime el archivo en una carpeta que vayas a conservar. Selecciona la carpeta que contiene `manifest.json`. En el paquete completo de código fuente se llama `extension`. Usa una copia de confianza. Esta versión no se ha publicado en ninguna tienda de extensiones.
@@ -22,6 +24,8 @@ Descomprime el archivo en una carpeta que vayas a conservar. Selecciona la carpe
 3. **Se recomienda cerrar** identifica herramientas de póker conocidas. **Revisar** incluye servicios de IA, herramientas de comunicación y coincidencias por nombre. **Sin identificar** indica que faltan datos o que se han detectado posibles coincidencias por palabras clave. Las pestañas **Sin marcar** no coinciden con las reglas. La revisión puede pasar por alto herramientas o producir falsos positivos. No determina si cumples las normas de una sala.
 4. Si quieres, pulsa **Guardar JSON** e importa `RiverCheck-tabs.json` en RiverCheck para Windows. El informe identifica los servicios detectados. Revísalo antes de compartirlo.
 
+En `app.gtowizard.com/solutions`, una pestaña titulada «Dashboard – GTO Wizard» recibe la marca **Se recomienda cerrar**. En `example.org`, el mismo título recibe la marca **Revisar** y no aparece el botón de cierre. En archivos locales o cuando falta la dirección, algunos títulos exactos pueden bastar para recomendar el cierre. Revisa esas pestañas manualmente. La extensión también busca indicios de artículos y guías en los cinco idiomas.
+
 <a id="closing-a-tab"></a>
 
 ## Cerrar una pestaña
@@ -39,12 +43,36 @@ Guarda antes tu trabajo. Podrías perder los cambios sin guardar. Si tienes duda
 
 El [permiso de pestañas](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/API/tabs/query) permite consultar los títulos y las direcciones de las pestañas abiertas. El navegador puede describirlo como acceso al historial de navegación. La extensión solicita la lista al pulsar **Revisar pestañas** y la actualiza después de confirmar un intento de cierre. No ejecuta tareas en segundo plano, no envía solicitudes de red ni guarda datos de forma permanente. Tampoco examina el contenido de las páginas, los mensajes ni el historial de navegación.
 
-Mientras la ventana emergente está abierta, la extensión conserva en memoria los identificadores, las posiciones, las direcciones y los títulos de las pestañas que se pueden cerrar para poder verificarlas. Una revisión nueva sustituye estos datos. Al cerrar la ventana emergente, se borran. El archivo JSON opcional solo contiene la versión del formato, nombres de servicios predefinidos, categorías y cantidades. No incluye direcciones, títulos, posiciones ni identificadores de pestañas. El archivo permanece en Descargas hasta que lo elimines.
+Mientras la ventana emergente está abierta, la extensión conserva en memoria los identificadores, las posiciones, las direcciones y los títulos de las pestañas que se pueden cerrar para poder verificarlas. Una revisión nueva sustituye estos datos. Al cerrar la ventana emergente, se borran. El archivo JSON opcional solo contiene la versión del formato, la hora de la revisión con precisión de minutos, nombres de servicios predefinidos, categorías y cantidades. No incluye direcciones, títulos, posiciones ni identificadores de pestañas. El archivo permanece en Descargas hasta que lo elimines.
 
 ## Ejemplo de exportación
 
+`scannedMinute` cuenta los minutos completos desde el 1 de enero de 1970 a las 00:00 UTC. Registra el momento de la revisión y conserva ese valor aunque guardes el archivo más tarde. Los informes v1 carecen de marca de tiempo. Para actualizar los resultados, repite la revisión y guarda otro archivo.
+
 ```json
-{"format":"rivercheck-tabs-v1","total":4,"neutral":1,"items":[{"category":"Close","service":"GTO Wizard","count":1},{"category":"Review","service":"ChatGPT","count":1},{"category":"Unknown","service":"Unidentified","count":1}]}
+{
+  "format": "rivercheck-tabs-v2",
+  "scannedMinute": 29453760,
+  "total": 4,
+  "neutral": 1,
+  "items": [
+    {
+      "category": "Close",
+      "service": "GTO Wizard",
+      "count": 1
+    },
+    {
+      "category": "Review",
+      "service": "ChatGPT",
+      "count": 1
+    },
+    {
+      "category": "Unknown",
+      "service": "Unidentified",
+      "count": 1
+    }
+  ]
+}
 ```
 
 ## Pruebas sin conexión

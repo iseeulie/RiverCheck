@@ -2,11 +2,11 @@
 
 [English](README.md) · [Deutsch](README.de.md) · **Español** · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md)
 
-[Descargar para Windows](https://github.com/iseeulie/RiverCheck/releases/download/v1.0.0-rc.1/RiverCheck-1.0.0-rc.1-win-x64.zip) · [Extensión del navegador](https://github.com/iseeulie/RiverCheck/releases/download/v1.0.0-rc.1/RiverCheck-1.0.0-rc.1-tabs.zip) · [Informar de un error de detección](https://github.com/iseeulie/RiverCheck/issues/new?template=detection.yml)
+[Descargar para Windows](https://github.com/iseeulie/RiverCheck/releases/download/v1.0.0-rc.2/RiverCheck-1.0.0-rc.2-win-x64.zip) · [Extensión del navegador](https://github.com/iseeulie/RiverCheck/releases/download/v1.0.0-rc.2/RiverCheck-1.0.0-rc.2-tabs.zip) · [Informar de un error de detección](https://github.com/iseeulie/RiverCheck/issues/new?template=detection.yml)
 
 Antes de abrir el cliente de póker, comprueba qué aplicaciones y pestañas siguen abiertas. RiverCheck identifica herramientas como **PioSOLVER**, **ChatGPT** y **OBS Studio**, explica cada recomendación y te deja decidir qué cerrar. La revisión se realiza en tu equipo Windows.
 
-**1.0.0-rc.1** es una versión preliminar para Windows 10 y 11 x64 con .NET Framework 4.8. El ejecutable no tiene firma digital. La descarga incluye sumas de verificación SHA-256.
+**1.0.0-rc.2** es una versión preliminar para Windows 10 y 11 x64 con .NET Framework 4.8. El ejecutable no tiene firma digital. La descarga incluye sumas de verificación SHA-256.
 
 > **Versión de prueba.** Estamos evaluando la precisión en distintos equipos. Consulta la [lista de comprobación](docs/testing.md) y prueba el cierre con ventanas y pestañas sin datos importantes.
 
@@ -14,9 +14,17 @@ Antes de abrir el cliente de póker, comprueba qué aplicaciones y pestañas sig
 
 La aplicación se inicia en inglés. Abre **Settings → Language**, elige English, Deutsch, Español, Português (Brasil) o Русский y pulsa **Done**. Una vez en español, estas opciones se llaman **Ajustes → Idioma** y **Listo**. En **General** puedes activar el modo oscuro y actualizar el catálogo. La extensión tiene su propio selector de idioma.
 
+## Novedades de RC2
+
+- En **Filtrar aplicaciones**, pulsa una cifra para mostrar solo ese grupo. Pulsa de nuevo para quitar el filtro. Las cifras incluyen todas las aplicaciones incluso durante una búsqueda.
+- El indicador de pestañas muestra si se han revisado y si faltan resultados. A los cinco minutos aparece **Volver a revisar**. Actualizar los procesos no cambia la hora de revisión de las pestañas.
+- **RiverCheck Tabs 1.0.1** registra la hora de la revisión con precisión de un minuto. Los informes antiguos muestran **Hora desconocida**. Actualiza la aplicación de escritorio antes de importar informes nuevos.
+- Si un proceso tiene varias ventanas o la ventana ha cambiado, ciérrala manualmente. RiverCheck vuelve a comprobar su identidad antes de solicitar el cierre.
+- RiverCheck reconoce PioViewer incluso sin datos del producto e identifica más términos en alemán, español y portugués relacionados con herramientas de póker y asistentes de IA.
+
 ## Antes de jugar
 
-1. Descarga `RiverCheck-1.0.0-rc.1-win-x64.zip` desde la [página de la versión](https://github.com/iseeulie/RiverCheck/releases/tag/v1.0.0-rc.1), descomprime el archivo y ejecuta `RiverCheck.exe` como usuario estándar antes de abrir el cliente de póker. No requiere instalación.
+1. Descarga `RiverCheck-1.0.0-rc.2-win-x64.zip` desde la [página de la versión](https://github.com/iseeulie/RiverCheck/releases/tag/v1.0.0-rc.2), descomprime el archivo y ejecuta `RiverCheck.exe` como usuario estándar antes de abrir el cliente de póker. No requiere instalación.
 2. Selecciona una fila en **Apps** para ver el motivo de la recomendación, los nombres de los procesos, los datos disponibles del editor, los módulos y los procesos relacionados. En **Procesos** verás cada proceso por separado, incluidos los del sistema y los que se ejecutan en segundo plano. Puedes buscar por nombre o PID. **Marcados** muestra los resultados rojos y naranjas.
 3. En **Pestañas**, pulsa **Revisar títulos de pestañas** o importa un informe de la extensión. Una pestaña titulada «Dashboard – GTO Wizard» recibe la recomendación **Cerrar**. Una pestaña de ChatGPT recibe la marca **Revisar** para que compruebes qué hay abierto.
 4. Guarda tu trabajo. Sal de cada aplicación desde su menú o pulsa **Cerrar ventana** y confirma el cierre de la ventana elegida. Pulsa **Actualizar** para obtener una lista nueva. La actualización automática revisa los procesos cada 15 segundos mientras la ventana no esté minimizada. **Cambios** muestra las aplicaciones que se abrieron, se cerraron o se reiniciaron entre revisiones. Vuelve a revisar las pestañas por separado.
@@ -52,7 +60,7 @@ RiverCheck evalúa el software en ejecución sin usar perfiles específicos de c
 
 - Las reglas tienen en cuenta nombres, descripciones de productos, ubicaciones, determinados módulos y las relaciones disponibles entre procesos principales y secundarios. Windows verifica las firmas integradas con su caché local. El editor verificado puede ser distinto de la empresa indicada en los metadatos del archivo. Para los nombres desconocidos se usa un pequeño clasificador bayesiano ingenuo entrenado con ejemplos incluidos en el código fuente. No aprende de tu actividad. Puede haber falsos positivos y herramientas que pasen inadvertidas.
 - La información disponible suele ser limitada para los procesos protegidos, los servicios del sistema y otras cuentas de usuario. La aplicación no puede determinar si un script analiza manos. Tampoco lee el contenido de las páginas, los mensajes, el historial de navegación ni las contraseñas. La presencia de un adaptador de red no basta para confirmar que el tráfico pase por una VPN.
-- **Informe** permite guardar un resumen solo con las cantidades. El informe completo opcional incluye nombres de aplicaciones, identificadores de procesos y cambios. Los informes de escritorio omiten pestañas y rutas de archivos. Mientras la ventana emergente de la extensión está abierta, conserva temporalmente en memoria identificadores, títulos y direcciones para verificar la pestaña que selecciones. El archivo JSON independiente contiene nombres de servicios reconocidos, categorías y cantidades. Evita adjuntar informes personales a incidencias públicas.
+- **Informe** permite guardar un resumen solo con las cantidades. El informe completo opcional incluye nombres de aplicaciones, identificadores de procesos y cambios. Los informes de escritorio omiten pestañas y rutas de archivos. Mientras la ventana emergente de la extensión está abierta, conserva temporalmente en memoria identificadores, títulos y direcciones para verificar la pestaña que selecciones. El archivo JSON independiente contiene nombres de servicios reconocidos, categorías, cantidades y la hora de revisión sin segundos. Evita adjuntar informes personales a incidencias públicas.
 - En `%LOCALAPPDATA%\RiverCheck` se pueden guardar el idioma y el tema (`appearance.txt`), recordatorios personales (`marks.txt`), un catálogo actualizado (`catalog.tsv`) y una lista opcional de ejecutables adicionales (`review.txt`, una ruta absoluta por línea). El historial de revisiones solo se conserva en memoria.
 - No hay telemetría. Los ajustes incluyen cinco idiomas, temas claro y oscuro y [actualizaciones manuales del catálogo](docs/updates.md). Al consultar GitHub manualmente, RiverCheck solicita un archivo de datos sin enviar listas de aplicaciones ni de pestañas. Las nuevas versiones del ejecutable y de la extensión se descargan por separado. Los enlaces a las versiones y al formulario de incidencias abren GitHub en el navegador.
 
@@ -64,7 +72,7 @@ Ejecuta estos comandos desde la raíz del repositorio en Windows x64 con el comp
 .\build.cmd
 .\test.cmd
 node extension/test.mjs
-.\scripts\Package.ps1 -Version 1.0.0-rc.1
+.\scripts\Package.ps1 -Version 1.0.0-rc.2
 ```
 
 El ejecutable se genera en `bin` y los archivos de distribución en `bin\release`. Consulta las [pruebas manuales](docs/testing.md) y las [instrucciones de firma para el editor](docs/signing.md).

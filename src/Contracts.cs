@@ -13,6 +13,9 @@ namespace RiverCheck
         public string[] Modules = new string[0];
         public long Started;
         public bool Owned, Python, HasWindow;
+        public IntPtr WindowHandle;
+        public uint WindowThread;
+        public int WindowCount;
     }
     public class Rule
     {

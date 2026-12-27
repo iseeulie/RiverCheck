@@ -4,6 +4,8 @@
 
 Mit RiverCheck Tabs prüfst du vor einer Pokersitzung deine offenen Tabs. Du kannst die Erweiterung eigenständig nutzen oder eine Zusammenfassung für RiverCheck unter Windows exportieren.
 
+**RiverCheck Tabs 1.0.1** exportiert Berichte im Format v2. **RiverCheck 1.0.0-rc.2** für Windows öffnet Berichte in den Formaten v2 und v1. Version 1.0.0-rc.1 unterstützt nur v1. Aktualisiere die Windows-App, bevor du einen neuen Bericht importierst.
+
 ## Installation auf dem Computer
 
 Entpacke das Archiv in einen Ordner, den du dauerhaft behältst. Wähle bei der Installation den Ordner mit der Datei `manifest.json`. Im vollständigen Quellcodepaket heißt er `extension`. Verwende eine Kopie aus einer vertrauenswürdigen Quelle. Diese Version ist in keinem Erweiterungsshop erhältlich.
@@ -22,6 +24,8 @@ Entpacke das Archiv in einen Ordner, den du dauerhaft behältst. Wähle bei der 
 3. **Schließen empfohlen** kennzeichnet erkannte Poker-Tools. **Prüfen** umfasst KI-Dienste, Kommunikationstools und Treffer anhand des Namens. **Unklar** bedeutet, dass nur eingeschränkte Informationen vorliegen oder einzelne Schlüsselwörter auf einen Treffer hindeuten. Bei unmarkierten Tabs gab es keinen Treffer. Die Erweiterung kann Tools übersehen oder Fehlalarme auslösen. Sie kann nicht feststellen, ob du die Regeln einer Pokerplattform einhältst.
 4. Bei Bedarf kannst du **JSON speichern** wählen und die Datei `RiverCheck-tabs.json` in RiverCheck für Windows importieren. Der Bericht nennt die erkannten Dienste. Prüfe ihn vor der Weitergabe.
 
+Auf `app.gtowizard.com/solutions` erhält ein Tab mit dem Titel „Dashboard – GTO Wizard“ die Empfehlung **Schließen empfohlen**. Auf `example.org` führt derselbe Titel zu **Prüfen**. Die Schaltfläche zum Schließen fehlt dort. Bei lokalen Dateien oder fehlender Adresse genügen bestimmte exakte Titel für eine Empfehlung. Prüfe solche Tabs selbst. Die Erweiterung achtet in allen fünf Sprachen auf Hinweise zu Artikeln und Anleitungen.
+
 ## Einen Tab schließen
 
 Bei der Prüfung bleiben alle Tabs geöffnet. Wenn sich ein Tab über die Erweiterung schließen lässt, wähle **Schließen…** neben seiner Fenster- und Tabnummer. Prüfe den Dienstnamen und die Position. Wähle anschließend **Tab schließen** oder **Abbrechen**. Du kannst jeweils einen Tab auswählen. Beim Speichern oder Importieren eines Berichts bleiben die Tabs geöffnet.
@@ -37,12 +41,36 @@ Speichere zuerst deine Arbeit. Ungespeicherte Änderungen können verloren gehen
 
 Über die [Berechtigung für Tabs](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/API/tabs/query) erhält die Erweiterung die Titel und Adressen offener Tabs. Dein Browser kann diese Berechtigung als Zugriff auf den Browserverlauf beschreiben. Das Popup ruft die Liste ab, wenn du **Tabs prüfen** auswählst, und aktualisiert sie nach jedem bestätigten Schließversuch. Die Erweiterung führt keine Hintergrundaufgaben aus, stellt keine Netzwerkanfragen und speichert keine Daten dauerhaft im Erweiterungsspeicher. Sie liest weder Seiteninhalte noch Nachrichten oder den Browserverlauf.
 
-Solange das Popup geöffnet ist, bleiben die Browserkennungen, Positionen, Adressen und Titel der zum Schließen angebotenen Tabs zur Überprüfung im Arbeitsspeicher. Eine neue Prüfung ersetzt diese Daten. Beim Schließen des Popups werden sie gelöscht. Die optionale JSON-Datei enthält nur die Formatversion, fest vorgegebene Dienstnamen, Kategorien und Anzahlen. Tab-Adressen, Titel, Positionen und Browserkennungen sind nicht enthalten. Die Datei bleibt im Download-Ordner, bis du sie löschst.
+Solange das Popup geöffnet ist, bleiben die Browserkennungen, Positionen, Adressen und Titel der zum Schließen angebotenen Tabs zur Überprüfung im Arbeitsspeicher. Eine neue Prüfung ersetzt diese Daten. Beim Schließen des Popups werden sie gelöscht. Die optionale JSON-Datei enthält nur die Formatversion, die Prüfzeit auf die Minute genau, fest vorgegebene Dienstnamen, Kategorien und die Anzahl der Tabs. Tab-Adressen, Titel, Positionen und Browserkennungen sind nicht enthalten. Die Datei bleibt im Download-Ordner, bis du sie löschst.
 
 ## Beispiel für einen Export
 
+`scannedMinute` zählt die vollen Minuten seit dem 1. Januar 1970 um 00:00 Uhr UTC. Der Wert gibt den Zeitpunkt der Prüfung an und bleibt beim späteren Speichern unverändert. Berichte im Format v1 enthalten keine Zeitangabe. Für aktuelle Ergebnisse prüfe die Tabs erneut und speichere eine neue Datei.
+
 ```json
-{"format":"rivercheck-tabs-v1","total":4,"neutral":1,"items":[{"category":"Close","service":"GTO Wizard","count":1},{"category":"Review","service":"ChatGPT","count":1},{"category":"Unknown","service":"Unidentified","count":1}]}
+{
+  "format": "rivercheck-tabs-v2",
+  "scannedMinute": 29453760,
+  "total": 4,
+  "neutral": 1,
+  "items": [
+    {
+      "category": "Close",
+      "service": "GTO Wizard",
+      "count": 1
+    },
+    {
+      "category": "Review",
+      "service": "ChatGPT",
+      "count": 1
+    },
+    {
+      "category": "Unknown",
+      "service": "Unidentified",
+      "count": 1
+    }
+  ]
+}
 ```
 
 ## Offline-Tests

@@ -97,7 +97,7 @@
 097	. Re-export for a fresh check.
 098	Unidentified service
 099	The extension recognized a poker tool. Close the matching tabs before playing.
-100	Check these tabs manually. The extension report contains only service names and counts.
+100	Check these tabs in the browser. This report omits page URLs and titles.
 101	The extension could not classify these tabs. Inspect them in your browser.
 102	Import
 103	Settings and updates
@@ -248,3 +248,17 @@
 248	Review first
 249	Open the extension to close individual tabs.
 250	An active client was detected. Exit RiverCheck before playing.
+251	This process has multiple windows. Close the intended window manually.
+252	The app still has an open window.
+253	Could not verify open windows. Refresh the list.
+254	Time unknown
+255	Check clock
+256	Recheck
+257	Not checked
+258	Titles
+259	Partial check
+260	Show all apps
+261	Filter apps
+262	Tab list unavailable
+263	Refresh updates processes only. Check tab titles separately.
+264	Extension

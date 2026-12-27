@@ -9,6 +9,8 @@ namespace RiverCheck
     public sealed class TabImport
     {
         public int Total, Neutral;
+        // Version 1 reports do not carry a scan time. Never substitute the import time.
+        public DateTime? ScannedUtc { get; private set; }
         public List<Entry> Items = new List<Entry>();
         public sealed class Entry
         {
@@ -127,10 +129,11 @@ namespace RiverCheck
                 throw Invalid();
             }
 
-            int Number()
+            long Unsigned()
             {
                 Skip();
-                int start = position, value = 0;
+                int start = position;
+                long value = 0;
                 while (position < text.Length && text[position] >= '0' && text[position] <= '9')
                 {
                     if (position > start && text[start] == '0') throw Invalid();
@@ -139,26 +142,27 @@ namespace RiverCheck
                 if (position == start) throw Invalid();
                 return value;
             }
+            int Number() { return checked((int)Unsigned()); }
 
-            void Fields(int count, Action<string> read)
+            int Fields(Action<string> read)
             {
                 Need('{');
                 var keys = new HashSet<string>(StringComparer.Ordinal);
-                for (int i = 0; i < count; i++)
+                do
                 {
-                    if (i > 0) Need(',');
                     string key = Label();
                     if (!keys.Add(key)) throw Invalid();
                     Need(':');
                     read(key);
-                }
+                } while (Take(','));
                 Need('}');
+                return keys.Count;
             }
             void Row()
             {
                 var entry = new Entry();
                 string category = "";
-                Fields(3, delegate(string key)
+                int fields = Fields(delegate(string key)
                 {
                     switch (key)
                     {
@@ -170,7 +174,7 @@ namespace RiverCheck
                         default: throw Invalid();
                     }
                 });
-                if (entry.Count < 1 || !seen.Add(category + ":" + entry.Service)) throw Invalid();
+                if (fields != 3 || entry.Count < 1 || !seen.Add(category + ":" + entry.Service)) throw Invalid();
                 if ((entry.Service == "Unidentified") != (category == "Unknown")) throw Invalid();
                 switch (category)
                 {
@@ -185,11 +189,16 @@ namespace RiverCheck
             }
             internal TabImport Parse()
             {
-                Fields(4, delegate(string key)
+                string format = null;
+                int fields = Fields(delegate(string key)
                 {
                     switch (key)
                     {
-                        case "format": if (Label() != "rivercheck-tabs-v1") throw Invalid(); break;
+                        case "format": format = Label(); break;
+                        case "scannedMinute":
+                            var epoch = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+                            result.ScannedUtc = epoch.AddTicks(checked(Unsigned() * TimeSpan.TicksPerMinute));
+                            break;
                         case "total": result.Total = Number(); break;
                         case "neutral": result.Neutral = Number(); break;
                         case "items":
@@ -203,6 +212,10 @@ namespace RiverCheck
                         default: throw Invalid();
                     }
                 });
+                // Reject hybrids, missing fields and unknown versions, regardless of key order.
+                if (result.ScannedUtc.HasValue) {
+                    if (format != "rivercheck-tabs-v2" || fields != 5) throw Invalid();
+                } else if (format != "rivercheck-tabs-v1" || fields != 4) throw Invalid();
                 Skip();
                 long total = result.Neutral;
                 foreach (var row in result.Items) total += row.Count;

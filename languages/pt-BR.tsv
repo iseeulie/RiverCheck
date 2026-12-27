@@ -97,7 +97,7 @@
 097	. Exporte de novo para atualizar os dados.
 098	Serviço não identificado
 099	A extensão reconheceu uma ferramenta de pôquer. Feche as abas correspondentes antes de jogar.
-100	Verifique as abas manualmente. O relatório da extensão contém apenas nomes dos serviços e quantidades.
+100	Confira essas abas no navegador. O relatório omite os endereços e os títulos das páginas.
 101	A extensão não conseguiu classificar estas abas. Confira no navegador.
 102	Importação
 103	Configurações e atualizações
@@ -248,3 +248,17 @@
 248	Verificar primeiro
 249	Abra a extensão para fechar abas individuais.
 250	Um cliente ativo foi detectado. Saia do RiverCheck antes de jogar.
+251	Este processo tem várias janelas. Feche a janela desejada manualmente.
+252	O aplicativo ainda tem uma janela aberta.
+253	Não foi possível verificar as janelas abertas. Atualize a lista.
+254	Horário desconhecido
+255	Confira o relógio
+256	Verificar de novo
+257	Sem verificação
+258	Títulos
+259	Verificação parcial
+260	Mostrar todos os aplicativos
+261	Filtrar aplicativos
+262	Lista de abas indisponível
+263	Atualizar verifica apenas processos. Verifique os títulos das abas separadamente.
+264	Extensão

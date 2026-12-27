@@ -4,6 +4,8 @@
 
 O RiverCheck Tabs verifica as abas abertas antes de uma sessão de pôquer. Você pode usar a extensão de forma independente ou exportar um resumo para o RiverCheck para Windows.
 
+**RiverCheck Tabs 1.0.1** exporta relatórios no formato v2. O **RiverCheck 1.0.0-rc.2** para Windows abre relatórios v2 e v1. A versão 1.0.0-rc.1 só aceita v1. Atualize o aplicativo para Windows antes de importar um novo relatório.
+
 ## Instalação no computador
 
 Extraia o arquivo para uma pasta onde a extensão possa permanecer. Selecione a pasta que contém `manifest.json`. No pacote completo do código-fonte, ela se chama `extension`. Use uma cópia de uma fonte confiável. Esta versão ainda não está disponível nas lojas de extensões.
@@ -22,6 +24,8 @@ Extraia o arquivo para uma pasta onde a extensão possa permanecer. Selecione a 
 3. **Fechamento recomendado** identifica ferramentas de pôquer conhecidas. **Verificar** inclui serviços de IA, ferramentas de comunicação e correspondências por nome. **Indefinido** indica acesso limitado ou uma possível correspondência por palavra-chave. As abas sem marcação não corresponderam a nenhuma regra. A verificação pode deixar passar ferramentas ou gerar falsos positivos. Ela não determina se você está seguindo as regras de um site.
 4. Se quiser, clique em **Salvar JSON** e importe `RiverCheck-tabs.json` no RiverCheck para Windows. O relatório identifica os serviços encontrados. Confira o conteúdo antes de compartilhá-lo.
 
+Em `app.gtowizard.com/solutions`, uma aba com o título “Dashboard – GTO Wizard” recebe a indicação **Fechamento recomendado**. Em `example.org`, o mesmo título recebe a indicação **Verificar** e o botão de fechamento fica oculto. Em arquivos locais ou quando o endereço está indisponível, alguns títulos exatos podem gerar uma recomendação de fechamento. Confira essas abas manualmente. A extensão também procura sinais de artigos e guias nos cinco idiomas.
+
 ## Como fechar uma aba
 
 A verificação mantém todas as abas abertas. Se a opção estiver disponível, clique em **Fechar…** ao lado dos números da janela e da aba. Confira o nome do serviço e a posição da aba. Em seguida, escolha **Fechar aba** ou **Cancelar**. Você só pode selecionar uma aba por vez. Salvar ou importar um relatório nunca fecha abas.
@@ -37,12 +41,36 @@ Salve seu trabalho antes de prosseguir. Alterações não salvas podem ser perdi
 
 A [permissão para acessar abas](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/API/tabs/query) dá acesso aos títulos e endereços das abas abertas. O navegador pode descrever essa permissão como acesso ao histórico de navegação. A extensão solicita a lista quando você clica em **Verificar abas** e a atualiza após uma tentativa de fechamento que você confirmou. Ela não executa tarefas em segundo plano, não faz solicitações de rede e não usa armazenamento persistente. Também não lê o conteúdo das páginas, as mensagens ou o histórico de navegação.
 
-Enquanto a janela da extensão estiver aberta, os identificadores do navegador, as posições, os endereços e os títulos das abas que podem ser fechadas ficam na memória para conferência. Uma nova verificação substitui esses dados. Fechar a janela da extensão os descarta. O arquivo JSON opcional inclui apenas a versão do formato, nomes de serviços do catálogo, categorias e quantidades. Ele não contém endereços, títulos, posições das abas ou identificadores do navegador. O arquivo permanece na pasta de downloads até você excluí-lo.
+Enquanto a janela da extensão estiver aberta, os identificadores do navegador, as posições, os endereços e os títulos das abas que podem ser fechadas ficam na memória para conferência. Uma nova verificação substitui esses dados. Fechar a janela da extensão os descarta. O arquivo JSON opcional inclui apenas a versão do formato, o horário da verificação com precisão de minutos, nomes de serviços do catálogo, categorias e quantidades. Ele não contém endereços, títulos, posições das abas ou identificadores do navegador. O arquivo permanece na pasta de downloads até você excluí-lo.
 
 ## Exemplo de exportação
 
+`scannedMinute` indica quantos minutos completos se passaram desde 1º de janeiro de 1970 às 00:00 UTC até a verificação. Salvar os mesmos resultados mais tarde mantém o horário original. Relatórios v1 não registram esse horário. Para atualizar os resultados, verifique as abas novamente e salve outro arquivo.
+
 ```json
-{"format":"rivercheck-tabs-v1","total":4,"neutral":1,"items":[{"category":"Close","service":"GTO Wizard","count":1},{"category":"Review","service":"ChatGPT","count":1},{"category":"Unknown","service":"Unidentified","count":1}]}
+{
+  "format": "rivercheck-tabs-v2",
+  "scannedMinute": 29453760,
+  "total": 4,
+  "neutral": 1,
+  "items": [
+    {
+      "category": "Close",
+      "service": "GTO Wizard",
+      "count": 1
+    },
+    {
+      "category": "Review",
+      "service": "ChatGPT",
+      "count": 1
+    },
+    {
+      "category": "Unknown",
+      "service": "Unidentified",
+      "count": 1
+    }
+  ]
+}
 ```
 
 ## Testes offline

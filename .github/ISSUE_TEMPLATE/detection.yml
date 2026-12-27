@@ -11,7 +11,7 @@ body:
     attributes:
       label: "RiverCheck and catalog versions"
       description: "If the catalog version is unavailable, enter the app or extension version only."
-      placeholder: "1.0.0-rc.1 / 2026122701"
+      placeholder: "1.0.0-rc.2 / 2026122702"
     validations:
       required: true
   - type: dropdown

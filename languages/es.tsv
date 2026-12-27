@@ -97,7 +97,7 @@
 097	. Vuelve a exportar para actualizar los datos.
 098	Servicio sin identificar
 099	La extensión reconoció una herramienta de póker. Cierra las pestañas correspondientes antes de jugar.
-100	Revisa las pestañas manualmente. El informe de la extensión solo incluye nombres de servicios y cantidades.
+100	Revisa estas pestañas en el navegador. El informe omite las direcciones y los títulos de las páginas.
 101	La extensión no pudo clasificar estas pestañas. Revísalas en el navegador.
 102	Importación
 103	Ajustes y actualizaciones
@@ -248,3 +248,17 @@
 248	Revisar primero
 249	Abre la extensión para cerrar pestañas individuales.
 250	Se detectó un cliente activo. Sal de RiverCheck antes de jugar.
+251	Este proceso tiene varias ventanas. Cierra la que corresponda manualmente.
+252	La aplicación aún tiene una ventana abierta.
+253	No se pudieron verificar las ventanas abiertas. Actualiza la lista.
+254	Hora desconocida
+255	Revisa el reloj
+256	Volver a revisar
+257	Sin revisar
+258	Títulos
+259	Revisión parcial
+260	Mostrar todas las aplicaciones
+261	Filtrar aplicaciones
+262	Lista de pestañas no disponible
+263	Actualizar solo revisa procesos. Comprueba los títulos de las pestañas por separado.
+264	Extensión

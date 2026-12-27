@@ -16,12 +16,43 @@ namespace RiverCheck
         {
             return new Regex(@"\A(?:https?://)?(?:www\.)?(?:" + options + @")(?:/[\w./-]*)?\z", Flags);
         }
-        static readonly Regex Reading = new Regex(@"\b(news|article|blog|review|tutorial|comparison|guide|wiki\w*|advert\w*|sponsored|forum|reddit|youtube|github|download|install\w*|google search|search results|bing|twitter|explained|reviews|яндекс: нашлось|нашлось|результаты поиска|ads?|update|how to|what is|pricing|новост\w*|стать[ия]\w*|реклам\w*|обзор\w*|скидк\w*|руководств\w*|обсуждени\w*|инструкци\w*|обновлен\w*|сравнени\w*|википеди\w*|форум\w*|поиск\w*|скачать|установ\w*|что такое|как пользоваться|блог)\b", Flags);
+        static readonly Regex Reading = new Regex(@"\b(news|article|blog|(?<!\bhand )review|tutorial|comparison|guide|wiki\w*|advert\w*|sponsored|forum|reddit|youtube|github(?! copilot\b)|download|install\w*|google search|search results|bing|twitter|explained|reviews|" +
+            @"nachrichten|anleitung\w*|artikel|erklärt|vergleich|erfahrungsberichte?|werbung|was ist|suchergebnisse|google-suche|dokumentation|bewertungen?|herunterladen|" +
+            @"not[ií]cias?|art[ií]culos?|artigos?|gu[ií]as?|reseñas?|avaliaç(?:ão|ões)|comparaci[oó]n|comparaç[aã]o|publicidad|publicidade|foro|fórum|descargar|baixar|documentaci[oó]n|documentaç[aã]o|" +
+            @"c[oó]mo (?:usar|utilizar)|qu[eé] es|o que [eé]|buscar (?:con|en) google|b[uú]squeda de google|pesquisa google|resultados de (?:b[uú]squeda|pesquisa)|" +
+            @"яндекс: нашлось|нашлось|результаты поиска|ads?|update|how to|what is|pricing|docs|documentation|новост\w*|стать[ия]\w*|реклам\w*|обзор\w*|скидк\w*|руководств\w*|обсуждени\w*|инструкци\w*|обновлен\w*|сравнени\w*|википеди\w*|форум\w*|поиск\w*|скачать|установ\w*|что такое|как пользоваться|блог)\b", Flags);
+        static readonly Regex HandReview = new Regex(@"\bhand review\b", Flags);
         static readonly Regex Camel = new Regex(@"(?<=[\p{Ll}\d])(?=\p{Lu})|(?<=\p{Lu})(?=\p{Lu}\p{Ll})", RegexOptions.CultureInvariant);
-        static readonly Regex Words = new Regex(@"[\p{L}]+", RegexOptions.CultureInvariant);
+        static readonly Regex Compounds = new Regex(@"\b(poker)(rechner|analyse|handanalyse|trainer|solver|assistent|statistik)\b", Flags);
+        static readonly Regex Words = new Regex(@"\b(?:intelig[eê]ncia artificial|künstliche[rn]? intelligenz)\b|[\p{L}]+", RegexOptions.CultureInvariant);
+
+        // Share the model's existing vocabulary across languages. Keep the original
+        // words for the explanation. Neither a topic nor an action alone is enough.
+        static string Feature(string word)
+        {
+            switch (word)
+            {
+                case "póker": case "póquer": case "pôquer": case "poquer": return "poker";
+                case "rechner": case "calculadora": return "calculator";
+                case "analyse": case "handanalyse": case "análisis": case "analisis": case "análise": case "analise": return "analysis";
+                case "analizador": case "analisador": return "analyzer";
+                case "entrenador": case "treinador": return "trainer";
+                case "entrenamiento": case "treinamento": return "training";
+                case "statistik": case "estadísticas": case "estatísticas": return "stats";
+                case "ia": case "ki": case "inteligencia artificial": case "inteligência artificial":
+                case "künstliche intelligenz": case "künstlicher intelligenz": case "künstlichen intelligenz": return "ai";
+                case "assistent": case "assistentin": case "asistente": case "assistente": return "assistant";
+                case "agente": return "agent";
+                case "turnier": case "torneo": case "torneio": return "tournament";
+                case "regeln": case "reglas": case "regras": return "rules";
+                case "cliente": return "client";
+                default: return word;
+            }
+        }
 
         // Обучающие строки составлены вручную. Классы: покерная аналитика, ИИ, обычные задачи.
         static readonly string[] Samples = {
+            "poker calculator|poker win rate calculator|poker assistant|poker decision assistant|poker hand assistant|poker odds assistant|poker strategy assistant|" +
             "poker analysis|poker analysis tool|hand analysis solver|holdem hand analysis|poker advisor software|holdem advisor|poker betting advisor|ICM calc|poker hand solver|poker equity calculator|gto strategy solver|poker range trainer|holdem hand analyzer|poker odds calculator|icm push fold trainer|preflop ranges chart|postflop equity solver|poker gto coach|preflop decision assistant|poker hand analysis|poker gto training|poker hud stats|poker equity analyzer|holdem trainer|poker bot|poker strategy advisor|poker hand tracker|покерный тренажер диапазонов|калькулятор эквити покер|солвер покера раздач|покерный анализ раздач|анализатор покерных раздач|тренажер префлоп диапазонов|покерный калькулятор шансов|покер бот|расчет эквити раздачи|покерный помощник подсказки|тренер гто покер|чарты префлопа",
             "ai chat assistant|ai chat interface|ai chat platform|ai chat companion|ai chat online|ai chatbot|local llm chat|llm assistant|chat bot ai|language model inference|ai voice assistant|ai assistant studio|ai desktop assistant|ai virtual assistant|ai help assistant|ai conversation assistant|ai prompt playground|ai coding assistant|neural chat assistant|gpt chat client|local llm server|ai assistant|chat with llm|gpt chatbot assistant|ai agent|llm inference engine|чат с ии|ии помощник|нейросеть чат|нейронный ассистент|локальная языковая модель|ии ассистент чат|чат бот нейросеть|диалог с нейросетью|генеративный ии чат|ии агент|ии советник",
             "poker news|poker club|poker tournament|poker client|poker lobby|poker game|poker calendar|poker table|poker rules|poker tips|poker online|ai news|ai software|ai art|ai image editor|ai camera|ai driver|ai service|ai model|ai tools|ai article|chat client|video chat|chat window|game server|local server|local assistant|support assistant|update assistant|calculator|training schedule|fitness trainer|file manager|spreadsheet|browser|mail|weather|music|рабочий стол|покер клиент|новости покера|ии новости|покерный клуб|покер онлайн|игра в покер|правила покера|калькулятор|голосовой чат|помощник обновления|программа установки"
@@ -29,9 +60,10 @@ namespace RiverCheck
         static IEnumerable<string> Tokens(string text)
         {
             string split = Camel.Replace(Regex.Replace(text, "chatgpt", "chatgpt", Flags), " ").ToLowerInvariant().Replace('ё', 'е');
+            split = Compounds.Replace(split, "$1 $2");
             var unique = new HashSet<string>();
             foreach (Match m in Words.Matches(split))
-                if (m.Length >= 2 && unique.Add(m.Value)) yield return m.Value;
+                if (m.Length >= 2 && unique.Add(Feature(m.Value))) yield return m.Value;
         }
         // Мультиномиальный наивный Байес. Слова учитываются один раз на пример,
         // сглаживание Лапласа, равные априорные вероятности трёх классов.
@@ -42,8 +74,9 @@ namespace RiverCheck
             var weights = new Dictionary<string, double[]>();
             for (int k = 0; k < Samples.Length; ++k)
                 foreach (string sample in Samples[k].Split('|'))
-                    foreach (string word in Tokens(sample))
+                    foreach (string original in Tokens(sample))
                     {
+                        string word = Feature(original);
                         if (!weights.ContainsKey(word)) weights[word] = new double[3];
                         weights[word][k]++;
                         totals[k]++;
@@ -71,15 +104,16 @@ namespace RiverCheck
             var score = new double[3];
             var topic = new string[2];
             var action = new string[2];
-            foreach (string word in Tokens(text))
+            foreach (string original in Tokens(text))
             {
                 double[] w;
+                string word = Feature(original);
                 if (!Weights.TryGetValue(word, out w)) continue;
                 for (int i = 0; i < 3; ++i) score[i] += w[i];
                 for (int i = 0; i < 2; ++i)
                 {
-                    if (Topic[i].IsMatch(word)) topic[i] = word;
-                    if (Function[i].IsMatch(word)) action[i] = word;
+                    if (Topic[i].IsMatch(word)) topic[i] = original;
+                    if (Function[i].IsMatch(word)) action[i] = original;
                 }
             }
             int k = score[0] > score[1] ? 0 : 1;
@@ -100,9 +134,13 @@ namespace RiverCheck
             {
                 string label = s.Trim();
                 if (Study.IsMatch(label) || Zeno.IsMatch(label))
-                    return Note(tab ? Level.Close : Level.Review, I18n.T("Покерная аналитика","Poker analysis"),
-                        tab ? I18n.T("В заголовке указано название покерного инструмента. Закройте вкладку с расчётами или тренировкой до игры.","The title matches a poker tool. Close any calculations or training tabs before playing.")
+                {
+                    // "Hand Review" can mean the workspace itself or an article.
+                    bool close = tab && !HandReview.IsMatch(text);
+                    return Note(close ? Level.Close : Level.Review, I18n.T("Покерная аналитика","Poker analysis"),
+                        close ? I18n.T("В заголовке указано название покерного инструмента. Закройте вкладку с расчётами или тренировкой до игры.","The title matches a poker tool. Close any calculations or training tabs before playing.")
                             : I18n.T("Название похоже на покерный инструмент. Проверьте, есть ли активные расчёты или тренировка.","The name resembles a poker tool. Check for active calculations or training."));
+                }
                 if (Ai.IsMatch(label))
                     return Note(Level.Review, I18n.T("ИИ-помощник","AI assistant"), I18n.T("Название совпало с ИИ-сервисом. Проверьте, открыт ли чат, и закройте его перед игрой.","The name matches an AI service. Check for an open chat and close it before playing."));
             }

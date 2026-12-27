@@ -29,6 +29,9 @@ public static class RulesTests
     public static void Main()
     {
         CheckNames(Level.Close, "HRC|Equilab|GTO+|PioSolver2|MonkerSolver|GTO Wizard|ICMIZER 3|PokerSnowie|FlopzillaPro|HoldemResources Calculator|PokerTracker4HUD|Hand2Note|DriveHUD 2|H2NCoinPokerDesktop|OpenHoldem|Poker Bot|PokerStove|DTO Poker|Simple Postflop|SharkScope Desktop|PokerRanger");
+        CheckNames(Level.Close, "PioViewer|PioSOLVER3-edge", "Солвер и расчёты");
+        CheckNames(Level.Other, "PioViewerNotes|PioViewerUpdate|MyPioViewer");
+        Expect(new Proc { Name = "PioViewer.exe", Product = null, HasWindow = true }, Level.Close, "Солвер и расчёты");
         CheckNames(Level.Review, "ChatGPT|OpenAI.ChatGPT|Codex|codex-code-mode-host|codex-computer-use-swift|Claude|Claude Code|claude-code|Gemini|Copilot|Microsoft.Copilot|Microsoft 365 Copilot|GitHub Copilot|Cursor|Ollama|Ollama app|LM Studio|Perplexity|DeepSeek|Grok|Jan|GPT4All|Windsurf|Open WebUI|DeepChat|Msty|AnythingLLM|Qwen|Poe|OpenCode|llama-server|OpenCode Desktop|Cherry Studio|OpenClaw|koboldcpp|Aider|Antigravity", "ИИ-помощник");
         CheckNames(Level.Review, "python|pythonw|python3.14|python314|pypy3|jupyter-lab|py|pythonservice", "Python");
         CheckNames(Level.Review, "RustDesk|AnyDesk|TeamViewer|mstsc|QuickAssist|Chrome Remote Desktop|AutoHotkeyU64|AutoIt3|hvk|OBS64|bdcam|Overwolf|NVIDIA Overlay|VirtualBoxVM|Jurojin|YASB|macrorecorder|node|pwsh|javaw|node_repl");

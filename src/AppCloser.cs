@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
@@ -11,6 +12,7 @@ using Microsoft.Win32.SafeHandles;
 namespace RiverCheck
 {
     public enum CloseResult { Sent, Gone, Blocked, Failed }
+    internal enum RemainingState { Exited, SameWindow, OtherWindow, Background, Unknown }
 
     // The caller must confirm the individual application with the user first.
     // Sent means a normal close request was posted. The app can cancel or prompt.
@@ -38,6 +40,12 @@ namespace RiverCheck
         // Cheap snapshot predicate for drawing the button. No file or window access.
         public static bool Eligible(Proc p)
         {
+            return p != null && p.WindowCount == 1 && p.WindowHandle != IntPtr.Zero &&
+                p.WindowThread != 0 && CanManage(p);
+        }
+
+        internal static bool CanManage(Proc p)
+        {
             if (p == null || p.Pid <= 4 || p.Pid == Self || !p.Owned || !p.HasWindow ||
                 p.Started <= 0 || String.IsNullOrWhiteSpace(p.Name) || String.IsNullOrEmpty(p.Path)) return false;
             try
@@ -60,6 +68,28 @@ namespace RiverCheck
             catch (Exception) { return false; }
         }
 
+        static bool SameTarget(Proc selected, Proc live)
+        {
+            return live.Pid == selected.Pid && live.HasWindow && live.WindowCount == 1 &&
+                live.WindowHandle == selected.WindowHandle && live.WindowThread == selected.WindowThread;
+        }
+
+        // Include siblings and new instances, even if the original process exited.
+        internal static RemainingState Remaining(Proc selected, IEnumerable<Proc> related)
+        {
+            bool running = false, visible = false, unknown = false;
+            foreach (var p in related)
+            {
+                running = true;
+                if (p.WindowCount < 0) unknown = true;
+                if (p.HasWindow) visible = true;
+                if (p.Started == selected.Started && SameTarget(selected, p)) return RemainingState.SameWindow;
+            }
+            if (unknown) return RemainingState.Unknown;
+            if (visible) return RemainingState.OtherWindow;
+            return running ? RemainingState.Background : RemainingState.Exited;
+        }
+
         // Null = continue to native identity checks, never an acknowledgement of closure.
         internal static CloseResult? ValidateSnapshot(Proc selected, Snapshot now)
         {
@@ -73,7 +103,7 @@ namespace RiverCheck
                 live = item;
             }
             if (live == null) return CloseResult.Gone;
-            if (!Eligible(live) || live.Started != selected.Started ||
+            if (!Eligible(live) || !SameTarget(selected, live) || live.Started != selected.Started ||
                 !selected.Name.Equals(live.Name, IgnoreCase) || !selected.Path.Equals(live.Path, IgnoreCase))
                 return CloseResult.Blocked;
             return null;
@@ -146,7 +176,8 @@ namespace RiverCheck
             {
                 var target = new Proc { Pid=selected.Pid, Name=selected.Name, Started=selected.Started,
                     Path=selected.Path, Product=selected.Product, Description=selected.Description,
-                    Owned=selected.Owned, HasWindow=selected.HasWindow };
+                    Owned=selected.Owned, HasWindow=selected.HasWindow, WindowCount=selected.WindowCount,
+                    WindowHandle=selected.WindowHandle, WindowThread=selected.WindowThread };
                 if (Engine.ClientStarted()) return CloseResult.Blocked;
                 var stop = ValidateSnapshot(target, Engine.Scan());
                 if (stop.HasValue) return stop.Value;
@@ -157,15 +188,15 @@ namespace RiverCheck
                     using (var process = Process.GetProcessById(target.Pid))
                     {
                         if (!target.Name.Equals(process.ProcessName, IgnoreCase)) return CloseResult.Blocked;
-                        IntPtr window = process.MainWindowHandle;
-                        int owner;
-                        if (window == IntPtr.Zero) return CloseResult.Blocked;
-                        uint thread = GetWindowThreadProcessId(window, out owner);
-                        if (owner != target.Pid || !SameWindow(window, target.Pid, thread)) return CloseResult.Blocked;
-                        if (Engine.ClientStarted() || !SameImage(handle, target) || !SameWindow(window, target.Pid, thread))
-                            return CloseResult.Blocked;
-                        return PostMessageW(window, CloseMessage, IntPtr.Zero, IntPtr.Zero) ? CloseResult.Sent : CloseResult.Failed;
                     }
+                    if (Engine.ClientStarted()) return CloseResult.Blocked;
+                    var probe = new Proc { Pid=target.Pid };
+                    Engine.CaptureWindows(new[] { probe });
+                    if (!SameTarget(target, probe) || !SameImage(handle, target) ||
+                        !SameWindow(target.WindowHandle, target.Pid, target.WindowThread))
+                        return CloseResult.Blocked;
+                    return PostMessageW(target.WindowHandle, CloseMessage, IntPtr.Zero, IntPtr.Zero)
+                        ? CloseResult.Sent : CloseResult.Failed;
                 }
             }
             catch (Exception) { return CloseResult.Failed; }

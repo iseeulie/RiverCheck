@@ -19,6 +19,7 @@ namespace RiverCheck
     {
         public List<BrowserTab> Items = new List<BrowserTab>();
         public string Status = "";
+        public bool Partial = true;
     }
 
     // One explicit request, restricted to the browser PIDs in the supplied snapshot.
@@ -211,6 +212,8 @@ namespace RiverCheck
                 stopped = true;
                 var result = new TabSnapshot();
                 lock (found) result.Items.AddRange(found);
+                result.Partial=timedOut || limited || errors>0 || filtered>0 || empty>0 ||
+                    minimized>0 || windows==0 || checkedWindows!=windows;
                 result.Status = I18n.T("Окон браузеров — ","Browser windows: ") + windows + I18n.T(", проверено — ",", checked: ") + checkedWindows +
                     I18n.T(". Доступно заголовков — ",". Available titles: ") + result.Items.Count + ".";
                 if (errors != 0) result.Status += I18n.T(" Ошибок доступа — "," Access errors: ") + errors + ".";

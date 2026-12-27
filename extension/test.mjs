@@ -6,6 +6,7 @@ const read = path => readFileSync(new URL(path,import.meta.url),'utf8');
 const manifest=JSON.parse(read('manifest.json'));
 const names=JSON.parse(read('services.json'));
 assert.equal(manifest.manifest_version,3);
+assert.equal(manifest.version,'1.0.1');
 assert.deepEqual(manifest.permissions,['tabs']);
 for (const key of ['background','host_permissions','content_scripts','optional_permissions']) assert.ok(!(key in manifest));
 assert.equal(manifest.incognito,'not_allowed');
@@ -30,15 +31,44 @@ for(const [category,service,hosts,titles] of catalog) {
 for(const url of ['https://chatgpt.com.example.org/', 'https://chatgpt.com@other.test/', 'https://example.org/?x=claude.ai','https://notgtowizard.com','https://gtowizard.com/blog/123','https://huggingface.co/chatbot','about:blank','chrome://extensions/']) assert.equal(identify({url}),null,url);
 for(const title of ['poker','AI','AI tools','News | ChatGPT','Обзор GTO Wizard','Google Search - poker solver','poker game','Калькулятор','ИИ новости']) assert.equal(identify({title}),null,title);
 for(const title of ['Custom poker trainer','Novel AI chat','Новая нейросеть чат','Калькулятор эквити','Тренажёр префлопа']) assert.equal(identify({title}).category,'Unknown');
+for(const title of ['Pokerrechner','Calculadora de póker','Análise de mãos de pôquer','Pokerassistent','Estatísticas de pôquer'])
+  assert.equal(identify({title}).reason,'poker',title);
+for(const title of ['KI-Assistent','Asistente de IA','Assistente de inteligência artificial','Chat mit künstlicher Intelligenz'])
+  assert.equal(identify({title}).reason,'ai',title);
+for(const title of ['Reglas de póker','Pokerturnier','Regras do pôquer','Guia de calculadora de pôquer','Anleitung Pokerrechner','Asistente de correo'])
+  assert.equal(identify({title}),null,title);
 assert.equal(identify({url:'https://app.gtowizard.com/solutions',title:'Hand Review - GTO Wizard'}).category,'Close');
 assert.equal(identify({url:'https://zenosolver.com/study',title:'Hand review – Zeno'}).category,'Close');
 assert.equal(identify({url:'https://zenosolver.com/',title:'Zeno Solver Review'}).category,'Review');
-for(const title of ['Zeno – study','Dashboard - GTO Wizard','Apex Solver · Tournament poker study'])
+for(const cue of ['Anleitung','Bewertungen','Ratgeber','Guía','Reseña','Artículo','Guia','Comparação','Notícias','Ajuda']){
+  const title=cue+' | GTO Wizard';
+  assert.equal(identify({title}),null,cue);
+  assert.equal(identify({title,url:'https://gtowizard.com/'}).category,'Review',cue);
+  assert.equal(identify({title,url:'https://app.gtowizard.com/solutions'}).category,'Close',cue);
+}
+for(const title of ['Zeno – study','Dashboard - GTO Wizard','Apex Solver · Tournament poker study']){
   assert.equal(identify({url:'https://www.google.com/search?q=tool',title}),null);
+  assert.equal(identify({url:'file:///local-demo.html',title}).category,'Close');
+  for(const url of ['https://example.org/', 'http://app.gtowizard.com.example.org/', 'https://zenosolver.com@other.test/']){
+    const hit=identify({url,title});
+    assert.equal(hit.category,'Review');
+    assert.equal(hit.service,identify({title}).service);
+    assert.equal(hit.reason,'study');
+  }
+}
+assert.equal(identify({url:'https://claude.ai/',title:'Zeno – study'}).service,'Claude');
 const tabs = ['app.gtowizard.com','chatgpt.com','chatgpt.com','example.org','other.test'].map((host,index)=>({
   index,windowId:41623,id:14256+index,url:'https://'+host+'/secret?private=abc',title:index===4?'Secret AI chat':'private name'}));
 tabs.push({incognito:true,title:'Claude',url:'https://claude.ai'});
-const snapshot=scan(tabs);
+// A later export retains the original scan minute, rounded down.
+const now=Date.now;
+let snapshot;
+try {
+  Date.now=()=>30000000*60000+59999;
+  snapshot=scan(tabs);
+  Date.now=()=>30000011*60000;
+  assert.equal(report(snapshot).scannedMinute,30000000);
+} finally {Date.now=now;}
 for (const [title, service] of [['Apex Solver · Tournament poker study','Apex Solver'],['Dashboard - GTO Wizard','GTO Wizard']]) {
   const hit = identify({title});
   assert.equal(hit.service,service);
@@ -60,11 +90,13 @@ for(const host of ['zenosolver.com','app.zenosolver.com','eu.study.zenosolver.co
 assert.equal(identify({url:'https://notzenosolver.com/'}),null);
 assert.doesNotMatch(JSON.stringify(snapshot),/http|secret|private|41623|14256|\.com/i);
 const output=report(snapshot);
-assert.deepEqual(output,{format:'rivercheck-tabs-v1',total:5,neutral:1,items:[
+assert.deepEqual(output,{format:'rivercheck-tabs-v2',scannedMinute:30000000,total:5,neutral:1,items:[
   {category:'Close',service:'GTO Wizard',count:1},
   {category:'Review',service:'ChatGPT',count:2},
   {category:'Unknown',service:'Unidentified',count:1}
 ]});
+for(const scannedMinute of [undefined,NaN,-1,0.5,'1',4223371680]) assert.throws(()=>report({...snapshot,scannedMinute}));
+for(const scannedMinute of [0,4223371679]) assert.equal(report({...snapshot,scannedMinute}).scannedMinute,scannedMinute);
 assert.throws(()=>report({...snapshot,total:'private'}));
 assert.throws(()=>report({...snapshot,rows:[{category:'Review',service:'private',positions:[1]}]}));
 assert.deepEqual(report(scan([])).items,[]);

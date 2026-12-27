@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "RiverCheck Tabs",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Check open tabs locally before a poker session. Review matches and confirm each tab you choose to close.",
   "permissions": [
     "tabs"

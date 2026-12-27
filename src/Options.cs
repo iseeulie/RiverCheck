@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -107,7 +107,7 @@ namespace RiverCheck
         }
         public string Summary()
         {
-            var result=new StringBuilder("RiverCheck 1.0.0-rc.1\r\n");
+            var result=new StringBuilder("RiverCheck 1.0.0-rc.2\r\n");
             foreach(var level in new[]{Level.Close,Level.Review,Level.Other,Level.Info})
                 result.AppendLine(Slug(level)+"   "+apps.Count(a=>a.Rule.Level==level));
             result.AppendLine(T("Приведено количество приложений. Вкладки не учитываются.","Counts refer to applications only. Tabs are excluded."));
@@ -121,7 +121,7 @@ namespace RiverCheck
             button.ToolTip=T("Откройте JSON из расширения. Он заменит предыдущий список.","Open a JSON file from the extension to replace the previous list.");
             button.Click+=async(s,e)=>{
                 if(scanning || readingTabs || closingApp || snap==null || snap.RoomOpen)return;
-                readingTabs=true;refresh.IsEnabled=false;
+                readingTabs=true;refresh.IsEnabled=false;UpdateTabSummary();
                 try{
                     var dialog=new OpenFileDialog{Filter="RiverCheck Tabs (*.json)|*.json",CheckFileExists=true};
                     if(dialog.ShowDialog(this)!=true)return;
@@ -135,7 +135,7 @@ namespace RiverCheck
                     if(!current.RoomOpen)ShowImport(report);
                 }
                 catch(Exception){if(IsVisible)MessageBox.Show(this,T("Выберите локальный JSON из RiverCheck Tabs размером до 64 КБ.","Choose a local RiverCheck Tabs JSON file up to 64 KB."),"RiverCheck");}
-                finally{readingTabs=false;refresh.IsEnabled=true;if(IsVisible)RenderDetail(true);}
+                finally{readingTabs=false;refresh.IsEnabled=true;if(IsVisible){UpdateTabSummary();RenderDetail(true);}}
             };
             Add(details,Gap(button,0,7));
         }
@@ -145,13 +145,13 @@ namespace RiverCheck
             if(snap==null || snap.RoomOpen)return;
             imported=report;
             browserRows.Clear();
-            browser=new TabSnapshot {Status=T("Импорт. Всего вкладок — ","Imported. Total tabs: ")+report.Total+
+            browser=new TabSnapshot {Partial=false,Status=T("Импорт. Всего вкладок — ","Imported. Total tabs: ")+report.Total+
                 T(". Без отметки — ",". Unflagged: ")+report.Neutral+T(". Для новой проверки повторите экспорт.",". Re-export for a fresh check.")};
-            browserAt=DateTime.Now;
+            browserAt=report.ScannedUtc??DateTime.MinValue;
             foreach(var entry in report.Items){
                 var title=entry.Level==Level.Other?T("Сервис не определён","Unidentified service"):entry.Service;
                 var reason=entry.Level==Level.Close ? T("Расширение распознало покерный инструмент. Закройте соответствующие вкладки перед игрой.","The extension recognized a poker tool. Close the matching tabs before playing.") :
-                    entry.Level==Level.Review ? T("Проверьте назначение вкладок в браузере. В отчёте расширения доступны только названия сервисов и количество.","Check these tabs manually. The extension report contains only service names and counts.") :
+                    entry.Level==Level.Review ? T("Откройте браузер и проверьте эти вкладки. В отчёте нет адресов и заголовков страниц.","Check these tabs in the browser. This report omits page URLs and titles.") :
                     T("Расширению не хватило данных для проверки этих вкладок. Просмотрите их в браузере.","The extension could not classify these tabs. Inspect them in your browser.");
                 var g=new AppGroup{Name=title+" × "+entry.Count,Key="summary"+browserRows.Count,
                     Rule=new Rule{Level=entry.Level,Title="RiverCheck Tabs",Why=reason}};
@@ -190,7 +190,7 @@ namespace RiverCheck
                 box.Resources[typeof(Button)]=ButtonStyle();
                 var head=GridOf("a","* a");Add(layout,Gap(head,26,19,26,8));
                 Add(head,Serif(T("Настройки","Settings"),26));
-                Add(head,Txt("RiverCheck 1.0.0-rc.1",12,Muted),0,1);
+                Add(head,Txt("RiverCheck 1.0.0-rc.2",12,Muted),0,1);
                 string selectedLanguage=I18n.Language;
                 var switches=Stack(true);Add(layout,Gap(switches,24,0,23,13),1);
                 var general=Btn(T("Основные","General"),Bg);
@@ -303,7 +303,7 @@ namespace RiverCheck
             var next=new MainWindow(true){WindowStartupLocation=WindowStartupLocation.Manual,Left=Left,Top=Top,Width=Width,Height=Height};
             next.WindowState=WindowState;
             next.auto.IsChecked=auto.IsChecked;next.flagged.IsChecked=flagged.IsChecked;
-            next.tab=tab;
+            next.tab=tab;next.selectedLevel=selectedLevel;
             foreach(var c in changes) {
                 if(languageChanged) {
                     var copy=new Snapshot(); copy.Items.AddRange(c.App.Processes);

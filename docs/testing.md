@@ -13,6 +13,15 @@ Save each line below as a separate UTF-8 HTML file. Use the first for a mock stu
 
 ## Desktop app
 
+For RC2, check the following cases in addition to the baseline scenarios.
+
+- Select each nonzero app count. Verify the app list filters without sending any close request. Select the same count again and check that the entire list returns.
+- Start without checking tabs. Opening the tab shortcut must not scan a browser. Check titles on demand, then refresh processes. Only the process timestamp should change. Recheck the tab status after five minutes with auto refresh both on and off.
+- Import a version 1 report, then a version 2 report from RiverCheck Tabs 1.0.1. The first must show **Time unknown**. The second must show the original scan time, including after a fresh import of the same file. An old report should prompt a recheck. Test dates in the future should prompt a clock check.
+- Use a disposable process with two independent windows. Check that no close request is available for the process. If a single target changes while confirmation is open, neither window should receive the request.
+- Verify PioViewer detection without product information and check that unrelated names such as PioViewerNotes do not match. Use synthetic fixtures for identification tests.
+
+
 | Scenario | Expected behavior |
 | --- | --- |
 | First launch | Start RiverCheck as a standard user in a fresh profile. English is the default even on a system configured for another language. |

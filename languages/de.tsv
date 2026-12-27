@@ -97,7 +97,7 @@
 097	. Exportiere die Daten für eine neue Prüfung erneut.
 098	Unbekannter Dienst
 099	Die Erweiterung hat ein Poker-Tool erkannt. Schließe die zugehörigen Tabs vor dem Spiel.
-100	Prüfe diese Tabs manuell. Der Bericht der Erweiterung enthält nur Dienstnamen und Anzahlen.
+100	Prüfe diese Tabs im Browser. Der Bericht enthält keine Seitenadressen oder Seitentitel.
 101	Die Erweiterung konnte diese Tabs nicht zuordnen. Sieh sie dir im Browser an.
 102	Import
 103	Einstellungen und Updates
@@ -248,3 +248,17 @@
 248	Zuerst prüfen
 249	Öffne die Erweiterung, um einzelne Tabs zu schließen.
 250	Ein aktiver Pokerclient wurde erkannt. Beende RiverCheck vor dem Spiel.
+251	Dieser Prozess hat mehrere Fenster. Schließe das gewünschte Fenster selbst.
+252	Die App hat noch ein offenes Fenster.
+253	Offene Fenster konnten nicht überprüft werden. Aktualisiere die Liste.
+254	Zeit unbekannt
+255	Uhrzeit prüfen
+256	Erneut prüfen
+257	Nicht geprüft
+258	Titel
+259	Teilweise geprüft
+260	Alle Apps anzeigen
+261	Apps filtern
+262	Tab-Liste nicht verfügbar
+263	Aktualisieren prüft nur Prozesse. Prüfe die Tab-Titel separat.
+264	Erweiterung

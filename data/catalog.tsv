@@ -1,4 +1,4 @@
-RiverCheck/1	2026122701	1.0.0-rc.1
+RiverCheck/1	2026122702	1.0.0-rc.2
 domain	ai	chatgpt.com
 domain	ai	chat.openai.com
 domain	ai	claude.ai
@@ -56,6 +56,7 @@ exe	ai	LM Studio.exe
 exe	ai	Cherry Studio.exe
 exe	study	HRC.exe
 exe	study	PioSolver.exe
+exe	study	PioViewer.exe
 exe	study	ZenoSolver.exe
 exe	capture	ScreenToGif.exe
 exe	capture	Screenpresso.exe
