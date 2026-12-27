@@ -10,15 +10,24 @@ Prüfe vor dem Öffnen deines Pokerclients, welche Apps noch laufen und welche B
 
 > **Für erste Tests.** Die Erkennungsgenauigkeit auf unterschiedlichen PCs wird noch geprüft. Nutze die [Checkliste](docs/testing.md) und teste das Schließen zuerst mit entbehrlichen Fenstern und Tabs.
 
-![RiverCheck empfiehlt, PioSOLVER zu schließen, und zeigt die beiden Prozesse an](docs/preview.png)
-
-Beim ersten Start ist die Oberfläche auf Englisch. Wähle unter **Settings → Language** die Sprache **Deutsch** und klicke auf **Done**. Unter **Einstellungen → Sprache** kannst du jederzeit zwischen Deutsch, Englisch, Spanisch, brasilianischem Portugiesisch und Russisch wechseln. Unter **Allgemein** findest du den dunklen Modus und die Katalogupdates. Die Erweiterung hat eine eigene Sprachauswahl.
-
 ## Neu in RC3
 
-**Prozess beenden** ist verfügbar, wenn der Prozess ein einzelnes geeignetes Fenster hat. Die Schaltfläche bleibt verfügbar, wenn derselbe Prozess während der RiverCheck-Sitzung in den Hintergrund wechselt. War die App beim Start von RiverCheck bereits ausgeblendet, öffne ihr Fenster und klicke auf **Aktualisieren**. Versuche zuerst, die App über das Menü ihres Symbols im Infobereich regulär zu beenden.
+- Nach **Fenster schließen** prüft RiverCheck, ob die App im Hintergrund weiterläuft, und zeigt die Anzahl der übrigen Prozesse in der Gruppe an.
+- Mit **Prozess beenden** kannst du das Beenden eines einzelnen Prozesses erzwingen. Speichere deine Arbeit vor der separaten Bestätigung. RiverCheck prüft anschließend, welche Prozesse noch laufen.
+- Klicke unter **Tabs** auf **Tab-Titel prüfen**. Wähle einen Tab aus und bestätige **Tab schließen**. RiverCheck prüft den Tab vor dem Schließen und aktualisiert danach die Liste. Über importierte Berichte lassen sich keine Tabs schließen.
 
-**Tab schließen** ist für geeignete Tabs verfügbar, die bei der Titelprüfung in der Desktop-App gefunden wurden. Über importierte Berichte lassen sich keine Tabs schließen.
+![PioSOLVER mit getrennten Schaltflächen für „Fenster schließen“ und „Prozess beenden“](docs/preview.de.png)
+
+<details>
+<summary>Beispiel für ChatGPT im Hintergrund nach dem Schließen des Fensters</summary>
+
+**Prozess beenden** ist für Prozesse mit genau einem geeigneten Fenster verfügbar. Bleibt derselbe Prozess nach dem Schließen des Fensters im Hintergrund aktiv, bleibt die Schaltfläche in dieser RiverCheck-Sitzung verfügbar. War die App beim Start bereits ausgeblendet, öffne ihr Fenster und wähle **Aktualisieren**. Versuche zuerst, die App über ihr Symbol im Infobereich zu beenden.
+
+![RiverCheck zeigt, dass ChatGPT im Hintergrund läuft und welcher Prozess beendet werden kann](docs/preview-background.de.png)
+
+</details>
+
+Beim ersten Start ist die Oberfläche auf Englisch. Wähle unter **Settings → Language** die Sprache **Deutsch** und klicke auf **Done**. Unter **Einstellungen → Sprache** kannst du jederzeit zwischen Deutsch, Englisch, Spanisch, brasilianischem Portugiesisch und Russisch wechseln. Unter **Allgemein** findest du den dunklen Modus und die Katalogupdates. Die Erweiterung hat eine eigene Sprachauswahl.
 
 ## Filter und Erkennung
 
@@ -42,9 +51,10 @@ Beim ersten Start ist die Oberfläche auf Englisch. Wähle unter **Settings → 
 - Nach deiner Bestätigung prüft RiverCheck erneut die PID, die Startzeit, den Pfad, den Fensterstatus, das Benutzerkonto und die Berechtigungen. Anschließend prüft es das Ergebnis. Andere Prozesse können weiterlaufen oder neu starten. Wähle bei mehreren Kandidaten die gewünschte PID unter **Prozesse** oder beende die App über ihr eigenes Menü.
 - Geschützt sind kritische Prozesse, Systemprozesse, Prozesse mit erhöhten Rechten oder anderer Benutzer, erkannte Pokerclients und VPNs sowie RiverCheck selbst.
 - **Installierte Apps** öffnet die Windows-Einstellungen. Dort entscheidest du, was du deinstallierst. RiverCheck entfernt keine Dateien.
-- **Tab schließen** gilt für einen einzelnen Tab. Speichere deine Arbeit, klicke auf **Tab-Titel prüfen**, wähle den Tab und bestätige das Schließen. Über die Windows-Schnittstelle für Barrierefreiheit prüft RiverCheck erneut den Browserprozess, das Fenster, die Identität des Tabs, den genauen Titel und die eindeutige Schaltfläche zum Schließen. Seiteninhalte werden nicht gelesen.
+- **Tab schließen** prüft über die Windows-Schnittstelle für Barrierefreiheit den Browserprozess, das Fenster, die Identität des Tabs und den genauen Titel. Seiteninhalte werden nicht gelesen.
+- Die Titelprüfung muss weniger als fünf Minuten zurückliegen. Der Tab muss an derselben Position bleiben und sein Titel muss im Fenster eindeutig sein. Der Browser muss eine eindeutig zugeordnete Schaltfläche zum Schließen bereitstellen.
 - Der letzte Tab eines Fensters bleibt offen. Das gilt auch, wenn sich Ziel oder Bedienelemente geändert haben, mehrdeutig oder nicht verfügbar sind. RiverCheck verwendet keine Tastenkürzel und schließt auch nicht ersatzweise den Browser. Prüfe das aktualisierte Ergebnis und schließe den Tab bei Bedarf selbst.
-- **RiverCheck Tabs** kann nach einer eigenen Prüfung einen geeigneten Hintergrund-Tab schließen. Klappe den Dienst auf, prüfe die Fenster- und Tabnummer, wähle **Schließen…** und bestätige. Die Erweiterung lässt aktive, angeheftete und andere [geschützte Tabs](extension/README.de.md#einen-tab-schließen) offen.
+- **RiverCheck Tabs** kann einen geeigneten Hintergrund-Tab auf einer erkannten Domain schließen. Klappe den Dienst auf, prüfe die Fenster- und Tabnummer, wähle **Schließen…** und bestätige. Die Erweiterung lässt aktive, angeheftete und andere [geschützte Tabs](extension/README.de.md#einen-tab-schließen) offen.
 
 ## Die Markierungen
 
@@ -60,10 +70,10 @@ RiverCheck bewertet laufende Programme ohne Profile für einzelne Pokeranbieter.
 ## Zwei Möglichkeiten zur Tab-Prüfung
 
 - Die **Desktop-App** liest auf Anfrage über Windows UI Automation die verfügbaren Tab-Titel aus. Dabei können private Fenster erfasst werden. Bei minimierten oder unzugänglichen Fenstern können Tabs fehlen. RiverCheck prüft höchstens 16 Fenster und 500 Tabs und wartet etwa sechs Sekunden auf Antworten. Bei manchen Titeln in Form einer Webadresse bleibt nur der Name des erkannten Dienstes erhalten. Andere Adressen werden verworfen.
-- **[RiverCheck Tabs](extension/README.md)** prüft Domains und Titel in normalen Fenstern des aktuellen Browserprofils. Das vollständige ZIP-Archiv enthält den Ordner `extension` für Chrome, Edge, Brave und Firefox. Die Installation im Entwicklermodus von Firefox gilt nur bis zum nächsten Neustart. Prüfe weitere Profile einzeln. Der Import einer lokalen JSON-Zusammenfassung ersetzt die bisherigen Ergebnisse. Exportiere die Daten nach Änderungen erneut. [Deutsche Anleitung zur Erweiterung](extension/README.de.md)
+- **[RiverCheck Tabs](extension/README.de.md)** prüft Domains und Titel in normalen Fenstern des aktuellen Browserprofils. Das vollständige ZIP-Archiv enthält den Ordner `extension` für Chrome, Edge, Brave und Firefox. Die Installation im Entwicklermodus von Firefox gilt nur bis zum nächsten Neustart. Prüfe weitere Profile einzeln. Der Import einer lokalen JSON-Zusammenfassung ersetzt die bisherigen Ergebnisse. Exportiere die Daten nach Änderungen erneut.
 - Wenn der Browser langsam reagiert oder hängt, verzichte auf die Titelprüfung und prüfe die Tabs selbst oder mit der Erweiterung.
 
-![Beispiel einer Tab-Übersicht im dunklen Modus](docs/preview-tabs.png)
+![Ausgewählter GTO-Wizard-Tab in Chrome mit der Schaltfläche „Tab schließen“](docs/preview-tabs.de.png)
 
 ## Genauigkeit und Datenschutz
 

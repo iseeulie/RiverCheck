@@ -10,15 +10,24 @@ Before opening a poker client, check which apps and browser tabs are still runni
 
 > **For early testing.** Detection accuracy across different PCs is still being evaluated. Use the [manual checklist](docs/testing.md) and try the close controls with disposable windows and tabs first.
 
-![RiverCheck recommends closing PioSOLVER and lists its two processes](docs/preview.png)
-
-The app starts in English. In **Settings → Language**, choose English, German, Spanish, Brazilian Portuguese or Russian, then select **Done**. Use **General** for dark mode and catalog updates. The extension has its own language selector.
-
 ## What changed in RC3
 
-**End process** is available for a process with one eligible window, or for that same process if it later runs in the background during this RiverCheck session. If the app was already hidden when you started RiverCheck, show its window and select **Refresh** first. To exit normally, try **Quit** from the tray icon.
+- After **Close window**, RiverCheck checks whether the app is still running in the background and counts the other processes in its group.
+- **End process** forcibly stops one eligible process after a separate confirmation. Save your work first. RiverCheck then shows which processes are still running.
+- Under **Tabs**, select **Check tab titles**, choose a tab and confirm **Close tab**. RiverCheck verifies the target and checks the list again. Imported reports cannot close tabs.
 
-**Close tab** is available for eligible tabs found by a desktop title check. Imported summaries cannot close tabs.
+![PioSOLVER with separate Close window and End process buttons](docs/preview.png)
+
+<details>
+<summary>Example of ChatGPT running in the background after its window closes</summary>
+
+**End process** is available for a process with one eligible window. If the window closes and the same process stays in the tray, the button remains available during this RiverCheck session. If the app was already hidden at startup, show its window and select **Refresh**. Try quitting from the tray menu first.
+
+![RiverCheck shows ChatGPT running in the background and identifies the process you can end](docs/preview-background.png)
+
+</details>
+
+The app starts in English. In **Settings → Language**, choose English, German, Spanish, Brazilian Portuguese or Russian, then select **Done**. Use **General** for dark mode and catalog updates. The extension has its own language selector.
 
 ## Filters and detection
 
@@ -42,9 +51,10 @@ The app starts in English. In **Settings → Language**, choose English, German,
 - After confirmation, RiverCheck checks the PID, start time, path, window state, ownership and permissions again, then verifies the outcome. Other processes may remain or restart. If a group is ambiguous, select an individual PID under **Processes** or use the app’s own menu.
 - Forced termination excludes critical, elevated and system processes, other users’ processes, recognized poker clients and VPNs, and RiverCheck itself.
 - **Installed apps** opens Windows Settings. You choose what to uninstall there. RiverCheck does not remove files.
-- **Close tab** acts on one tab. Save your work, run **Check tab titles**, select a tab and confirm its closure. RiverCheck uses Windows accessibility data to recheck the browser process, window, tab identity, exact title and a unique close button. It does not inspect page contents.
+- **Close tab** uses Windows accessibility data to verify the browser process, window, tab identity and exact title without reading the page.
+- Use a title check less than five minutes old. The title must be unique in that window, the tab must stay in the same position, and the browser must expose a single close button for it.
 - RiverCheck skips the last tab in a window and any target whose identity or controls have changed, are ambiguous or are unavailable. It never falls back to keyboard shortcuts or closing the browser. Check the updated result and close the tab manually if necessary.
-- **RiverCheck Tabs** can close an eligible background tab from its own scan. Expand the service, check the window and tab number, select **Close…** and confirm. The extension leaves active, pinned and other [protected tabs](extension/README.md#closing-a-tab) alone.
+- **RiverCheck Tabs** can close an eligible background tab on a recognized domain. Expand the service, check the window and tab number, select **Close…** and confirm. The extension leaves active, pinned and other [protected tabs](extension/README.md#closing-a-tab) alone.
 
 ## Reading the results
 
@@ -63,7 +73,7 @@ RiverCheck evaluates running software without room profiles. Check the current r
 - **[RiverCheck Tabs](extension/README.md)** checks domains and titles in ordinary windows of the current browser profile. The full ZIP contains the `extension` folder for Chrome, Edge, Brave and Firefox. The Firefox developer installation is temporary. Run it separately in other profiles. Importing a local JSON summary replaces previous results. Export again after changes.
 - If the browser is slow or unresponsive, stop using the title check and review tabs manually or via the extension.
 
-![Example tab summary in dark mode](docs/preview-tabs.png)
+![The GTO Wizard tab selected in Chrome with the Close tab button](docs/preview-tabs.png)
 
 ## Accuracy and privacy
 

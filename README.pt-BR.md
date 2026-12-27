@@ -10,15 +10,24 @@ A **1.0.0-rc.3** é uma versão preliminar para Windows 10 e 11 x64 com .NET Fra
 
 > **Versão de teste.** A precisão em diferentes computadores ainda está em avaliação. Consulte a [lista de verificação](docs/testing.md) e teste o fechamento em janelas e abas sem dados importantes.
 
-![O RiverCheck recomenda fechar o PioSOLVER e mostra os dois processos](docs/preview.png)
-
-O aplicativo inicia em inglês. Em **Settings → Language** (Configurações → Idioma), escolha inglês, alemão, espanhol, português do Brasil ou russo e clique em **Done** (Pronto). Em **Geral**, você pode ativar o modo escuro e atualizar o catálogo. A extensão tem um seletor de idioma próprio.
-
 ## Novidades da RC3
 
-**Encerrar processo** fica disponível quando o processo tem uma única janela compatível ou quando esse mesmo processo passa a rodar em segundo plano durante a sessão do RiverCheck. Se o aplicativo já estava oculto ao iniciar o RiverCheck, abra a janela e clique em **Atualizar**. Para sair normalmente, tente primeiro o menu do ícone na bandeja do sistema.
+- Depois que você clica em **Fechar janela**, o RiverCheck verifica se o aplicativo continua em segundo plano e mostra quantos outros processos do grupo ainda estão em execução.
+- **Encerrar processo** força o encerramento de um único processo após uma confirmação separada. Salve seu trabalho antes de confirmar. O RiverCheck verifica novamente quais processos continuam ativos.
+- Em **Abas**, clique em **Verificar títulos das abas**, selecione uma aba e confirme **Fechar aba**. O RiverCheck confere a aba escolhida e atualiza a lista. Não é possível fechar abas a partir de relatórios importados.
 
-**Fechar aba** está disponível para abas compatíveis encontradas na verificação de títulos do aplicativo para Windows. Relatórios importados não permitem fechar abas.
+![PioSOLVER com os botões Fechar janela e Encerrar processo](docs/preview.pt-BR.png)
+
+<details>
+<summary>Veja o que acontece quando o ChatGPT continua em execução após fechar a janela</summary>
+
+O botão **Encerrar processo** fica disponível quando o processo tem uma única janela compatível. Se a janela fechar e o mesmo processo continuar em segundo plano, o botão permanece disponível durante a sessão do RiverCheck. Se o aplicativo já estava oculto ao iniciar o RiverCheck, abra a janela dele e clique em **Atualizar**. Primeiro, tente sair pelo menu do ícone na bandeja do sistema.
+
+![O RiverCheck mostra que o ChatGPT continua em segundo plano e indica qual processo pode ser encerrado](docs/preview-background.pt-BR.png)
+
+</details>
+
+O aplicativo inicia em inglês. Em **Settings → Language** (Configurações → Idioma), escolha inglês, alemão, espanhol, português do Brasil ou russo e clique em **Done** (Pronto). Em **Geral**, você pode ativar o modo escuro e atualizar o catálogo. A extensão tem um seletor de idioma próprio.
 
 ## Filtros e detecção
 
@@ -42,9 +51,10 @@ O aplicativo inicia em inglês. Em **Settings → Language** (Configurações �
 - Após a confirmação, o RiverCheck verifica novamente o PID, o horário de início, o caminho, o estado da janela, a conta de usuário e as permissões. Em seguida, confere o resultado. Outros processos podem continuar ativos ou reiniciar. Se houver várias opções, escolha um PID em **Processos** ou saia pelo menu do aplicativo.
 - O encerramento forçado exclui processos críticos, do sistema, com privilégios elevados ou de outros usuários, clientes de pôquer e VPNs reconhecidos e o próprio RiverCheck.
 - **Apps instalados** abre as Configurações do Windows. Lá você decide o que desinstalar. O RiverCheck não remove arquivos.
-- **Fechar aba** atua em uma única aba. Salve seu trabalho, clique em **Verificar títulos das abas**, selecione a aba e confirme o fechamento. O RiverCheck usa os dados de acessibilidade do Windows para conferir novamente o processo do navegador, a janela, a identidade da aba, o título exato e se há um único botão de fechamento identificável. Ele não lê o conteúdo da página.
+- **Fechar aba** usa os dados de acessibilidade do Windows para conferir o processo do navegador, a janela, a identidade da aba e o título exato. O RiverCheck não lê o conteúdo da página.
+- A verificação dos títulos deve ter sido feita há menos de cinco minutos. A aba precisa permanecer na mesma posição e ter um título exclusivo na janela. O navegador deve permitir que o RiverCheck identifique com precisão o botão de fechar a aba.
 - A última aba de cada janela permanece aberta. O aplicativo também ignora a ação se a aba ou os controles mudarem, forem ambíguos ou estiverem indisponíveis. O RiverCheck nunca usa atalhos de teclado nem fecha o navegador como alternativa. Confira o resultado atualizado e feche a aba manualmente se necessário.
-- O **RiverCheck Tabs** pode fechar uma aba compatível em segundo plano após sua própria verificação. Expanda o serviço, confira os números da janela e da aba, clique em **Fechar…** e confirme. A extensão mantém abertas as abas ativas, as fixadas e as demais [abas protegidas](extension/README.pt-BR.md#como-fechar-uma-aba).
+- O **RiverCheck Tabs** pode fechar uma aba em segundo plano se ela pertencer a um domínio reconhecido e atender aos critérios da extensão. Expanda o serviço, confira os números da janela e da aba, clique em **Fechar…** e confirme. A extensão mantém abertas as abas ativas, as fixadas e as demais [abas protegidas](extension/README.pt-BR.md#como-fechar-uma-aba).
 
 ## Como ler os resultados
 
@@ -63,7 +73,7 @@ O RiverCheck avalia os programas em execução sem usar perfis específicos de c
 - **[RiverCheck Tabs](extension/README.pt-BR.md)** verifica domínios e títulos nas janelas normais do perfil atual do navegador. O pacote ZIP completo inclui a pasta `extension` para Chrome, Edge, Brave e Firefox. No Firefox, a instalação em modo de desenvolvedor é temporária. Faça uma verificação separada em cada perfil. Ao importar um resumo em JSON do computador, os resultados anteriores são substituídos. Exporte novamente após qualquer alteração.
 - Se o navegador ficar lento ou parar de responder, interrompa a verificação de títulos e confira as abas manualmente ou pela extensão.
 
-![Exemplo de resumo das abas no modo escuro](docs/preview-tabs.png)
+![Aba do GTO Wizard selecionada no Chrome com o botão Fechar aba](docs/preview-tabs.pt-BR.png)
 
 ## Precisão e privacidade
 

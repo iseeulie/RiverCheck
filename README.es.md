@@ -10,15 +10,24 @@ Antes de abrir el cliente de póker, comprueba qué aplicaciones y pestañas sig
 
 > **Versión de prueba.** Estamos evaluando la precisión en distintos equipos. Consulta la [lista de comprobación](docs/testing.md) y prueba el cierre con ventanas y pestañas sin datos importantes.
 
-![RiverCheck recomienda cerrar PioSOLVER y muestra sus dos procesos](docs/preview.png)
-
-La aplicación se inicia en inglés. Abre **Settings → Language**, elige English, Deutsch, Español, Português (Brasil) o Русский y pulsa **Done**. Una vez en español, estas opciones se llaman **Ajustes → Idioma** y **Listo**. En **General** puedes activar el modo oscuro y actualizar el catálogo. La extensión tiene su propio selector de idioma.
-
 ## Novedades de RC3
 
-**Finalizar proceso** está disponible si el proceso tiene una sola ventana compatible o si ese mismo proceso pasa a segundo plano durante la sesión de RiverCheck. Si ya estaba oculto al iniciar RiverCheck, abre su ventana y pulsa **Actualizar**. Para salir normalmente, prueba primero el menú del icono de la bandeja del sistema.
+- Tras pulsar **Cerrar ventana**, RiverCheck comprueba si la aplicación sigue en segundo plano e indica cuántos procesos más siguen activos en el grupo.
+- **Finalizar proceso** fuerza el cierre de un solo proceso tras una confirmación aparte. Guarda tu trabajo antes de confirmar. RiverCheck vuelve a comprobar qué procesos siguen activos.
+- En **Pestañas**, pulsa **Revisar títulos de pestañas**, selecciona una pestaña y confirma **Cerrar pestaña**. RiverCheck verifica la pestaña y actualiza la lista. Los informes importados no permiten cerrar pestañas.
 
-**Cerrar pestaña** está disponible para las pestañas compatibles que detecta la aplicación de escritorio al revisar los títulos. Los informes importados no permiten cerrar pestañas.
+![PioSOLVER con los botones «Cerrar ventana» y «Finalizar proceso»](docs/preview.es.png)
+
+<details>
+<summary>Ver qué ocurre si ChatGPT sigue activo después de cerrar la ventana</summary>
+
+**Finalizar proceso** está disponible si el proceso tiene una sola ventana compatible. Si se cierra la ventana y el mismo proceso sigue en segundo plano, el botón sigue disponible durante la sesión de RiverCheck. Si la aplicación ya estaba oculta al iniciar RiverCheck, abre su ventana y pulsa **Actualizar**. Intenta salir primero desde el icono de la bandeja del sistema.
+
+![RiverCheck muestra que ChatGPT sigue en segundo plano e identifica el proceso que se puede finalizar](docs/preview-background.es.png)
+
+</details>
+
+La aplicación se inicia en inglés. Abre **Settings → Language**, elige English, Deutsch, Español, Português (Brasil) o Русский y pulsa **Done**. Una vez en español, estas opciones se llaman **Ajustes → Idioma** y **Listo**. En **General** puedes activar el modo oscuro y actualizar el catálogo. La extensión tiene su propio selector de idioma.
 
 ## Filtros y detección
 
@@ -42,9 +51,10 @@ La aplicación se inicia en inglés. Abre **Settings → Language**, elige Engli
 - Tras la confirmación, RiverCheck vuelve a comprobar el PID, la hora de inicio, la ruta, el estado de la ventana, la cuenta de usuario y los permisos. Después verifica el resultado. Otros procesos pueden seguir activos o reiniciarse. Si hay varias opciones, elige un PID en **Procesos** o sal desde el menú de la aplicación.
 - El cierre forzado excluye los procesos críticos, del sistema, con privilegios elevados o de otros usuarios, los clientes de póker y las VPN reconocidos, y el propio RiverCheck.
 - **Apps instaladas** abre la Configuración de Windows. Allí decides qué desinstalar. RiverCheck no elimina archivos.
-- **Cerrar pestaña** actúa sobre una sola pestaña. Guarda tu trabajo, pulsa **Revisar títulos de pestañas**, elige la pestaña y confirma el cierre. RiverCheck usa los datos de accesibilidad de Windows para volver a comprobar el proceso del navegador, la ventana, la identidad de la pestaña, el título exacto y que haya un único botón de cierre identificable. No lee el contenido de la página.
+- **Cerrar pestaña** usa los datos de accesibilidad de Windows para verificar el proceso del navegador, la ventana, la identidad de la pestaña y el título exacto. No lee el contenido de la página.
+- La revisión de títulos debe haberse realizado hace menos de cinco minutos. La pestaña debe conservar su posición y tener un título único en esa ventana. El navegador debe permitir identificar sin ambigüedad su botón de cierre.
 - La última pestaña de cada ventana queda abierta. También se omite el cierre si la pestaña o sus controles cambian, son ambiguos o dejan de estar disponibles. RiverCheck nunca recurre a atajos de teclado ni al cierre del navegador. Revisa el resultado actualizado y cierra la pestaña manualmente si hace falta.
-- **RiverCheck Tabs** permite cerrar una pestaña compatible en segundo plano tras su propia revisión. Despliega el servicio, comprueba los números de ventana y pestaña, pulsa **Cerrar…** y confirma. La extensión deja abiertas las pestañas activas, las fijadas y las demás [pestañas protegidas](extension/README.es.md#closing-a-tab).
+- **RiverCheck Tabs** permite cerrar una pestaña en segundo plano si pertenece a un dominio reconocido y cumple los requisitos. Despliega el servicio, comprueba los números de ventana y pestaña, pulsa **Cerrar…** y confirma. La extensión deja abiertas las pestañas activas, las fijadas y las demás [pestañas protegidas](extension/README.es.md#closing-a-tab).
 
 ## Cómo leer los resultados
 
@@ -63,7 +73,7 @@ RiverCheck evalúa el software en ejecución sin usar perfiles específicos de c
 - **[RiverCheck Tabs](extension/README.es.md)** comprueba dominios y títulos en las ventanas normales del perfil actual del navegador. El archivo ZIP completo incluye la carpeta `extension` para Chrome, Edge, Brave y Firefox. En Firefox, la instalación en modo de desarrollo es temporal. Repite la revisión en cada perfil que uses. Al importar un resumen JSON local se sustituyen los resultados anteriores. Vuelve a exportarlo después de cualquier cambio.
 - Si el navegador va lento o deja de responder, interrumpe la revisión de títulos y comprueba las pestañas manualmente o con la extensión.
 
-![Ejemplo de resumen de pestañas en modo oscuro](docs/preview-tabs.png)
+![Pestaña de GTO Wizard en Chrome con el botón «Cerrar pestaña»](docs/preview-tabs.es.png)
 
 ## Precisión y privacidad
 

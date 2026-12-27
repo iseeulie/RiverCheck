@@ -75,9 +75,16 @@ if ($Signed) {
 }
 foreach ($name in @(
     'README.md', 'README.de.md', 'README.es.md', 'README.pt-BR.md', 'README.ru.md', 'docs/testing.md', 'docs/signing.md', 'docs/updates.md',
-    'docs/preview.png', 'docs/preview-dark.png', 'docs/preview-tabs.png', 'data/catalog.tsv', 'data/repository.txt'
+    'docs/preview-dark.png', 'data/catalog.tsv', 'data/repository.txt'
 )) {
     $desktop[$name] = Read-PackageFile $name
+}
+# Include each localized README's three screenshots in the offline guide.
+foreach ($suffix in @('', '.de', '.es', '.pt-BR', '.ru')) {
+    foreach ($view in @('preview', 'preview-background', 'preview-tabs')) {
+        $name = "docs/$view$suffix.png"
+        $desktop[$name] = Read-PackageFile $name
+    }
 }
 $tabs = [ordered]@{}
 foreach ($name in @(
