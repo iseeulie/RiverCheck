@@ -4,13 +4,13 @@
 
 [Download for Windows](https://github.com/iseeulie/RiverCheck/releases/download/v1.0.0-rc.1/RiverCheck-1.0.0-rc.1-win-x64.zip) · [Browser extension](https://github.com/iseeulie/RiverCheck/releases/download/v1.0.0-rc.1/RiverCheck-1.0.0-rc.1-tabs.zip) · [Report a detection issue](https://github.com/iseeulie/RiverCheck/issues/new?template=detection.yml)
 
-Before opening a poker client, check which apps and browser tabs are still running. RiverCheck flags tools such as **GTO Wizard**, **ChatGPT** and **OBS Studio**, explains each suggestion and lets you decide what to close. Checks run locally on Windows.
+Before opening a poker client, check which apps and browser tabs are still running. RiverCheck flags tools such as **PioSOLVER**, **ChatGPT** and **OBS Studio**, explains each suggestion and lets you decide what to close. Checks run locally on Windows.
 
 **1.0.0-rc.1** is a pre-release for Windows 10 and 11 x64 with .NET Framework 4.8. The executable is unsigned. The release includes SHA-256 checksums.
 
 > **For early testing.** Detection accuracy across different PCs is still being evaluated. Use the [manual checklist](docs/testing.md) and try the close controls with disposable windows and tabs first.
 
-![Running apps and an explanation of a solver recommendation](docs/preview.png)
+![RiverCheck recommends closing PioSOLVER and lists its two processes](docs/preview.png)
 
 The app starts in English. In **Settings → Language**, choose English, German, Spanish, Brazilian Portuguese or Russian, then select **Done**. Use **General** for dark mode and catalog updates. The extension has its own language selector.
 

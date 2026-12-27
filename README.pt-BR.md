@@ -4,13 +4,13 @@
 
 [Baixar para Windows](https://github.com/iseeulie/RiverCheck/releases/download/v1.0.0-rc.1/RiverCheck-1.0.0-rc.1-win-x64.zip) · [Extensão para o navegador](https://github.com/iseeulie/RiverCheck/releases/download/v1.0.0-rc.1/RiverCheck-1.0.0-rc.1-tabs.zip) · [Informar erro de detecção](https://github.com/iseeulie/RiverCheck/issues/new?template=detection.yml)
 
-Antes de abrir o cliente de pôquer, confira quais aplicativos e abas do navegador continuam abertos. O RiverCheck identifica ferramentas como **GTO Wizard**, **ChatGPT** e **OBS Studio**, explica cada sugestão e deixa você decidir o que fechar. A verificação é feita no próprio computador, no Windows.
+Antes de abrir o cliente de pôquer, confira quais aplicativos e abas do navegador continuam abertos. O RiverCheck identifica ferramentas como **PioSOLVER**, **ChatGPT** e **OBS Studio**, explica cada sugestão e deixa você decidir o que fechar. A verificação é feita no próprio computador, no Windows.
 
 A **1.0.0-rc.1** é uma versão preliminar para Windows 10 e 11 x64 com .NET Framework 4.8. O executável ainda não tem assinatura digital. O pacote inclui os códigos SHA-256 para verificar a integridade dos arquivos.
 
 > **Versão de teste.** A precisão em diferentes computadores ainda está em avaliação. Consulte a [lista de verificação](docs/testing.md) e teste o fechamento em janelas e abas sem dados importantes.
 
-![Aplicativos em execução e motivo da recomendação de fechar um solver](docs/preview.png)
+![O RiverCheck recomenda fechar o PioSOLVER e mostra os dois processos](docs/preview.png)
 
 O aplicativo inicia em inglês. Em **Settings → Language** (Configurações → Idioma), escolha inglês, alemão, espanhol, português do Brasil ou russo e clique em **Done** (Pronto). Em **Geral**, você pode ativar o modo escuro e atualizar o catálogo. A extensão tem um seletor de idioma próprio.
 
