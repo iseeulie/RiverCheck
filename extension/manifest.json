@@ -1,0 +1,38 @@
+{
+  "manifest_version": 3,
+  "name": "RiverCheck Tabs",
+  "version": "1.0.0",
+  "description": "Check open tabs locally before a poker session. Локальная проверка вкладок перед игрой.",
+  "permissions": [
+    "tabs"
+  ],
+  "incognito": "not_allowed",
+  "action": {
+    "default_title": "RiverCheck Tabs",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/16.png",
+      "32": "icons/32.png",
+      "64": "icons/64.png"
+    }
+  },
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "64": "icons/64.png",
+    "256": "icons/256.png"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "rivercheck-tabs@rivercheck.invalid",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    }
+  },
+  "content_security_policy": {
+    "extension_pages": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; connect-src 'none'"
+  }
+}

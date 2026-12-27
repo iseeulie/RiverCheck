@@ -1,0 +1,66 @@
+RiverCheck/1	2026122701	1.0.0-rc.1
+domain	ai	chatgpt.com
+domain	ai	chat.openai.com
+domain	ai	claude.ai
+domain	ai	gemini.google.com
+domain	ai	aistudio.google.com
+domain	ai	notebooklm.google.com
+domain	ai	copilot.microsoft.com
+domain	ai	perplexity.ai
+domain	ai	chat.deepseek.com
+domain	ai	chat.qwen.ai
+domain	ai	chat.mistral.ai
+domain	ai	giga.chat
+domain	ai	grok.com
+domain	study	app.gtowizard.com
+domain	study	gtowizard.com
+domain	study	gtobase.com
+domain	study	icmizer.com
+domain	study	dto.poker
+domain	study	holdemresources.net
+domain	study	plomastermind.com
+domain	study	pokercoaching.com
+domain	study	zenosolver.com
+vendor	ai	OpenAI
+vendor	ai	OpenAI, L.L.C.
+vendor	ai	OpenAI OpCo, LLC
+vendor	ai	Anthropic, PBC
+vendor	ai	Anthropic PBC
+vendor	remote	AnyDesk Software GmbH
+vendor	remote	TeamViewer Germany GmbH
+vendor	capture	OBS Project
+brand	ai	ChatGPT
+brand	ai	Claude
+brand	ai	Open WebUI
+brand	ai	Cherry Studio
+brand	ai	LM Studio
+brand	ai	Msty Studio
+brand	ai	ГигаЧат
+brand	ai	Алиса AI
+brand	study	GTO Wizard
+brand	study	Zeno Solver
+brand	study	HoldemResources Calculator
+brand	study	PioSolver
+brand	study	Simple Postflop
+brand	capture	OBS Studio
+brand	capture	ScreenToGif
+brand	capture	Screenpresso
+brand	capture	FastStone Capture
+brand	remote	RustDesk
+brand	remote	TeamViewer
+brand	remote	AnyDesk
+brand	macro	Macro Recorder
+brand	macro	RoboTask
+exe	ai	GPT4All.exe
+exe	ai	LM Studio.exe
+exe	ai	Cherry Studio.exe
+exe	study	HRC.exe
+exe	study	PioSolver.exe
+exe	study	ZenoSolver.exe
+exe	capture	ScreenToGif.exe
+exe	capture	Screenpresso.exe
+exe	capture	FSCapture.exe
+exe	remote	rutview.exe
+exe	remote	AnyDesk.exe
+exe	macro	RoboTask.exe
+exe	macro	TinyTask.exe

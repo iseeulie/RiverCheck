@@ -1,0 +1,47 @@
+name: Windows checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Check on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build desktop app
+        run: .\build.cmd
+      - name: Run desktop and offscreen UI tests
+        run: .\test.cmd
+      - name: Run extension tests with synthetic tabs
+        run: node extension/test.mjs
+      - name: Prepare portable packages
+        run: .\scripts\Package.ps1 -Version 1.0.0-rc.1
+      - name: Verify package checksums
+        shell: pwsh
+        run: |
+          Get-Content bin/release/SHA256SUMS.txt | ForEach-Object {
+            $expected, $file = $_ -split '  ', 2
+            if ((Get-FileHash -Algorithm SHA256 -LiteralPath "bin/release/$file").Hash -ne $expected) {
+              throw "Package checksum mismatch"
+            }
+          }
+      - name: Store unsigned test builds
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: RiverCheck-test-${{ matrix.os }}
+          path: bin/release/
+          if-no-files-found: error
+          retention-days: 7

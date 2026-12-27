@@ -1,0 +1,12 @@
+bin/
+obj/
+*.tmp
+*.pdb
+*.user
+*.suo
+.vs/
+*.exe
+*.zip
+review.txt
+marks.txt
+RiverCheck-*.txt
