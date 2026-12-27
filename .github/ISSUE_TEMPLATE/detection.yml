@@ -50,7 +50,7 @@ body:
     id: sample
     attributes:
       label: "Public name or synthetic example"
-      placeholder: "Zeno – study"
+      placeholder: "Dashboard – GTO Wizard"
     validations:
       required: true
   - type: input

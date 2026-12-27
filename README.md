@@ -1,10 +1,14 @@
 # RiverCheck
 
-[Download for Windows](https://github.com/iseeulie/RiverCheck/releases/download/v1.0.0-rc.1/RiverCheck-1.0.0-rc.1-win-x64.zip) · [Browser extension](https://github.com/iseeulie/RiverCheck/releases/download/v1.0.0-rc.1/RiverCheck-1.0.0-rc.1-tabs.zip) · [Russian guide](README.ru.md) · [Report a detection issue](https://github.com/iseeulie/RiverCheck/issues/new?template=detection.yml)
+**English** · [Deutsch](README.de.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md)
 
-RiverCheck helps poker players review running apps and open browser tabs before a session. It looks for solvers, training tools, AI assistants, scripts and other tools on your Windows computer. It explains its findings and leaves every decision to you.
+[Download for Windows](https://github.com/iseeulie/RiverCheck/releases/download/v1.0.0-rc.1/RiverCheck-1.0.0-rc.1-win-x64.zip) · [Browser extension](https://github.com/iseeulie/RiverCheck/releases/download/v1.0.0-rc.1/RiverCheck-1.0.0-rc.1-tabs.zip) · [Report a detection issue](https://github.com/iseeulie/RiverCheck/issues/new?template=detection.yml)
+
+Before opening a poker client, check which apps and browser tabs are still running. RiverCheck flags tools such as **GTO Wizard**, **ChatGPT** and **OBS Studio**, explains each suggestion and lets you decide what to close. Checks run locally on Windows.
 
 **1.0.0-rc.1** is a pre-release for Windows 10 and 11 x64 with .NET Framework 4.8. The executable is unsigned. The release includes SHA-256 checksums.
+
+> **For early testing.** Detection accuracy across different PCs is still being evaluated. Use the [manual checklist](docs/testing.md) and try the close controls with disposable windows and tabs first.
 
 ![Running apps and an explanation of a solver recommendation](docs/preview.png)
 
@@ -14,7 +18,7 @@ The app starts in English. In **Settings → Language**, choose English, German,
 
 1. Download `RiverCheck-1.0.0-rc.1-win-x64.zip` from the [release](https://github.com/iseeulie/RiverCheck/releases/tag/v1.0.0-rc.1), extract it and start `RiverCheck.exe` as a standard user before opening a poker client. No installation required.
 2. Select a row in **Apps** for an explanation, process names, available publisher information, modules and related processes. **Processes** lists separate records, including background and system processes. Search by name or PID. **Flagged** shows red and orange results.
-3. Under **Tabs**, use **Check tab titles** or import a report from the extension. For example, “Zeno – study” identifies Zeno Solver. “Zeno” alone is ambiguous.
+3. Under **Tabs**, use **Check tab titles** or import a report from the extension. A tab titled “Dashboard – GTO Wizard” gets a **Close** recommendation. A ChatGPT tab gets **Review** so you can check what is open.
 4. Save your work. Quit apps yourself or select **Close window** and confirm the individual window. Click **Refresh** for a new snapshot. Auto refresh checks processes every 15 seconds while the window is not minimized. **Changes** shows which apps appeared, disappeared or restarted between snapshots. Check tabs again separately.
 5. **Exit RiverCheck** and close the extension popup before you play. The app installs no background service, startup entry or tray icon. The extension stays installed until you remove it. It runs no background scans.
 

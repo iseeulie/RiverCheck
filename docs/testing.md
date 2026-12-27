@@ -7,7 +7,7 @@ Use a separate test profile on Windows 10 or 11 x64 with .NET Framework 4.8. Kee
 Save each line below as a separate UTF-8 HTML file. Use the first for a mock study page and the second for a neutral tab. These files require no internet connection.
 
 ```html
-<!doctype html><meta charset="utf-8"><title>Zeno – study</title>
+<!doctype html><meta charset="utf-8"><title>Dashboard – GTO Wizard</title>
 <!doctype html><meta charset="utf-8"><title>RC-Test-Only</title>
 ```
 
@@ -30,9 +30,17 @@ Save each line below as a separate UTF-8 HTML file. Use the first for a mock stu
 
 | Scenario | Expected behavior |
 | --- | --- |
-| Desktop title check | Open both test pages in a visible, regular browser window. Check tab titles manually in RiverCheck. Expect a close recommendation for `Zeno – study` only. Record titles missing from the browser interface separately. |
+| Desktop title check | Open both test pages in a visible, regular browser window. Check tab titles manually in RiverCheck. Expect a close recommendation for `Dashboard – GTO Wizard` only. Record titles missing from the browser interface separately. |
 | Extension | In a disposable browser profile, open [RiverCheck Tabs](../extension/README.md) and select a language. Verify the popup labels and recommendations for all five languages. The desktop app's language should stay unchanged. |
 | Close one tab | Use an accessible, unchanged test tab with no unsaved work. Keep a second tab open. Request closure in the extension, then cancel and verify both tabs remain. Repeat, confirm and verify that only the selected tab closes. Check the updated result. |
 | Stale results | If the browser allows it, navigate the selected tab elsewhere between scanning and confirmation. The extension must leave the changed tab alone. If the tab becomes inaccessible, check that no other tab closes. |
 | Import | Save JSON from the extension or use the sample in its instructions. Import it into RiverCheck. Compare categories and counts. The summary cannot close live tabs. A truncated JSON file must be rejected. |
 | Reports | Reopen both test pages. Save a desktop report. Confirm that it omits `RC-Test-Only`, tab URLs and full paths. Verify that extension JSON contains only fixed service names, categories, format and counts. Keep reports private. |
+
+## Release candidate status
+
+This build is for supervised testing on a small number of PCs. Automated Windows Server builds, offscreen layout checks and simulated browser tests establish that specific cases work. They do not measure real-world detection accuracy or prove stability on consumer PCs.
+
+Before a stable release, record results on independent Windows 10 and Windows 11 x64 systems. Include Chrome, Edge, Brave and Firefox, multi-window layouts and more than one display scale. Use test profiles. Check both missed detections and false positives, the normal window-close request, canceling a close, browser tab changes and clean application exit. Investigate any loss of desktop responsiveness before wider distribution. Publish a trusted signed build and verify it after download.
+
+Keep process lists, private titles and screenshots off public issues. Report only the software or service name, expected action, observed action, app version, browser version and Windows version.

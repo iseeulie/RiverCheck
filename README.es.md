@@ -1,0 +1,70 @@
+# RiverCheck
+
+[English](README.md) · [Deutsch](README.de.md) · **Español** · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md)
+
+[Descargar para Windows](https://github.com/iseeulie/RiverCheck/releases/download/v1.0.0-rc.1/RiverCheck-1.0.0-rc.1-win-x64.zip) · [Extensión del navegador](https://github.com/iseeulie/RiverCheck/releases/download/v1.0.0-rc.1/RiverCheck-1.0.0-rc.1-tabs.zip) · [Informar de un error de detección](https://github.com/iseeulie/RiverCheck/issues/new?template=detection.yml)
+
+Antes de abrir el cliente de póker, comprueba qué aplicaciones y pestañas siguen abiertas. RiverCheck identifica herramientas como **GTO Wizard**, **ChatGPT** y **OBS Studio**, explica cada recomendación y te deja decidir qué cerrar. La revisión se realiza en tu equipo Windows.
+
+**1.0.0-rc.1** es una versión preliminar para Windows 10 y 11 x64 con .NET Framework 4.8. El ejecutable no tiene firma digital. La descarga incluye sumas de verificación SHA-256.
+
+> **Versión de prueba.** Estamos evaluando la precisión en distintos equipos. Consulta la [lista de comprobación](docs/testing.md) y prueba el cierre con ventanas y pestañas sin datos importantes.
+
+![Aplicaciones en ejecución y motivo por el que se recomienda cerrar un solver](docs/preview.png)
+
+La aplicación se inicia en inglés. Abre **Settings → Language**, elige English, Deutsch, Español, Português (Brasil) o Русский y pulsa **Done**. Una vez en español, estas opciones se llaman **Ajustes → Idioma** y **Listo**. En **General** puedes activar el modo oscuro y actualizar el catálogo. La extensión tiene su propio selector de idioma.
+
+## Antes de jugar
+
+1. Descarga `RiverCheck-1.0.0-rc.1-win-x64.zip` desde la [página de la versión](https://github.com/iseeulie/RiverCheck/releases/tag/v1.0.0-rc.1), descomprime el archivo y ejecuta `RiverCheck.exe` como usuario estándar antes de abrir el cliente de póker. No requiere instalación.
+2. Selecciona una fila en **Apps** para ver el motivo de la recomendación, los nombres de los procesos, los datos disponibles del editor, los módulos y los procesos relacionados. En **Procesos** verás cada proceso por separado, incluidos los del sistema y los que se ejecutan en segundo plano. Puedes buscar por nombre o PID. **Marcados** muestra los resultados rojos y naranjas.
+3. En **Pestañas**, pulsa **Revisar títulos de pestañas** o importa un informe de la extensión. Una pestaña titulada «Dashboard – GTO Wizard» recibe la recomendación **Cerrar**. Una pestaña de ChatGPT recibe la marca **Revisar** para que compruebes qué hay abierto.
+4. Guarda tu trabajo. Sal de cada aplicación desde su menú o pulsa **Cerrar ventana** y confirma el cierre de la ventana elegida. Pulsa **Actualizar** para obtener una lista nueva. La actualización automática revisa los procesos cada 15 segundos mientras la ventana no esté minimizada. **Cambios** muestra las aplicaciones que se abrieron, se cerraron o se reiniciaron entre revisiones. Vuelve a revisar las pestañas por separado.
+5. Antes de jugar, pulsa **Salir de RiverCheck** y cierra la ventana emergente de la extensión. La aplicación no instala servicios en segundo plano, entradas de inicio automático ni iconos en la bandeja del sistema. La extensión permanece instalada hasta que la elimines y no realiza análisis en segundo plano.
+
+## Ventanas y pestañas
+
+- **Cerrar ventana** envía una solicitud de cierre normal a una sola ventana compatible tras tu confirmación. Comprueba el ejecutable, el PID y la ubicación. La aplicación puede pedirte que guardes los cambios, minimizarse en la bandeja del sistema o seguir abierta. RiverCheck vuelve a comprobar el estado y muestra el resultado. Una solicitud en **Cambios** no confirma por sí sola que la aplicación se haya cerrado. No hay cierre forzado ni acciones en bloque.
+- Si un grupo contiene varios procesos que se pueden cerrar, elige uno en **Procesos**. La opción puede no estar disponible si el proceso está en segundo plano, la ventana es inaccesible o el programa está protegido. RiverCheck excluye los clientes de póker conocidos, las VPN, los componentes de Windows y su propio proceso. Antes de enviar la solicitud, vuelve a comprobar la identidad del proceso y a qué usuario pertenece.
+- **Apps instaladas** abre la Configuración de Windows. Allí decides qué desinstalar. RiverCheck no elimina archivos.
+- Para cerrar una pestaña en segundo plano, abre **RiverCheck Tabs**, pulsa **Revisar pestañas** y despliega el servicio correspondiente. Comprueba los números de ventana y pestaña. Si aparece **Cerrar…**, selecciónalo y confirma. Las pestañas activas, las fijadas y las demás [pestañas protegidas](extension/README.es.md#closing-a-tab) se cierran manualmente. Para cerrar una sola pestaña, evita cerrar toda la ventana del navegador. La aplicación de escritorio nunca cierra pestañas a partir de un título o de un informe importado.
+
+## Cómo leer los resultados
+
+| Marca | Acción recomendada |
+| --- | --- |
+| 🔴 Cerrar | Guarda tu trabajo y sal de la herramienta de póker identificada antes de jugar. |
+| 🟠 Revisar | Comprueba qué hace el programa. Puede usar IA, Python, macros, captura de pantalla o acceso remoto. También puede tratarse de una coincidencia indirecta. |
+| 🟡 Sin identificar | Faltan datos. Comprueba quién publica la aplicación y para qué sirve. Deja activos los procesos del sistema que no reconozcas. |
+| 🟢 Mantener | No se recomienda ninguna acción inmediata. Cuando corresponda, revisa la pantalla compartida, las macros o el acceso a la red. |
+
+RiverCheck evalúa el software en ejecución sin usar perfiles específicos de cada sala. Consulta las reglas vigentes de tu sala de póker. Ninguna marca garantiza el cumplimiento de las normas ni evita que se apliquen restricciones a tu cuenta. Cuando detecta un cliente de póker conocido, RiverCheck omite la inspección de módulos, borra los resultados de las pestañas y te pide que salgas de la aplicación. Algunos clientes pueden pasar inadvertidos.
+
+## Dos formas de revisar las pestañas
+
+- La **aplicación de escritorio** usa Windows UI Automation para solicitar los títulos disponibles cuando inicias la revisión. Pueden aparecer ventanas privadas y faltar datos de ventanas minimizadas o inaccesibles. La revisión abarca hasta 16 ventanas y 500 pestañas, con una espera de unos seis segundos. Si un título contiene una URL reconocida, en algunos casos solo se muestra el nombre del servicio. Las demás direcciones se descartan.
+- **[RiverCheck Tabs](extension/README.es.md)** comprueba dominios y títulos en las ventanas normales del perfil actual del navegador. El archivo ZIP completo incluye la carpeta `extension` para Chrome, Edge, Brave y Firefox. En Firefox, la instalación en modo de desarrollo es temporal. Repite la revisión en cada perfil que uses. Al importar un resumen JSON local se sustituyen los resultados anteriores. Vuelve a exportarlo después de cualquier cambio.
+- Si el navegador va lento o deja de responder, interrumpe la revisión de títulos y comprueba las pestañas manualmente o con la extensión.
+
+![Ejemplo de resumen de pestañas en modo oscuro](docs/preview-tabs.png)
+
+## Precisión y privacidad
+
+- Las reglas tienen en cuenta nombres, descripciones de productos, ubicaciones, determinados módulos y las relaciones disponibles entre procesos principales y secundarios. Windows verifica las firmas integradas con su caché local. El editor verificado puede ser distinto de la empresa indicada en los metadatos del archivo. Para los nombres desconocidos se usa un pequeño clasificador bayesiano ingenuo entrenado con ejemplos incluidos en el código fuente. No aprende de tu actividad. Puede haber falsos positivos y herramientas que pasen inadvertidas.
+- La información disponible suele ser limitada para los procesos protegidos, los servicios del sistema y otras cuentas de usuario. La aplicación no puede determinar si un script analiza manos. Tampoco lee el contenido de las páginas, los mensajes, el historial de navegación ni las contraseñas. La presencia de un adaptador de red no basta para confirmar que el tráfico pase por una VPN.
+- **Informe** permite guardar un resumen solo con las cantidades. El informe completo opcional incluye nombres de aplicaciones, identificadores de procesos y cambios. Los informes de escritorio omiten pestañas y rutas de archivos. Mientras la ventana emergente de la extensión está abierta, conserva temporalmente en memoria identificadores, títulos y direcciones para verificar la pestaña que selecciones. El archivo JSON independiente contiene nombres de servicios reconocidos, categorías y cantidades. Evita adjuntar informes personales a incidencias públicas.
+- En `%LOCALAPPDATA%\RiverCheck` se pueden guardar el idioma y el tema (`appearance.txt`), recordatorios personales (`marks.txt`), un catálogo actualizado (`catalog.tsv`) y una lista opcional de ejecutables adicionales (`review.txt`, una ruta absoluta por línea). El historial de revisiones solo se conserva en memoria.
+- No hay telemetría. Los ajustes incluyen cinco idiomas, temas claro y oscuro y [actualizaciones manuales del catálogo](docs/updates.md). Al consultar GitHub manualmente, RiverCheck solicita un archivo de datos sin enviar listas de aplicaciones ni de pestañas. Las nuevas versiones del ejecutable y de la extensión se descargan por separado. Los enlaces a las versiones y al formulario de incidencias abren GitHub en el navegador.
+
+## Compilar desde el código fuente
+
+Ejecuta estos comandos desde la raíz del repositorio en Windows x64 con el compilador de .NET Framework 4.8 y WPF. Las pruebas de la extensión requieren Node.js 18 o posterior.
+
+```powershell
+.\build.cmd
+.\test.cmd
+node extension/test.mjs
+.\scripts\Package.ps1 -Version 1.0.0-rc.1
+```
+
+El ejecutable se genera en `bin` y los archivos de distribución en `bin\release`. Consulta las [pruebas manuales](docs/testing.md) y las [instrucciones de firma para el editor](docs/signing.md).

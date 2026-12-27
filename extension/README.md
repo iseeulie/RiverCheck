@@ -1,5 +1,7 @@
 # RiverCheck Tabs
 
+**English** · [Deutsch](README.de.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md)
+
 RiverCheck Tabs checks open tabs before a poker session. You can use it independently or export a summary to RiverCheck for Windows.
 
 ## Desktop installation
@@ -40,7 +42,7 @@ While the popup is open, eligible targets retain their browser identifiers, posi
 ## Sample export
 
 ```json
-{"format":"rivercheck-tabs-v1","total":4,"neutral":1,"items":[{"category":"Close","service":"Zeno Solver","count":1},{"category":"Review","service":"ChatGPT","count":1},{"category":"Unknown","service":"Unidentified","count":1}]}
+{"format":"rivercheck-tabs-v1","total":4,"neutral":1,"items":[{"category":"Close","service":"GTO Wizard","count":1},{"category":"Review","service":"ChatGPT","count":1},{"category":"Unknown","service":"Unidentified","count":1}]}
 ```
 
 ## Offline tests
