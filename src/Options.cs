@@ -107,7 +107,7 @@ namespace RiverCheck
         }
         public string Summary()
         {
-            var result=new StringBuilder("RiverCheck 1.0.0-rc.3\r\n");
+            var result=new StringBuilder("RiverCheck 1.0.0-rc.4\r\n");
             foreach(var level in new[]{Level.Close,Level.Review,Level.Other,Level.Info})
                 result.AppendLine(Slug(level)+"   "+apps.Count(a=>a.Rule.Level==level));
             result.AppendLine(T("Приведено количество приложений. Вкладки не учитываются.","Counts refer to applications only. Tabs are excluded."));
@@ -129,7 +129,7 @@ namespace RiverCheck
                     RenderDetail(true);
                     var report=await Task.Run(()=>TabImport.Read(path));
                     if(!IsVisible)return;
-                    var current=await Task.Run(()=>Engine.Scan());
+                    var current=await Task.Run(()=>ManagementScan.Take());
                     if(!IsVisible)return;
                     Present(current);
                     if(!current.RoomOpen)ShowImport(report);
@@ -190,7 +190,7 @@ namespace RiverCheck
                 box.Resources[typeof(Button)]=ButtonStyle();
                 var head=GridOf("a","* a");Add(layout,Gap(head,26,19,26,8));
                 Add(head,Serif(T("Настройки","Settings"),26));
-                Add(head,Txt("RiverCheck 1.0.0-rc.3",12,Muted),0,1);
+                Add(head,Txt("RiverCheck 1.0.0-rc.4",12,Muted),0,1);
                 string selectedLanguage=I18n.Language;
                 var switches=Stack(true);Add(layout,Gap(switches,24,0,23,13),1);
                 var general=Btn(T("Основные","General"),Bg);
@@ -304,6 +304,7 @@ namespace RiverCheck
             next.WindowState=WindowState;
             next.auto.IsChecked=auto.IsChecked;next.flagged.IsChecked=flagged.IsChecked;
             next.tab=tab;next.selectedLevel=selectedLevel;
+            next.advanced.IsChecked=Advanced;next.vpnItems=vpnItems;next.vpnAt=vpnAt;
             foreach(var kv in observedWindows)next.observedWindows.Add(kv.Key,kv.Value);
             next.lastTarget=lastTarget;next.lastGroup=lastGroup;next.lastForced=lastForced;
             next.lastConfirmedUtc=lastConfirmedUtc;

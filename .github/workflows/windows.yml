@@ -28,7 +28,7 @@ jobs:
       - name: Run extension tests with synthetic tabs
         run: node extension/test.mjs
       - name: Prepare portable packages
-        run: .\scripts\Package.ps1 -Version 1.0.0-rc.3
+        run: .\scripts\Package.ps1 -Version 1.0.0-rc.4
       - name: Verify package checksums
         shell: pwsh
         run: |

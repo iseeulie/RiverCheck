@@ -45,9 +45,9 @@ namespace RiverCheck
             foreach(var kv in tracked)observedWindows.Add(kv.Key,kv.Value);
         }
 
-        bool EndAvailable(Proc p)
+        bool EndAvailable(Proc p, AppGroup group)
         {
-            return AppCloser.CanEnd(p,Observed(p));
+            return AppCloser.CanEnd(p,Observed(p),Advanced && (tab==1 || group.Processes.Count==1));
         }
 
         bool Busy {get{return scanning || closingApp || readingTabs || optionsOpen;}}
@@ -55,10 +55,9 @@ namespace RiverCheck
 
         void AppActions(AppGroup group)
         {
-            var targets=group.Processes.Where(p=>AppCloser.CanManage(p) || EndAvailable(p)).ToList();
+            var targets=group.Processes.Where(p=>AppCloser.CanManage(p) || EndAvailable(p,group)).ToList();
             if(targets.Count==0) {
-                if(group.Rule.Level<=Level.Review && group.Processes.Any(p=>p.Owned && !p.HasWindow))
-                    DetailText(T("Если приложение в трее, откройте его окно и нажмите «Обновить».","If the app is in the tray, open its window and select Refresh."),12);
+                ExplainBlock(group);
                 return;
             }
             var controls=new WrapPanel();
@@ -66,7 +65,7 @@ namespace RiverCheck
                 DetailText(T("Выберите PID в разделе «Процессы». В группе могут быть разные приложения.","Choose a PID under Processes. A group may contain several independent apps."),12);
             } else if(targets[0].WindowCount>1) {
                 DetailText(T("У этого процесса несколько окон. Закройте нужное окно вручную.","This process has multiple windows. Close the intended window manually."),12);
-            } else if(!EndAvailable(targets[0])) {
+            } else if(!EndAvailable(targets[0],group)) {
                 DetailText(T("Это окно нельзя закрыть отсюда. Используйте меню программы.","This window cannot be closed here. Use the app’s own menu."),12);
             } else {
                 Proc target=targets[0];
@@ -78,6 +77,9 @@ namespace RiverCheck
                     close.Click+=async(s,e)=>await ConfirmAction(group,target,false);
                     close.Padding=new Thickness(9,6,9,6);close.MinHeight=31;
                     Add(controls,Gap(close,0,0,7,4));
+                }else if(Observed(target)==null) {
+                    DetailText(T("У процесса нет окна. Его завершение может прервать работу других программ. Процесс может запуститься снова.",
+                        "This process has no window. Ending it may interrupt other apps or trigger a restart."),13,Tint(Level.Review),true);
                 }else {
                     DetailText(T("Процесс всё ещё работает в фоне. Сначала попробуйте выйти через значок в трее.",
                         "The selected process is still running in the background. Try quitting from the tray icon first."),13,Tint(Level.Review),true);
@@ -146,20 +148,23 @@ namespace RiverCheck
         async Task ConfirmAction(AppGroup group, Proc target, bool force)
         {
             if(Busy || snap==null || snap.RoomOpen || !IsVisible || !snap.Items.Contains(target) ||
-                !(force ? EndAvailable(target) : AppCloser.Eligible(target)))return;
+                !group.Processes.Contains(target) || !(force ? EndAvailable(target,group) : AppCloser.Eligible(target)))return;
             Proc observed=Observed(target);
+            bool background=force && !AppCloser.CanEnd(target,observed);
             closingApp=true;
             refresh.IsEnabled=false;
             try {
                 string title=force?T("Завершить процесс сейчас?","End this process now?"):T("Закрыть это окно?","Close this window?");
                 if(MessageBox.Show(this,ActionWarning(target,group.Key,force),title,MessageBoxButton.YesNo,
                     force?MessageBoxImage.Warning:MessageBoxImage.Question,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
-                if(!IsVisible || scanning || snap.RoomOpen || !snap.Items.Contains(target))return;
+                if(!IsVisible || scanning || snap.RoomOpen || !snap.Items.Contains(target) ||
+                    (background && !EndAvailable(target,group)))return;
                 lastTarget=null;
                 lastConfirmedUtc=DateTime.UtcNow.Ticks;
                 RenderDetail(true);
                 stamp.Text=T("Проверяю…","Checking…");
-                var result=await Task.Run(()=>force?AppCloser.EndProcess(target,observed):AppCloser.Request(target));
+                var result=await Task.Run(()=>background?AppCloser.EndBackground(target):
+                    force?AppCloser.EndProcess(target,observed):AppCloser.Request(target));
                 if(!IsVisible)return;
                 if(result==CloseResult.Sent || result==CloseResult.Ended || result==CloseResult.Pending) {
                     int kind=force?(result==CloseResult.Ended?4:5):3;
@@ -169,7 +174,7 @@ namespace RiverCheck
                     await Task.Delay(force?650:1100);
                     if(!IsVisible)return;
                 }
-                var after=await Task.Run(()=>Engine.Scan());
+                var after=await Task.Run(()=>ManagementScan.Take());
                 if(!IsVisible)return;
                 if(result!=CloseResult.Failed && result!=CloseResult.Blocked) {
                     lastTarget=target;lastGroup=group.Key;lastForced=force && result!=CloseResult.Gone;

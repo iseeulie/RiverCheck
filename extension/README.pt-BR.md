@@ -4,7 +4,7 @@
 
 O RiverCheck Tabs verifica as abas abertas antes de uma sessão de pôquer. Você pode usar a extensão de forma independente ou exportar um resumo para o RiverCheck para Windows.
 
-O **RiverCheck Tabs 1.0.1** exporta relatórios no formato v2. O RiverCheck para Windows **a partir da versão 1.0.0-rc.2**, incluindo a RC3, aceita os formatos v1 e v2. A versão 1.0.0-rc.1 só aceita v1.
+O **RiverCheck Tabs 1.0.1** exporta relatórios no formato v2. O RiverCheck para Windows **a partir da versão 1.0.0-rc.2**, incluindo a RC4, aceita os formatos v1 e v2. A versão 1.0.0-rc.1 só aceita v1. Os controles de processos, serviços e VPN da RC4 estão disponíveis apenas no aplicativo para Windows.
 
 ## Instalação no computador
 

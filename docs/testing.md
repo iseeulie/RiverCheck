@@ -13,11 +13,27 @@ Save each line below as a separate UTF-8 HTML file. Use the first for a mock stu
 
 ## Desktop app
 
-### RC3 process controls
+### RC4 advanced mode
+
+Run `test.cmd` from the source directory for the synthetic process, service and VPN cases. **RC4 has not been tested stopping live services or disconnecting live VPN tunnels.** Use simulated targets for these actions. Keep the manual checks below read-only for services and VPNs. Never disconnect a connection that supports a remote session or another user's work.
+
+| Scenario | Expected behavior |
+| --- | --- |
+| Session controls | Start with **Advanced mode** off. Enable it next to the tab status. **Services** and **VPN** appear. Changing tabs alone sends no stop or disconnect request. Disable it, then restart with it enabled. Both times the additional tabs should disappear and previous VPN results should clear. |
+| Background process | Start a disposable, ordinary user process with no window. In **Processes**, select its PID. Standard mode should explain the restriction. With **Advanced mode** on, check that an eligible PID has **End process**. Verify the executable and path, then cancel. The target should remain running. Simulate missing service data, PID reuse, a changed path or a new window and verify the action is blocked. |
+| Explanations | Use sample rows for Codex Sandbox, a service host, Windows, a different account, a VPN and a group with several independent PIDs. Verify that the reason or suggested next step is specific. None of these rows should offer a forced stop of the whole group or a service host. A recommendation alone must never grant permission. |
+| Service inventory | Compare the visible service names and PIDs with a read-only view of Windows Services or Task Manager. Some entries may be inaccessible. Simulate an unavailable service list and verify that it is distinguished from an empty result. A normal refresh must never request elevation. |
+| Simulated service stop | Use a matching signed utility fixture. Check that only a standalone, stoppable service with permission and no running dependents qualifies. Reject a changed process, mismatched signature or path, shared host, protected service, VPN or unrecognized service. Check that pending, restarted and unverified outcomes are distinct from a confirmed stop. |
+| VPN check | Opening **VPN** should wait for **Check VPN**. Run the manual check only in a test profile. Verify that process refresh does not advance the VPN timestamp. Check results in the provider's app. A running process or adapter alone must never enable **Disconnect**. Sota Connect requires its own app. |
+| Simulated VPN disconnect | Use a verified Mullvad fixture or an active Windows RAS profile owned by the test user. Verify the warning covers a public IP change, possible connection loss and Mullvad's effect on other users. Reject ambiguous profiles, shared profiles, stale results after two minutes, changed tunnels and unverified clients. A failed status check or reconnect must never count as a confirmed disconnection. |
+| Confirmation and privacy | In simulated scenarios, cancel each confirmation and check that no action was sent. Confirm one test target and verify its identity is checked again before the request and the result is checked afterwards. Verify reports omit service inventory, VPN profile names, tunnel addresses and status output. Use distinct sample names for apps and VPN profiles. |
+| Layout | Check all five languages in both themes at 100% and 150% display scaling. Verify the toggle, six tabs, reason text, long service names, PID search and confirmation dialogs at the minimum window size. Repeat using keyboard navigation. |
+
+### Standard process controls
 
 Use only a disposable test program that can minimize to the tray, with no work in progress. Leave other programs alone. Check the test executable name, PID and path before confirming anything.
 
-1. Start RiverCheck while the target is hidden in the tray. Verify that **End process** is unavailable for that PID. Show its single window and refresh. Verify that the action now appears.
+1. Leave **Advanced mode** off. Start RiverCheck while the target is hidden in the tray. Verify that **End process** is unavailable for that PID. Show its single window and refresh. Verify that the action now appears.
 2. Select **Close window** and confirm. For a program configured to stay in the tray, check that its original PID still appears after refresh. Wait for another refresh and check that **End process** remains available for that same instance.
 3. Select **End process**, read the separate warning and cancel. Verify that the process remains. Repeat and confirm only for the disposable test PID. Check that RiverCheck verifies the result. If other processes from the same app remain, verify that the display reflects this.
 4. Open the confirmation again with a new test instance. Before confirming, exit that instance independently and start another copy. Confirm the stale selection. The new process must stay open. Repeat with two independent windows on one PID and verify that the action is unavailable.
@@ -65,4 +81,4 @@ This build is for supervised testing on a small number of PCs. Automated Windows
 
 Before a stable release, record results on independent Windows 10 and Windows 11 x64 systems. Include Chrome, Edge, Brave and Firefox, multi-window layouts and more than one display scale. Use test profiles. Check both missed detections and false positives, the normal window-close request, canceling a close, browser tab changes and clean application exit. Investigate any loss of desktop responsiveness before wider distribution. Publish a trusted signed build and verify it after download.
 
-Keep process lists, private titles and screenshots off public issues. Report only the software or service name, expected action, observed action, app version, browser version and Windows version.
+Keep process lists, private titles, screenshots, VPN profile names, addresses and diagnostic output off public issues. Report only the software or provider name, expected action, observed action, app version, browser version and Windows version.

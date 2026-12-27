@@ -45,10 +45,26 @@ if not "%ERRORLEVEL%"=="0" goto :failed
 echo Running close-request safety tests...
 "%FX%\csc.exe" %COMMON% /out:bin\tests\CloseTests.exe /main:RiverCheck.CloseTests ^
     /reference:"%FX%\System.dll" /reference:"%FX%\System.Core.dll" ^
-    src\Contracts.cs src\Rules.cs src\I18n.cs src\Engine.cs src\AppCloser.cs tests\CloseTests.cs
+    src\Contracts.cs src\Rules.cs src\I18n.cs src\Engine.cs src\AppCloser.cs src\ServiceControl.cs src\ManagementScan.cs tests\CloseTests.cs
 if not "%ERRORLEVEL%"=="0" goto :failed
 "bin\tests\CloseTests.exe"
 if not "%ERRORLEVEL%"=="0" goto :failed
+echo Running Service safety tests...
+"%FX%\csc.exe" %COMMON% /out:bin\tests\ServicePolicyTests.exe /main:RiverCheck.ServicePolicyTests ^
+    /reference:"%FX%\System.dll" /reference:"%FX%\System.Core.dll" /reference:"%FX%\System.Web.Extensions.dll" ^
+    src\Contracts.cs src\Rules.cs src\I18n.cs src\Engine.cs src\ServiceControl.cs tests\ServicePolicyTests.cs
+if errorlevel 1 exit /b 1
+"bin\tests\ServicePolicyTests.exe"
+if errorlevel 1 exit /b 1
+
+echo Running Vpn safety tests...
+"%FX%\csc.exe" %COMMON% /out:bin\tests\VpnPolicyTests.exe /main:RiverCheck.VpnPolicyTests ^
+    /reference:"%FX%\System.dll" /reference:"%FX%\System.Core.dll" /reference:"%FX%\System.Web.Extensions.dll" ^
+    src\Contracts.cs src\Rules.cs src\I18n.cs src\Engine.cs /reference:"%FX%\System.Management.dll" src\VpnControl.cs tests\VpnPolicyTests.cs
+if errorlevel 1 exit /b 1
+"bin\tests\VpnPolicyTests.exe"
+if errorlevel 1 exit /b 1
+
 echo Running synthetic integration and layout checks...
 "%FX%\csc.exe" %COMMON% /out:bin\tests\IntegrationTests.exe /main:IntegrationTests ^
     /reference:"%FX%\System.dll" /reference:"%FX%\System.Core.dll" /reference:"%FX%\System.Web.Extensions.dll" ^
@@ -58,7 +74,7 @@ echo Running synthetic integration and layout checks...
     /reference:"%FX%\WPF\PresentationFramework.dll" /resource:extension\services.json,RiverCheck.Services ^
     /resource:assets\RiverCheck.ico,RiverCheck.Icon /resource:data\catalog.tsv,RiverCheck.Catalog ^
     /resource:languages\en.tsv,RiverCheck.Lang.en /resource:languages\de.tsv,RiverCheck.Lang.de /resource:languages\es.tsv,RiverCheck.Lang.es /resource:languages\pt-BR.tsv,RiverCheck.Lang.pt-BR ^
-    src\*.cs tests\IntegrationTests.cs
+    /reference:"%FX%\System.Management.dll" src\*.cs tests\IntegrationTests.cs
 if not "%ERRORLEVEL%"=="0" goto :failed
 "bin\tests\IntegrationTests.exe"
 if not "%ERRORLEVEL%"=="0" goto :failed

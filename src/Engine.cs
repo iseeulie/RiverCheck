@@ -42,6 +42,9 @@ namespace RiverCheck
         [DllImport("kernel32", CharSet = CharSet.Unicode)]
         static extern bool QueryFullProcessImageName(SafeProcessHandle h, int flags, StringBuilder path, ref int length);
         [DllImport("advapi32")] static extern bool OpenProcessToken(SafeProcessHandle h, int access, out SafeFileHandle token);
+        [DllImport("advapi32")] static extern bool GetTokenInformation(SafeFileHandle token, int kind, out int value, int size, out int written);
+        [DllImport("kernel32")] static extern bool GetExitCodeProcess(SafeProcessHandle h, out uint result);
+        [DllImport("kernel32")] static extern bool IsProcessCritical(SafeProcessHandle h, out bool critical);
         delegate bool WindowVisitor(IntPtr hwnd, IntPtr state);
         [DllImport("user32")] static extern bool EnumWindows(WindowVisitor visit, IntPtr state);
         [DllImport("user32")] static extern bool IsWindowVisible(IntPtr hwnd);
@@ -136,11 +139,20 @@ namespace RiverCheck
                 long start, exit, kernel, cpu;
                 if (!GetProcessTimes(h, out start, out exit, out kernel, out cpu) || start <= 0 || exit != 0) return;
                 p.Started = DateTime.FromFileTimeUtc(start).Ticks;
+                uint result;
+                if (!GetExitCodeProcess(h, out result)) return;
+                if (result != 259) { p.Exiting = true; return; }
                 SafeFileHandle token;
                 if (!OpenProcessToken(h, 8, out token)) return;
                 using (token)
                 using (var owner = new WindowsIdentity(token.DangerousGetHandle()))
+                {
                     p.Owned = user != null && user.Equals(owner.User);
+                    int elevated, written;
+                    bool critical;
+                    p.Restricted = !GetTokenInformation(token, 20, out elevated, 4, out written) ||
+                        written != 4 || elevated != 0 || !IsProcessCritical(h, out critical) || critical;
+                }
             }
         }
 

@@ -54,6 +54,39 @@ namespace RiverCheck
             Check(AppCloser.Validate(Background(),Rows(other),Item(),true)==CloseResult.Blocked,
                 label+" rejected on rescan");
         }
+        static void AdvancedChecks()
+        {
+            var fresh=Background();
+            Check(AppCloser.Reason(fresh,null,false)==ProcessBlock.Background,"explain disabled action");
+            Check(AppCloser.CanEnd(fresh,null,true) && !AppCloser.CanEnd(fresh,null,false),"session opt-in");
+            Check(!AppCloser.Validate(fresh,Rows(Background()),null,true,true).HasValue,"same background identity");
+            Check(AppCloser.Validate(fresh,Rows(Item()),null,true,true)==CloseResult.Blocked,"new window requires new consent");
+            Check(AppCloser.Validate(fresh,Rows(fresh,fresh),null,true,true)==CloseResult.Blocked,"ambiguous PID");
+            var room=Rows(fresh);room.RoomOpen=true;
+            Check(AppCloser.Validate(fresh,room,null,true,true)==CloseResult.Blocked,"client open");
+            foreach(var edit in new Action<Proc>[] {p=>p.Started=0,p=>p.Started++,p=>p.Owned=false,p=>p.Path="",
+                p=>p.Restricted=true,p=>p.Exiting=true,p=>p.ServiceHost=true,p=>p.ServiceListUnavailable=true,
+                p=>p.WindowCount=-1,p=>p.WindowHandle=new IntPtr(8),p=>p.Path=@"D:\Other\ExampleEditor.exe"}) {
+                var changed=Background();edit(changed);
+                Check(AppCloser.Validate(fresh,Rows(changed),null,true,true)==CloseResult.Blocked,"advanced identity guard");
+            }
+            foreach(string name in new[]{"codex-windows-sandbox-service","codex-windows-sandbox","MsMpEng",
+                "Mullvad","mullvad-daemon","SotaVPN","sota-connect","lsass","system","csrss","RiverCheck",
+                "svchost","explorer","ExampleAntiCheat","PokerStars","WireGuard"}){
+                Check(!AppCloser.CanEnd(Background(name),null,true),"protected in advanced mode "+name);
+                Check(!AppCloser.Eligible(Item(name)),"window remains protected "+name);
+            }
+            Check(AppCloser.Reason(Background("codex-windows-sandbox-service"),null,true)==ProcessBlock.Sandbox,"sandbox message");
+            Check(AppCloser.Reason(Background("mullvad-daemon"),null,true)==ProcessBlock.Vpn,"vpn message");
+            var managed=Rows(fresh);
+            ManagementScan.Attach(managed);
+            Check(AppCloser.Reason(fresh,null,true)==ProcessBlock.ServiceList && !AppCloser.CanEnd(fresh,null,true),"SCM unavailable");
+            managed.Services=new System.Collections.Generic.List<ServiceTarget>{new ServiceTarget{Pid=fresh.Pid}};
+            ManagementScan.Attach(managed);
+            Check(AppCloser.Reason(fresh,null,true)==ProcessBlock.Service && !AppCloser.CanEnd(fresh,Item(),true),"service host never force ended");
+            managed.Services.Clear();ManagementScan.Attach(managed);
+            Check(AppCloser.CanEnd(fresh,null,true),"service list verified");
+        }
         static void EndChecks()
         {
             var window=Item();
@@ -139,6 +172,7 @@ namespace RiverCheck
         public static void Main()
         {
             EndChecks();
+            AdvancedChecks();
             Check(AppCloser.Eligible(Item()),"own visible desktop app");
             Check(AppCloser.Eligible(Item("HRC")),"study tool");
             Check(AppCloser.Eligible(Item("ChatGPT")),"desktop assistant");

@@ -13,6 +13,7 @@ namespace RiverCheck
 {
     public enum CloseResult { Sent, Gone, Blocked, Failed, Ended, Pending }
     internal enum RemainingState { Exited, SameWindow, OtherWindow, Background, Unknown }
+    internal enum ProcessBlock { None, Windows, Protected, Sandbox, Vpn, Service, OtherUser, Identity, Exiting, Multiple, Window, Background, ServiceList }
 
     // The caller must confirm the individual application with the user first.
     // Sent means a normal close request was posted. The app can cancel or prompt.
@@ -25,6 +26,8 @@ namespace RiverCheck
         static readonly Regex Reserved = new Regex(
             @"rivercheck|vpn|wireguard|mullvad|sota[ _-]?(?:connect|tunnel)|windows[ _-]+(?:defender|security|operating system)|microsoft\.windows\.|защитник windows|безопасность windows|операционная система microsoft", Flags);
         static readonly Regex Drive = new Regex(@"\A[A-Za-z]:\\", Flags);
+        static readonly Regex ProtectedTool = new Regex(
+            @"(?:anti[- ]?(?:virus|cheat|malware)|endpoint protection|crowdstrike|kaspersky|malwarebytes|bitdefender|sentinelone|sophos|windows security|easyanticheat|battleye|^vg[ck]$|system guard)", Flags);
         static readonly string WindowsRoot = Environment.GetFolderPath(Environment.SpecialFolder.Windows).TrimEnd('\\') + "\\";
         static readonly int Self = SelfId();
         static int busy;
@@ -34,7 +37,13 @@ namespace RiverCheck
         {
             if (String.IsNullOrWhiteSpace(value)) return false;
             var tag = new Proc { Name = value.Trim() };
-            return SystemName.IsMatch(tag.Name) || Reserved.IsMatch(tag.Name) || Rules.IsRoom(tag) || Rules.IsVpn(tag);
+            return SystemName.IsMatch(tag.Name) || Reserved.IsMatch(tag.Name) || ProtectedTool.IsMatch(tag.Name) ||
+                IsSandbox(tag) || Rules.IsRoom(tag) || Rules.IsVpn(tag);
+        }
+
+        internal static bool IsSandbox(Proc p)
+        {
+            return p!=null && (p.Name??"").StartsWith("codex-windows-sandbox",IgnoreCase);
         }
 
         // Cheap snapshot predicate for drawing the button. No file or window access.
@@ -51,7 +60,7 @@ namespace RiverCheck
 
         static bool AllowedImage(Proc p)
         {
-            if (p == null || p.Pid <= 4 || p.Pid == Self || !p.Owned ||
+            if (p == null || p.Pid <= 4 || p.Pid == Self || !p.Owned || p.ServiceHost || p.Restricted || p.Exiting ||
                 p.Started <= 0 || String.IsNullOrWhiteSpace(p.Name) || String.IsNullOrEmpty(p.Path)) return false;
             try
             {
@@ -88,14 +97,35 @@ namespace RiverCheck
         }
 
         // A background helper never inherits an action from the display group.
-        // Only a process observed with an eligible window can follow it to the tray.
-        internal static bool CanEnd(Proc current, Proc observed)
+        // Standard mode requires a prior window. New background targets also
+        // require an explicit advanced action and a verified service inventory.
+        internal static bool CanEnd(Proc current, Proc observed, bool advanced=false)
         {
             if (current == null || current.WindowCount < 0) return false;
             if (current.HasWindow) return Eligible(current);
             return current.WindowCount == 0 && current.WindowHandle == IntPtr.Zero &&
-                current.WindowThread == 0 && Eligible(observed) && SameInstance(current,observed) &&
+                current.WindowThread == 0 &&
+                ((advanced && !current.ServiceListUnavailable) || (Eligible(observed) && SameInstance(current,observed))) &&
                 AllowedImage(current);
+        }
+
+        internal static ProcessBlock Reason(Proc p, Proc observed, bool advanced)
+        {
+            if (p == null) return ProcessBlock.Identity;
+            if (IsSandbox(p)) return ProcessBlock.Sandbox;
+            if (Rules.IsVpn(p)) return ProcessBlock.Vpn;
+            if (p.ServiceHost) return ProcessBlock.Service;
+            if (p.Pid<=4 || SystemName.IsMatch(p.Name??"") || (p.Path??"").StartsWith(WindowsRoot,IgnoreCase))
+                return ProcessBlock.Windows;
+            if (p.Exiting) return ProcessBlock.Exiting;
+            if (p.Restricted || p.Pid==Self || Rules.IsRoom(p) || Excluded(p.Name)) return ProcessBlock.Protected;
+            if (!p.Owned) return ProcessBlock.OtherUser;
+            if (p.Started<=0 || String.IsNullOrEmpty(p.Path)) return ProcessBlock.Identity;
+            if (!AllowedImage(p)) return ProcessBlock.Protected;
+            if (p.WindowCount>1) return ProcessBlock.Multiple;
+            if (CanEnd(p,observed,advanced)) return ProcessBlock.None;
+            if (p.HasWindow || p.WindowCount!=0 || p.WindowHandle!=IntPtr.Zero || p.WindowThread!=0) return ProcessBlock.Window;
+            return p.ServiceListUnavailable ? ProcessBlock.ServiceList : ProcessBlock.Background;
         }
 
         static bool SameDisposition(Proc selected, Proc live)
@@ -127,10 +157,10 @@ namespace RiverCheck
             return Validate(selected,now,null,false);
         }
 
-        internal static CloseResult? Validate(Proc selected, Snapshot now, Proc observed, bool end)
+        internal static CloseResult? Validate(Proc selected, Snapshot now, Proc observed, bool end, bool advanced=false)
         {
             if (now == null || now.RoomOpen || now.Items == null ||
-                !(end ? CanEnd(selected,observed) : Eligible(selected))) return CloseResult.Blocked;
+                !(end ? CanEnd(selected,observed,advanced) : Eligible(selected))) return CloseResult.Blocked;
             Proc live = null;
             foreach (var item in now.Items)
             {
@@ -141,7 +171,7 @@ namespace RiverCheck
             }
             if (live == null) return CloseResult.Gone;
             if (!SameInstance(selected,live) || !SameDisposition(selected,live) ||
-                !(end ? CanEnd(live,observed) : Eligible(live)))
+                !(end ? CanEnd(live,observed,advanced) : Eligible(live)))
                 return CloseResult.Blocked;
             return null;
         }
@@ -156,6 +186,7 @@ namespace RiverCheck
         [DllImport("kernel32.dll")] static extern uint WaitForSingleObject(SafeProcessHandle handle, uint milliseconds);
         [DllImport("kernel32.dll")] static extern bool GetProcessTimes(SafeProcessHandle h, out long creation, out long exit, out long kernel, out long user);
         [DllImport("kernel32.dll")] static extern bool IsProcessCritical(SafeProcessHandle h, out bool critical);
+        [DllImport("kernel32.dll")] static extern bool GetExitCodeProcess(SafeProcessHandle h, out uint code);
         [DllImport("kernel32.dll")] static extern bool GetProcessInformation(SafeProcessHandle h, int kind, out uint level, uint size);
         [DllImport("kernel32.dll")] static extern bool ProcessIdToSessionId(int pid, out int session);
         [DllImport("kernel32.dll", CharSet=CharSet.Unicode)] static extern bool QueryFullProcessImageName(SafeProcessHandle h, int flags, StringBuilder path, ref int length);
@@ -193,7 +224,9 @@ namespace RiverCheck
         static bool SameImage(SafeProcessHandle handle, Proc target)
         {
             long creation, exit, kernel, user;
-            if (!GetProcessTimes(handle, out creation, out exit, out kernel, out user) || exit != 0 ||
+            uint code;
+            if (!GetExitCodeProcess(handle,out code) || code != 259 ||
+                !GetProcessTimes(handle, out creation, out exit, out kernel, out user) || exit != 0 ||
                 creation <= 0 || DateTime.FromFileTimeUtc(creation).Ticks != target.Started) return false;
             var path = new StringBuilder(1024);
             int size = path.Capacity;
@@ -220,9 +253,15 @@ namespace RiverCheck
             return Run(selected,observed,true);
         }
 
-        static CloseResult Run(Proc selected, Proc observed, bool end)
+        internal static CloseResult EndBackground(Proc selected)
         {
-            if (!(end ? CanEnd(selected,observed) : Eligible(selected)) ||
+            if (selected==null || selected.HasWindow) return CloseResult.Blocked;
+            return Run(selected,null,true,true);
+        }
+
+        static CloseResult Run(Proc selected, Proc observed, bool end, bool advanced=false)
+        {
+            if (!(end ? CanEnd(selected,observed,advanced) : Eligible(selected)) ||
                 Interlocked.CompareExchange(ref busy, 1, 0) != 0) return CloseResult.Blocked;
             try
             {
@@ -231,7 +270,7 @@ namespace RiverCheck
                     Owned=selected.Owned, HasWindow=selected.HasWindow, WindowCount=selected.WindowCount,
                     WindowHandle=selected.WindowHandle, WindowThread=selected.WindowThread };
                 if (Engine.ClientStarted()) return CloseResult.Blocked;
-                var stop = Validate(target, Engine.Scan(), observed, end);
+                var stop = Validate(target, ManagementScan.Take(), observed, end, advanced);
                 if (stop.HasValue) return stop.Value;
                 if (!Engine.IsLocalFile(target.Path)) return CloseResult.Blocked;
                 uint rights = end ? QueryLimited | Terminate | Synchronize : QueryLimited;

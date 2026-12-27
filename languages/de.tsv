@@ -260,7 +260,7 @@
 260	Alle Apps anzeigen
 261	Apps filtern
 262	Tab-Liste nicht verfügbar
-263	Aktualisieren prüft nur Prozesse. Prüfe die Tab-Titel separat.
+263	Aktualisiert Prozesse und Dienste. Prüfe Tabs und VPN separat.
 264	Erweiterung
 265	Prozess beenden
 266	Diesen Prozess jetzt beenden?
@@ -293,3 +293,57 @@
 293	Tab {0} in Fenster {1}
 294	Dies ist der letzte Tab im Fenster. Schließe ihn im Browser.
 295	Hier lassen sich nur Tabs mit eindeutigem Titel schließen.
+296	Dienste
+297	VPN prüfen
+298	Die Codex Sandbox isoliert Aufgaben. RiverCheck schützt diesen Dienst vor dem Beenden.
+299	Wenn du einen VPN-Prozess beendest, kann die Verbindung abbrechen. Prüfe sie im erweiterten Modus unter „VPN“.
+300	Dieser Prozess führt Windows-Dienste aus. Prüfe sie im erweiterten Modus unter „Dienste“.
+301	Windows-Prozesse sind geschützt.
+302	Der Prozess ist geschützt, läuft mit erhöhten Rechten oder hat eine Sicherheitsprüfung nicht bestanden.
+303	Es ließ sich nicht bestätigen, dass dieser Prozess dir gehört.
+304	Pfad oder Startzeit des Prozesses konnten nicht überprüft werden.
+305	Es ließ sich nicht prüfen, ob dieser Prozess einen Dienst ausführt. Aktualisiere die Liste.
+306	Dieser Prozess wird beendet. Aktualisiere die Liste.
+307	Um einen Hintergrundprozess zu beenden, aktiviere den erweiterten Modus und wähle unter „Prozesse“ die PID aus.
+308	Verfügbar
+309	Geteilte PID
+310	In Nutzung
+311	Kein Zugriff
+312	Geschützt
+313	Manuell
+314	Ausstehend
+315	Beendet
+316	Geändert
+317	Fehler
+318	Das Beenden dieses Dienstes kann Apps unterbrechen. Windows kann ihn neu starten. Der Starttyp bleibt unverändert.
+319	Mehrere Dienste nutzen denselben Prozess. RiverCheck lässt sie weiterlaufen.
+320	Andere laufende Dienste hängen von diesem Dienst ab.
+321	Windows hat den Zugriff eingeschränkt. RiverCheck fordert keine Administratorrechte an.
+322	Trenne die Verbindung im Tab „VPN“ oder in deiner VPN-App.
+323	RiverCheck schützt System-, Sicherheits- und Sandbox-Dienste.
+324	Hier kannst du nur überprüfte Dienste aus der Liste unterstützter Programme beenden.
+325	Der Dienst hat sich geändert. Prüfe den neuen Eintrag.
+326	Dienst beendet.
+327	Beenden nicht bestätigt. Aktualisiere die Liste.
+328	Verbunden
+329	Getrennt
+330	Deine öffentliche IP-Adresse kann sich ändern. Anrufe und Sitzungen können abbrechen. Ein VPN-Kill-Switch kann den Internetzugang sperren.
+331	Die Dienstliste konnte nicht gelesen werden.
+332	Keine laufenden Dienste gefunden.
+333	Wähle rechts „VPN prüfen“.
+334	Keine unterstützten Verbindungen gefunden. Prüfe deine VPN-App.
+335	Dienst beenden
+336	Prüfe hier bei Bedarf die Verbindungen von Windows und Mullvad. Prüfe andere VPNs in der jeweiligen App.
+337	Trennen
+338	Die Daten sind veraltet. Prüfe das VPN erneut.
+339	Prüfe die Verbindung in deiner VPN-App und trenne sie dort bei Bedarf.
+340	Wenn du Mullvad trennst, kann das alle Personen betreffen, die diesen PC nutzen.
+341	Diesen Dienst beenden?
+342	Diese VPN-Verbindung trennen?
+343	Trennung nicht bestätigt. Prüfe deine VPN-App.
+344	Das Ergebnis ließ sich nicht bestätigen. Prüfe es erneut.
+345	Erweiterter Modus
+346	Typ
+347	Status
+348	Dieser Prozess hat kein Fenster. Wenn du ihn beendest, kann er neu starten oder andere Apps unterbrechen.
+349	Hintergrundprozesse, Dienste und VPN-Verbindungen für diese Sitzung verwalten.

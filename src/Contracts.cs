@@ -13,6 +13,7 @@ namespace RiverCheck
         public string[] Modules = new string[0];
         public long Started;
         public bool Owned, Python, HasWindow;
+        public bool Restricted, Exiting, ServiceHost, ServiceListUnavailable;
         public IntPtr WindowHandle;
         public uint WindowThread;
         public int WindowCount;
@@ -22,7 +23,7 @@ namespace RiverCheck
         public Level Level;
         public string Title = "", Why = "";
     }
-    public class Snapshot
+    public partial class Snapshot
     {
         public List<Proc> Items = new List<Proc>();
         public bool RoomOpen;

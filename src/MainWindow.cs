@@ -18,8 +18,8 @@ using System.Reflection;
 [assembly:AssemblyTitle("RiverCheck")]
 [assembly:AssemblyDescription("Local pre-session checks for poker players")]
 [assembly:AssemblyVersion("1.0.0.0")]
-[assembly:AssemblyFileVersion("1.0.0.3")]
-[assembly:AssemblyInformationalVersion("1.0.0-rc.3")]
+[assembly:AssemblyFileVersion("1.0.0.4")]
+[assembly:AssemblyInformationalVersion("1.0.0-rc.4")]
 
 namespace RiverCheck
 {
@@ -55,7 +55,9 @@ namespace RiverCheck
         readonly TextBlock columnTwo=One(I18n.T("Процессы","Processes"),12,Muted,true);
         readonly TextBlock stamp=Txt("",12,Muted), status=Txt("",13,Muted);
         readonly TextBox search=new TextBox();
-        readonly Button[] tabs=new Button[4];
+        readonly Button[] tabs=new Button[6];
+        readonly CheckBox advanced=new CheckBox{Content=I18n.T("Расширенный режим","Advanced mode"),VerticalAlignment=VerticalAlignment.Center,FontSize=13};
+        readonly TextBlock actionColumn=One(I18n.T("Отметка","Action"),12,Muted,true);
         readonly CheckBox flagged=new CheckBox{Content=I18n.T("С отметками","Flagged"),VerticalAlignment=VerticalAlignment.Center,FontSize=13};
         readonly CheckBox auto=new CheckBox{Content=I18n.T("Авто · 15 с","Auto · 15 s"),IsChecked=true,VerticalAlignment=VerticalAlignment.Center,FontSize=13};
         readonly Button refresh=Btn(I18n.T("Обновить","Refresh"),Ink,White), export=Btn(I18n.T("Отчёт","Report"),Bg,Ink);
@@ -77,7 +79,7 @@ namespace RiverCheck
             }}
             public DateTime At;
         }
-        class Row { public BrowserTab Browser; public string Id; public AppGroup Group; public Change Event; }
+        class Row { public BrowserTab Browser; public string Id; public AppGroup Group; public Change Event; public ServiceTarget Service; public VpnTarget Vpn; }
         static readonly Dictionary<string,Brush> palette=new Dictionary<string,Brush>();
         static Brush Paint(string c)
         {
@@ -186,16 +188,16 @@ namespace RiverCheck
             refresh.Click+=async(s,e)=>await Scan();export.Click+=(s,e)=>Save();export.IsEnabled=false;export.ToolTip=I18n.T("Сохранить текстовый отчёт","Save a text report");
             Add(top,Gap(auto,0,0,21),0,2);Add(top,Gap(export,0,0,9),0,3);Add(top,refresh,0,4);AddSettings(top);Add(root,Gap(top,26,19,24,13));
             RuleLine(root,1);
-            var toolbar=GridOf("a","a a a a * a");
-            for(int i=0;i<4;i++){int index=i;var b=tabs[i]=Btn("",Bg,Ink);b.Padding=new Thickness(0,0,0,0);b.MinHeight=0;
-                b.Click+=(s,e)=>Navigate(index,null,false);
+            var toolbar=GridOf("a","a a a a a a * a");
+            for(int i=0;i<tabs.Length;i++){int index=i;var b=tabs[i]=Btn("",Bg,Ink);b.Padding=new Thickness(0,0,0,0);b.MinHeight=0;
+                b.Click+=(s,e)=>Navigate(index,null,index>=4);
                 Add(toolbar,Gap(b,0,0,15),0,i);}
-            flagged.Click+=(s,e)=>{selectedLevel=null;Render(false);};flagged.HorizontalAlignment=HorizontalAlignment.Right;Add(toolbar,Gap(flagged,0,0,14),0,4);
+            flagged.Click+=(s,e)=>{selectedLevel=null;Render(false);};flagged.HorizontalAlignment=HorizontalAlignment.Right;Add(toolbar,Gap(flagged,0,0,14),0,6);
             var find=Box(White,8,"#DAD6CB");find.Width=174;var fg=GridOf("a","a * a");find.Child=fg;
             Add(fg,Gap(Glyph("\uE721",Muted,14),11,0,6));var hint=One(I18n.T("Название или PID","Name or PID"),13,Muted);hint.IsHitTestVisible=false;
             Add(fg,hint,0,1);search.Background=Brushes.Transparent;search.Foreground=search.CaretBrush=Paint(Ink);search.BorderThickness=new Thickness(0);search.FontSize=13.5;search.VerticalContentAlignment=VerticalAlignment.Center;
             Add(fg,search,0,1);var clear=Btn("×",White,Muted);clear.Padding=new Thickness(6,0,6,0);clear.MinHeight=20;clear.Visibility=Visibility.Hidden;
-            clear.Click+=(s,e)=>search.Clear();Add(fg,clear,0,2);Add(toolbar,Gap(find,0,6,0,6),0,5);
+            clear.Click+=(s,e)=>search.Clear();Add(fg,clear,0,2);Add(toolbar,Gap(find,0,6,0,6),0,7);
             search.TextChanged+=(s,e)=>{hint.Visibility=search.Text.Length==0?Visibility.Visible:Visibility.Hidden;clear.Visibility=search.Text.Length==0?Visibility.Hidden:Visibility.Visible;Render(false);};
             var controls=Stack();Add(controls,toolbar);Add(controls,Gap(Overview(),0,4,0,0));
             Add(root,Gap(controls,25,0,24,10),2);
@@ -204,7 +206,7 @@ namespace RiverCheck
             var left=GridOf("a *","*");Add(split,left);
             var columns=GridOf("a","* 88 139");columns.Background=Paint("#F3F1EB");
             Add(columns,Gap(One(I18n.T("Название","Name"),12,Muted,true),20,8,0,8));Add(columns,columnTwo,0,1);
-            Add(columns,One(I18n.T("Отметка","Action"),12,Muted,true),0,2);Add(left,columns);
+            Add(columns,actionColumn,0,2);Add(left,columns);
             list.Background=Paint(White);list.BorderThickness=new Thickness(0);list.Padding=new Thickness(0);list.HorizontalContentAlignment=HorizontalAlignment.Stretch;
             ScrollViewer.SetHorizontalScrollBarVisibility(list,ScrollBarVisibility.Disabled);ScrollViewer.SetVerticalScrollBarVisibility(list,ScrollBarVisibility.Visible);
             Resources[typeof(ScrollBar)]=(Style)StyledXaml(@"<Style xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml' TargetType='ScrollBar'>
@@ -230,7 +232,13 @@ namespace RiverCheck
             var task=Btn(I18n.T("Диспетчер задач  ↗","Task Manager  ↗"),Bg,Ink);task.Padding=new Thickness(12,6,12,6);task.MinHeight=30;
             task.Click+=(s,e)=>{try{Process.Start(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory,"Taskmgr.exe")){UseShellExecute=false});}catch{MessageBox.Show(this,I18n.T("Нажмите Ctrl + Shift + Esc.","Press Ctrl + Shift + Esc."),I18n.T("Диспетчер задач","Task Manager"));}};
             Add(foot,task,0,2);var exit=Btn(I18n.T("Выйти из RiverCheck","Exit RiverCheck"),"#A64C30","#FFFFFC");exit.Padding=new Thickness(13,8,13,8);exit.MinHeight=32;exit.Click+=(s,e)=>Close();Add(foot,Gap(exit,10),0,3);Add(root,Gap(foot,27,13,23,14),6);
-            timer.Tick+=async(s,e)=>{if(WindowState!=WindowState.Minimized){UpdateTabSummary();if(auto.IsChecked==true)await Scan();}};
+            timer.Tick+=async(s,e)=>{
+                if(WindowState==WindowState.Minimized)return;
+                UpdateTabSummary();
+                if(auto.IsChecked==true)await Scan();
+                else if(tab==5 && !Busy && vpnItems!=null && vpnItems.Any(v=>v.State==VpnState.Connected && !VpnControl.Fresh(v)))
+                    Render(true);
+            };
             StateChanged+=async(s,e)=>{if(live && IsVisible && WindowState!=WindowState.Minimized){UpdateTabSummary();if(auto.IsChecked==true)await Scan();}};
             Closed+=(s,e)=>timer.Stop();stamp.Text=I18n.T("Читаю список процессов…","Reading processes…");status.Text=I18n.T("Проверка на этом компьютере","Local check");Render(false);
             if(live)Loaded+=async(s,e)=>{await Scan();if(IsVisible)timer.Start();};
@@ -247,7 +255,7 @@ namespace RiverCheck
             scanning=true;refresh.IsEnabled=false;
             if(tab!=3)RenderDetail(true);
             try{
-                var data=await Task.Run(()=>Engine.Scan());
+                var data=await Task.Run(()=>ManagementScan.Take());
                 if(IsVisible){scanning=false;Present(data);LoadIcons(data);}
             }catch(Exception err){stamp.Text=I18n.T("Список устарел","Snapshot out of date");status.Text=I18n.T("Обновление не удалось. ","Refresh failed. ")+warning;status.ToolTip=err.Message;}
             finally{bool failed=scanning;scanning=false;refresh.IsEnabled=true;if(failed && tab!=3)RenderDetail(true);}
@@ -269,7 +277,11 @@ namespace RiverCheck
             }
             snap=value;apps=next;export.IsEnabled=true;
             TrackWindows(value);
-            if(snap.RoomOpen){imported=null;browser=null;browserRows.Clear(); if(tab==2)search.Clear();}
+            if(snap.RoomOpen){
+                imported=null;browser=null;browserRows.Clear();
+                ResetAdvanced();
+                if(tab==2)search.Clear();
+            }
             stamp.Text=I18n.T("Снимок в ","Snapshot at ")+snap.At.ToString("HH:mm:ss");
             status.Text=(snap.RoomOpen?I18n.T("Клиент уже запущен. Завершите проверку и выйдите.","Client already running. Finish the check and exit."):I18n.T("Перед началом игры полностью закройте RiverCheck.","Exit RiverCheck completely before you start playing."));
             status.Foreground=Paint(snap.RoomOpen?"#AE3629":Ink);
@@ -283,7 +295,7 @@ namespace RiverCheck
             if(closing!=null && !LiveTab(closing)){RenderDetail(false);return;}
             readingTabs=true;refresh.IsEnabled=false;stamp.Text=closing==null?T("Проверяю вкладки…","Checking tabs…"):T("Закрываю вкладку…","Closing tab…");UpdateTabSummary();RenderDetail(false);
             try{
-                var now=await Task.Run(()=>Engine.Scan());
+                var now=await Task.Run(()=>ManagementScan.Take());
                 if(!IsVisible)return;
                 Present(now);
                 if(now.RoomOpen)return;
@@ -294,7 +306,7 @@ namespace RiverCheck
                     result=await Task.Run(()=>BrowserReader.Close(closing,now));
                     if(result==TabCloseResult.Sent)await Task.Delay(750);
                     if(!IsVisible)return;
-                    now=await Task.Run(()=>Engine.Scan());
+                    now=await Task.Run(()=>ManagementScan.Take());
                     if(!IsVisible)return;
                     Present(now);
                     if(now.RoomOpen)return;
@@ -303,7 +315,7 @@ namespace RiverCheck
                 if(!IsVisible)return;
                 if(await Task.Run(()=>Engine.ClientStarted())) {
                     imported=null;browser=null;browserRows.Clear();
-                    Present(await Task.Run(()=>Engine.Scan()));return;
+                    Present(await Task.Run(()=>ManagementScan.Take()));return;
                 }
                 if(closing!=null)data.ActionStatus=LocationOf(closing)+"\n"+TabResult(closing,result,data);
                 ShowTitles(data);
@@ -316,41 +328,46 @@ namespace RiverCheck
             if(tab==1)return snap.Items.OrderBy(p=>p.Name,StringComparer.OrdinalIgnoreCase).ThenBy(p=>p.Pid).Select(p=>new Row{Id=Key(p),Group=Apps.Single(p)});
             if(tab==2)return browserRows.OrderBy(r=>r.Group.Rule.Level);
             if(tab==3)return changes.Select(c=>new Row{Id=c.At.Ticks+"/"+c.App.Key,Group=c.App,Event=c});
+            if(tab>=4)return AdvancedRows();
             return apps.Select(a=>new Row{Id=a.Key,Group=a});
         }
         static string Searchable(Row r){
-            return r.Group.Name+" "+r.Group.Rule.Title+" "+(r.Browser==null?"":r.Browser.Browser)+" "+String.Join(" ",r.Group.Processes.Select(p=>Exe(p)+" "+p.Pid+" "+p.Description+" "+p.Publisher));
+            return r.Group.Name+" "+r.Group.Rule.Title+" "+(r.Service==null?"":r.Service.Name)+" "+(r.Browser==null?"":r.Browser.Browser)+" "+String.Join(" ",r.Group.Processes.Select(p=>Exe(p)+" "+p.Pid+" "+p.Description+" "+p.Publisher));
         }
         void Render(bool keep)
         {
             UpdateCounts();
-            refresh.ToolTip=T("Обновление касается только процессов. Заголовки вкладок проверяются отдельно.","Refresh updates processes only. Check tab titles separately.");
-            var names=new[]{I18n.T("Приложения","Apps"),I18n.T("Процессы","Processes"),I18n.T("Вкладки","Tabs"),I18n.T("Изменения","Changes")};
-            var values=new[]{apps.Count,snap==null?0:snap.Items.Count,imported==null?browserRows.Count:imported.Total,changes.Count};
-            for(int i=0;i<4;i++){
+            refresh.ToolTip=T("Обновляет процессы и службы. Вкладки и VPN проверяются отдельно.","Refresh updates processes and services. Check tabs and VPN separately.");
+            var names=new[]{I18n.T("Приложения","Apps"),I18n.T("Процессы","Processes"),I18n.T("Вкладки","Tabs"),I18n.T("Изменения","Changes"),ServicesLabel,"VPN"};
+            var values=new[]{apps.Count,snap==null?0:snap.Items.Count,imported==null?browserRows.Count:imported.Total,changes.Count,0,0};
+            flagged.Visibility=tab>=4?Visibility.Collapsed:Visibility.Visible;
+            for(int i=0;i<tabs.Length;i++){
+                tabs[i].Visibility=i<4 || Advanced?Visibility.Visible:Visibility.Collapsed;
                 var b=tabs[i];var text=Stack(true);Add(text,One(names[i],14,i==tab?Ink:Muted,i==tab));
                 if(values[i]>0)Add(text,Gap(One(values[i].ToString(),12,i==tab?Accent:Muted),6,1));
                 var segment=new Border{BorderThickness=new Thickness(0,0,0,2),BorderBrush=i==tab?Paint(Accent):Brushes.Transparent,Padding=new Thickness(0,10,0,9),Child=text};
                 b.Content=segment;
             }
-            columnTwo.Text=new[]{I18n.T("Процессы","Processes"),"PID",I18n.T("Браузер","Browser"),I18n.T("Время","Time")}[tab];
+            columnTwo.Text=new[]{I18n.T("Процессы","Processes"),"PID",I18n.T("Браузер","Browser"),I18n.T("Время","Time"),"PID",T("Тип","Type")}[tab];
+            actionColumn.Text=tab>=4?T("Статус","Status"):T("Отметка","Action");
             var oldScroll=FindScroll(list);double offset=keep && oldScroll!=null?oldScroll.VerticalOffset:0;
             rendering=true;list.Items.Clear();string q=search.Text.Trim();
             int sel=-1;
             foreach(var row in Rows()){
                 var group=row.Group;var r=group.Rule;
                 if(tab==0 && selectedLevel.HasValue && selectedLevel.Value!=r.Level)continue;
-                if(flagged.IsChecked==true && r.Level>Level.Review)continue;
+                if(tab<4 && flagged.IsChecked==true && r.Level>Level.Review)continue;
                 if(q.Length>0 && Searchable(row).IndexOf(q,StringComparison.OrdinalIgnoreCase)<0)continue;
                 string name=tab==1?Exe(group.Processes[0]):group.Name;
-                string col=tab==1?group.Processes[0].Pid.ToString():tab==2?row.Browser.Browser:tab==3?row.Event.At.ToString("HH:mm:ss"):group.Processes.Count.ToString();
+                string col=tab==1?group.Processes[0].Pid.ToString():tab==2?row.Browser.Browser:tab==3?row.Event.At.ToString("HH:mm:ss"):tab==4?row.Service.Pid.ToString():tab==5?row.Vpn.Provider:group.Processes.Count.ToString();
                 var grid=GridOf("*","41 * 88 122");grid.Height=tab==1?37:48;
                 Add(grid,Gap(IconFor(group,tab==1?18:23),4,0,8));Add(grid,Gap(One(name,14,Ink,tab!=1),1,0,12),0,1);
                 Add(grid,Gap(One(col,13,Muted),0,0,5),0,2);
-                Add(grid,row.Event==null?Label(Slug(r.Level),Tint(r.Level)):Label(row.Event.What,row.Event.Kind==0?Accent:Muted),0,3);
+                string tag=tab>=4?r.Title:row.Event==null?Slug(r.Level):row.Event.What;
+                Add(grid,Label(tag,row.Event==null?Tint(r.Level):row.Event.Kind==0?Accent:Muted),0,3);
                 var box=new Border{BorderBrush=Paint("#EEECE6"),BorderThickness=new Thickness(0,0,0,1),Child=grid,Padding=new Thickness(10,0,0,0)};
                 var li=new ListBoxItem{Content=box,Tag=row,ToolTip=name};
-                System.Windows.Automation.AutomationProperties.SetName(li,name+" "+col+" "+Slug(r.Level));
+                System.Windows.Automation.AutomationProperties.SetName(li,name+" "+col+" "+tag);
                 if(row.Id==detailKey)sel=list.Items.Count;
                 list.Items.Add(li);
             }
@@ -359,6 +376,7 @@ namespace RiverCheck
                 var msg=tab==2 && browser==null?I18n.T("Проверка вкладок запускается отдельно","Start a separate tab check on the right"):tab==3 && changes.Count==0?I18n.T("Здесь появятся запущенные и закрытые программы","Apps you open or close will appear here"):tab==2 && imported!=null && browserRows.Count==0?I18n.T("В отчёте расширения нет отметок","No flags in the extension report"):I18n.T("Ничего не найдено","No matches");
                 if(tab==2 && browser!=null && browser.Partial && browserRows.Count==0)
                     msg=T("Список вкладок недоступен","Tab list unavailable");
+                if(tab>=4 && q.Length==0)msg=EmptyAdvanced();
                 var info=new ListBoxItem{Content=Gap(Txt(msg,14,Muted),18,25,8,10),IsEnabled=false,Focusable=false};list.Items.Add(info);
             }
             rendering=false;RenderDetail(keep);
@@ -377,6 +395,7 @@ namespace RiverCheck
             var li=list.SelectedItem as ListBoxItem;var row=li==null?null:li.Tag as Row;
             double offset=keep && row!=null && row.Id==detailKey?detailScroll.VerticalOffset:0;
             details.Children.Clear();detailKey=row==null?"":row.Id;
+            if(tab>=4){AdvancedDetails(row);detailScroll.ScrollToVerticalOffset(offset);return;}
             if(tab==2){
                 if(browser!=null){
                     Add(details,Gap(tabClock,0,0,0,10));
@@ -434,7 +453,7 @@ namespace RiverCheck
         static string Clean(string s){return (s??"").Replace('\r',' ').Replace('\n',' ').Replace('\t',' ');}
         public string Report(){
             var b=new StringBuilder();
-            b.AppendLine("RiverCheck 1.0.0-rc.3    "+snap.At.ToString("dd.MM.yyyy HH:mm:ss"));
+            b.AppendLine("RiverCheck 1.0.0-rc.4    "+snap.At.ToString("dd.MM.yyyy HH:mm:ss"));
             b.AppendLine(I18n.T("Процессов: ","Processes: ")+snap.Items.Count+I18n.T(". Проверено списков библиотек: ",". DLL lists checked: ")+snap.ModulesRead+". "+I18n.Network(snap.Network));
             b.AppendLine(I18n.T("Вкладки и пути к файлам в отчёт не включены. Перед игрой полностью закройте RiverCheck.","Tab titles and paths are omitted. Exit RiverCheck completely before playing."));
             b.AppendLine(I18n.T("\r\nЗАПУЩЕННЫЕ ПРИЛОЖЕНИЯ","\r\nRUNNING APPLICATIONS"));

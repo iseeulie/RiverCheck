@@ -13,7 +13,7 @@ The only update request is an HTTPS GET to `raw.githubusercontent.com/<owner>/<r
 UTF-8 TSV, LF or CRLF, up to 128 KiB and 2,048 records. Use literal tabs. Each update is a complete snapshot. Example entries below use a reserved example domain.
 
 ```tsv
-RiverCheck/1	2026122703	1.0.0-rc.3
+RiverCheck/1	2026122704	1.0.0-rc.4
 exe	study	StudyTool.exe
 brand	ai	Example AI
 domain	ai	chat.example.org

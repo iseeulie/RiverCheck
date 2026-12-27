@@ -109,6 +109,59 @@ public static class IntegrationTests
         Check(ActionButton(w,end)==null,"client detection resets prior window data");
         w.Close();
     }
+    static void VerifyAdvanced(string code) {
+        var w=new MainWindow(false);
+        var normal=Tray("ExampleHelper",73105);
+        var service=Tray("codex-windows-sandbox-service",73106);
+        var s=Rows(normal,service);
+        s.Services=new System.Collections.Generic.List<ServiceTarget>{
+            new ServiceTarget{Name="PrivateTestService",Pid=73104,DisplayName="Everything",State=ServiceState.Ready},
+            new ServiceTarget{Name="Sandbox",Pid=service.Pid,DisplayName="Codex Sandbox",State=ServiceState.Protected}};
+        ManagementScan.Attach(s);
+        w.Present(s);
+        string end=I18n.T("Завершить процесс","End process");
+        var adv=Field<CheckBox>(w,"advanced");
+        var tabs=Field<Button[]>(w,"tabs");
+        var list=Field<ListBox>(w,"list");
+        var details=Field<StackPanel>(w,"details");
+        Check(tabs.Length==6 && tabs[4].Visibility==Visibility.Collapsed && tabs[5].Visibility==Visibility.Collapsed &&
+            adv.IsEnabled && adv.IsChecked!=true,"advanced controls hidden by default");
+        Press(tabs[1]);list.SelectedIndex=1;
+        Check(ActionButton(w,end)==null,"background requires consent");
+        adv.IsChecked=true;adv.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Check(tabs[4].Visibility==Visibility.Visible && tabs[5].Visibility==Visibility.Visible,"advanced tabs");
+        list.SelectedIndex=1;
+        Check(ActionButton(w,end)!=null && ActionButton(w,end).ToolTip.ToString().Contains("73105"),"advanced single PID");
+        list.SelectedIndex=0;
+        Check(ActionButton(w,end)==null && details.Children.OfType<TextBlock>().Any(t=>t.Text.Contains("Codex")),"sandbox explanation");
+        Press(tabs[4]);Layout(w);
+        string stop=I18n.T("Остановить службу","Stop service");
+        Check(list.Items.Count==2 && details.Children.OfType<Button>().Any(b=>(string)b.Content==stop),"service action offered");
+        list.SelectedIndex=1;
+        Check(!details.Children.OfType<Button>().Any(b=>(string)b.Content==stop),"protected service no action");
+        Press(tabs[5]);
+        Check(Field<object>(w,"vpnItems")==null,"no implicit network query");
+        var target=new VpnTarget{Name="PrivateTestVPN",Provider="Mullvad",State=VpnState.Connected,CheckedUtc=DateTime.UtcNow};
+        var items=new System.Collections.Generic.List<VpnTarget>{target,new VpnTarget{Name="Sota Connect",Provider="Sota",State=VpnState.Unsupported}};
+        typeof(MainWindow).GetField("vpnItems",Private).SetValue(w,items);
+        w.Present(s);Layout(w);
+        string disconnect=I18n.T("Отключить VPN","Disconnect");
+        Check(list.Items.Count==2 && details.Children.OfType<Button>().Any(b=>(string)b.Content==disconnect),"VPN confirmation available");
+        var prompt=(string)typeof(MainWindow).GetMethod("VpnPrompt",BindingFlags.NonPublic|BindingFlags.Static).Invoke(null,new object[]{target});
+        Check(prompt.Contains(target.Name) && prompt.Contains("IP") && prompt.Contains("Mullvad"),"VPN identity and IP change");
+        Check(code=="en" || !prompt.Contains("Your public IP"),"localized VPN prompt");
+        Check(!w.Report().Contains("PrivateTest") && !w.Summary().Contains("PrivateTest"),"no service and VPN records in reports");
+        list.SelectedIndex=1;
+        Check(!details.Children.OfType<Button>().Any(b=>(string)b.Content==disconnect),"manual provider");
+        target.CheckedUtc=DateTime.UtcNow.AddMinutes(-3);list.SelectedIndex=0;
+        Check(!details.Children.OfType<Button>().Any(b=>(string)b.Content==disconnect),"expired scan");
+        adv.IsChecked=false;adv.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Check(Field<int>(w,"tab")==0 && Field<object>(w,"vpnItems")==null,"clear VPN records on opt out");
+        adv.IsChecked=true;adv.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));Press(tabs[4]);
+        s.RoomOpen=true;w.Present(s);
+        Check(!adv.IsEnabled && adv.IsChecked!=true && Field<int>(w,"tab")==0,"reset on poker client");
+        w.Close();
+    }
     static BrowserTab SampleTab(int n) {
         return new BrowserTab{Pid=417,Started=417,Browser="Chrome",Window=new IntPtr(85),
             Title=n==1?"Dashboard – GTO Wizard":"Fixture tab "+n,Complete=true,WindowNumber=1,Position=n,
@@ -226,6 +279,7 @@ public static class IntegrationTests
             foreach(string code in I18n.Codes)foreach(bool dark in new[]{false,true}) {
                 I18n.Dark=dark;I18n.Language=code;
                 VerifyBackground(code);
+                VerifyAdvanced(code);
                 VerifyTabUI(code);
                 var w=new MainWindow(false);
                 w.Present(snap);Layout(w);

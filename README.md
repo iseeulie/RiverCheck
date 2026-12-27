@@ -2,28 +2,42 @@
 
 **English** · [Deutsch](README.de.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md)
 
-[Download for Windows](https://github.com/iseeulie/RiverCheck/releases/download/v1.0.0-rc.3/RiverCheck-1.0.0-rc.3-win-x64.zip) · [Browser extension](https://github.com/iseeulie/RiverCheck/releases/download/v1.0.0-rc.3/RiverCheck-1.0.0-rc.3-tabs.zip) · [Report a detection issue](https://github.com/iseeulie/RiverCheck/issues/new?template=detection.yml)
+[Download for Windows](https://github.com/iseeulie/RiverCheck/releases/download/v1.0.0-rc.4/RiverCheck-1.0.0-rc.4-win-x64.zip) · [Browser extension](https://github.com/iseeulie/RiverCheck/releases/download/v1.0.0-rc.4/RiverCheck-1.0.0-rc.4-tabs.zip) · [Report a detection issue](https://github.com/iseeulie/RiverCheck/issues/new?template=detection.yml)
 
 Before opening a poker client, check which apps and browser tabs are still running. RiverCheck flags tools such as **PioSOLVER**, **ChatGPT** and **OBS Studio**, explains each suggestion and lets you decide what to close. Checks run locally on Windows.
 
-**1.0.0-rc.3** is a pre-release for Windows 10 and 11 x64 with .NET Framework 4.8. The executable is unsigned. The release includes SHA-256 checksums.
+**1.0.0-rc.4** is a pre-release for Windows 10 and 11 x64 with .NET Framework 4.8. The executable is unsigned. The release includes SHA-256 checksums.
 
 > **For early testing.** Detection accuracy across different PCs is still being evaluated. Use the [manual checklist](docs/testing.md) and try the close controls with disposable windows and tabs first.
 
-## What changed in RC3
+## What changed in RC4
 
-- After **Close window**, RiverCheck checks whether the app is still running in the background and counts the other processes in its group.
-- **End process** forcibly stops one eligible process after a separate confirmation. Save your work first. RiverCheck then shows which processes are still running.
-- Under **Tabs**, select **Check tab titles**, choose a tab and confirm **Close tab**. RiverCheck verifies the target and checks the list again. Imported reports cannot close tabs.
+- **Advanced mode** is off at startup and lasts for one session. Under **Processes**, select a PID to see why an action is unavailable or end an eligible background process even if it never showed a window.
+- **Services** shows which Windows services are running. You can request a normal stop for a small set of verified utilities. Codex Sandbox and shared services stay protected.
+- Under **VPN**, select **Check VPN** to review connections. You can disconnect a verified Mullvad tunnel or an eligible personal Windows VPN connection. Manage Sota Connect in its own app.
+- Each action needs separate confirmation. RiverCheck rechecks the target and result without requesting administrator rights. You can lose unsaved work when ending a process. Disconnecting a VPN can change your public IP or interrupt internet access.
+
+> Service stops and VPN disconnections have only been tested in simulations. The screenshots use sample data.
 
 ![PioSOLVER with separate Close window and End process buttons](docs/preview.png)
 
 <details>
 <summary>Example of ChatGPT running in the background after its window closes</summary>
 
-**End process** is available for a process with one eligible window. If the window closes and the same process stays in the tray, the button remains available during this RiverCheck session. If the app was already hidden at startup, show its window and select **Refresh**. Try quitting from the tray menu first.
+If **Close window** leaves ChatGPT in the tray, try quitting from its tray menu first. In standard mode, **End process** remains available for an eligible process that RiverCheck saw with a single window earlier in this session. If the app was already hidden, show its window and select **Refresh**, or review its PID in **Advanced mode**.
 
 ![RiverCheck shows ChatGPT running in the background and identifies the process you can end](docs/preview-background.png)
+
+</details>
+
+<details>
+<summary>Advanced mode examples with sample data</summary>
+
+![Background python.exe selected by PID under Processes](docs/preview-process.png)
+
+![Everything with a stop option and Codex Sandbox marked as protected](docs/preview-services.png)
+
+![Connected Mullvad VPN and Sota Connect with no disconnect option](docs/preview-vpn.png)
 
 </details>
 
@@ -38,7 +52,7 @@ The app starts in English. In **Settings → Language**, choose English, German,
 
 ## Before you play
 
-1. Download `RiverCheck-1.0.0-rc.3-win-x64.zip` from the [release](https://github.com/iseeulie/RiverCheck/releases/tag/v1.0.0-rc.3), extract it and start `RiverCheck.exe` as a standard user before opening a poker client. No installation required.
+1. Download `RiverCheck-1.0.0-rc.4-win-x64.zip` from the [release](https://github.com/iseeulie/RiverCheck/releases/tag/v1.0.0-rc.4), extract it and start `RiverCheck.exe` as a standard user before opening a poker client. No installation required.
 2. Select a row in **Apps** for an explanation, process names, available publisher information, modules and related processes. **Processes** lists separate records, including background and system processes. Search by name or PID. **Flagged** shows red and orange results.
 3. Under **Tabs**, use **Check tab titles** or import a report from the extension. A tab titled “Dashboard – GTO Wizard” gets a **Close** recommendation. A ChatGPT tab gets **Review** so you can check what is open.
 4. Save your work. Quit apps yourself or select **Close window** and confirm the individual window. Click **Refresh** for a new snapshot. Auto refresh checks processes every 15 seconds while the window is not minimized. **Changes** shows which apps appeared, disappeared or restarted between snapshots. Check tabs again separately.
@@ -55,6 +69,16 @@ The app starts in English. In **Settings → Language**, choose English, German,
 - Use a title check less than five minutes old. The title must be unique in that window, the tab must stay in the same position, and the browser must expose a single close button for it.
 - RiverCheck skips the last tab in a window and any target whose identity or controls have changed, are ambiguous or are unavailable. It never falls back to keyboard shortcuts or closing the browser. Check the updated result and close the tab manually if necessary.
 - **RiverCheck Tabs** can close an eligible background tab on a recognized domain. Expand the service, check the window and tab number, select **Close…** and confirm. The extension leaves active, pinned and other [protected tabs](extension/README.md#closing-a-tab) alone.
+
+## Background processes, services and VPN
+
+Turn on **Advanced mode** next to the tab status. The green **Keep** label is a recommendation. Available actions depend on the selected target and your Windows permissions.
+
+- Select one PID under **Processes**. Save your work and check the file path before using **End process**. Only eligible processes in your own session qualify. RiverCheck excludes service hosts, Codex Sandbox and recognized security tools. If it cannot check service membership, it disables the additional background action.
+
+- Under **Services**, select **Stop service** to request a normal stop through Windows. RiverCheck can only stop verified services installed by Everything, Listary, NVIDIA FrameView, Intel PresentMon and Razer Chroma SDK. RiverCheck checks the registered service, executable, signature, publisher and permissions. The service must run in its own process and have no active dependents. Startup settings stay unchanged. The service can start again.
+
+- Under **VPN**, run **Check VPN** manually. Select one connected tunnel, choose **Disconnect** and read the warning before confirming. A check expires after two minutes. RiverCheck uses the verified local Mullvad command-line tool or Windows RAS for your own VPN profile. It leaves the VPN service running. Disconnecting Mullvad can affect everyone using this PC. If a connection is missing or its status is unclear, check the provider’s app. VPN check results stay out of reports.
 
 ## Reading the results
 
@@ -91,7 +115,7 @@ Run these commands from the repository root on Windows x64 with the .NET Framewo
 .\build.cmd
 .\test.cmd
 node extension/test.mjs
-.\scripts\Package.ps1 -Version 1.0.0-rc.3
+.\scripts\Package.ps1 -Version 1.0.0-rc.4
 ```
 
 The executable goes to `bin` and release archives to `bin\release`. See [manual tests](docs/testing.md) and [publisher signing instructions](docs/signing.md).

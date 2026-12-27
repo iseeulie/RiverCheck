@@ -2,28 +2,42 @@
 
 [English](README.md) · [Deutsch](README.de.md) · **Español** · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md)
 
-[Descargar para Windows](https://github.com/iseeulie/RiverCheck/releases/download/v1.0.0-rc.3/RiverCheck-1.0.0-rc.3-win-x64.zip) · [Extensión del navegador](https://github.com/iseeulie/RiverCheck/releases/download/v1.0.0-rc.3/RiverCheck-1.0.0-rc.3-tabs.zip) · [Informar de un error de detección](https://github.com/iseeulie/RiverCheck/issues/new?template=detection.yml)
+[Descargar para Windows](https://github.com/iseeulie/RiverCheck/releases/download/v1.0.0-rc.4/RiverCheck-1.0.0-rc.4-win-x64.zip) · [Extensión del navegador](https://github.com/iseeulie/RiverCheck/releases/download/v1.0.0-rc.4/RiverCheck-1.0.0-rc.4-tabs.zip) · [Informar de un error de detección](https://github.com/iseeulie/RiverCheck/issues/new?template=detection.yml)
 
 Antes de abrir el cliente de póker, comprueba qué aplicaciones y pestañas siguen abiertas. RiverCheck identifica herramientas como **PioSOLVER**, **ChatGPT** y **OBS Studio**, explica cada recomendación y te deja decidir qué cerrar. La revisión se realiza en tu equipo Windows.
 
-**1.0.0-rc.3** es una versión preliminar para Windows 10 y 11 x64 con .NET Framework 4.8. El ejecutable no tiene firma digital. La descarga incluye sumas de verificación SHA-256.
+**1.0.0-rc.4** es una versión preliminar para Windows 10 y 11 x64 con .NET Framework 4.8. El ejecutable no tiene firma digital. La descarga incluye sumas de verificación SHA-256.
 
 > **Versión de prueba.** Estamos evaluando la precisión en distintos equipos. Consulta la [lista de comprobación](docs/testing.md) y prueba el cierre con ventanas y pestañas sin datos importantes.
 
-## Novedades de RC3
+## Novedades de RC4
 
-- Tras pulsar **Cerrar ventana**, RiverCheck comprueba si la aplicación sigue en segundo plano e indica cuántos procesos más siguen activos en el grupo.
-- **Finalizar proceso** fuerza el cierre de un solo proceso tras una confirmación aparte. Guarda tu trabajo antes de confirmar. RiverCheck vuelve a comprobar qué procesos siguen activos.
-- En **Pestañas**, pulsa **Revisar títulos de pestañas**, selecciona una pestaña y confirma **Cerrar pestaña**. RiverCheck verifica la pestaña y actualiza la lista. Los informes importados no permiten cerrar pestañas.
+- El **Modo avanzado** está desactivado al iniciar la aplicación y solo se mantiene durante la sesión actual. En **Procesos**, selecciona un PID para ver por qué una acción no está disponible o finalizar un proceso en segundo plano compatible, incluso si nunca mostró una ventana.
+- En **Servicios** puedes revisar los servicios de Windows en ejecución y solicitar la detención normal de algunas utilidades verificadas. Codex Sandbox y los servicios que comparten proceso siguen protegidos.
+- En **VPN**, pulsa **Revisar VPN**. Puedes desconectar un túnel verificado de Mullvad o una conexión VPN personal de Windows que cumpla los requisitos. Para Sota Connect, usa su propia aplicación.
+- Cada acción requiere una confirmación independiente. RiverCheck vuelve a comprobar tu selección y verifica el resultado sin solicitar permisos de administrador. Finalizar un proceso puede provocar la pérdida de cambios sin guardar. Desconectar una VPN puede cambiar tu IP pública o interrumpir el acceso a internet.
+
+> Solo se han realizado pruebas simuladas de detención de servicios y desconexión de VPN. Las capturas muestran datos de ejemplo.
 
 ![PioSOLVER con los botones «Cerrar ventana» y «Finalizar proceso»](docs/preview.es.png)
 
 <details>
 <summary>Ver qué ocurre si ChatGPT sigue activo después de cerrar la ventana</summary>
 
-**Finalizar proceso** está disponible si el proceso tiene una sola ventana compatible. Si se cierra la ventana y el mismo proceso sigue en segundo plano, el botón sigue disponible durante la sesión de RiverCheck. Si la aplicación ya estaba oculta al iniciar RiverCheck, abre su ventana y pulsa **Actualizar**. Intenta salir primero desde el icono de la bandeja del sistema.
+Si ChatGPT sigue en la bandeja del sistema después de pulsar **Cerrar ventana**, intenta salir desde el menú del icono. En el modo normal, **Finalizar proceso** sigue disponible si durante esta sesión RiverCheck ya detectó una única ventana compatible de ese proceso. Si la aplicación ya estaba oculta, abre su ventana y pulsa **Actualizar** o revisa el PID en el modo avanzado.
 
 ![RiverCheck muestra que ChatGPT sigue en segundo plano e identifica el proceso que se puede finalizar](docs/preview-background.es.png)
+
+</details>
+
+<details>
+<summary>Ejemplos del modo avanzado con datos de prueba</summary>
+
+![Proceso python.exe en segundo plano seleccionado por PID en Procesos](docs/preview-process.es.png)
+
+![Opción para detener Everything y protección de Codex Sandbox](docs/preview-services.es.png)
+
+![Mullvad VPN conectado y Sota Connect sin opción de desconexión](docs/preview-vpn.es.png)
 
 </details>
 
@@ -38,7 +52,7 @@ La aplicación se inicia en inglés. Abre **Settings → Language**, elige Engli
 
 ## Antes de jugar
 
-1. Descarga `RiverCheck-1.0.0-rc.3-win-x64.zip` desde la [página de la versión](https://github.com/iseeulie/RiverCheck/releases/tag/v1.0.0-rc.3), descomprime el archivo y ejecuta `RiverCheck.exe` como usuario estándar antes de abrir el cliente de póker. No requiere instalación.
+1. Descarga `RiverCheck-1.0.0-rc.4-win-x64.zip` desde la [página de la versión](https://github.com/iseeulie/RiverCheck/releases/tag/v1.0.0-rc.4), descomprime el archivo y ejecuta `RiverCheck.exe` como usuario estándar antes de abrir el cliente de póker. No requiere instalación.
 2. Selecciona una fila en **Apps** para ver el motivo de la recomendación, los nombres de los procesos, los datos disponibles del editor, los módulos y los procesos relacionados. En **Procesos** verás cada proceso por separado, incluidos los del sistema y los que se ejecutan en segundo plano. Puedes buscar por nombre o PID. **Marcados** muestra los resultados rojos y naranjas.
 3. En **Pestañas**, pulsa **Revisar títulos de pestañas** o importa un informe de la extensión. Una pestaña titulada «Dashboard – GTO Wizard» recibe la recomendación **Cerrar**. Una pestaña de ChatGPT recibe la marca **Revisar** para que compruebes qué hay abierto.
 4. Guarda tu trabajo. Sal de cada aplicación desde su menú o pulsa **Cerrar ventana** y confirma el cierre de la ventana elegida. Pulsa **Actualizar** para obtener una lista nueva. La actualización automática revisa los procesos cada 15 segundos mientras la ventana no esté minimizada. **Cambios** muestra las aplicaciones que se abrieron, se cerraron o se reiniciaron entre revisiones. Vuelve a revisar las pestañas por separado.
@@ -55,6 +69,16 @@ La aplicación se inicia en inglés. Abre **Settings → Language**, elige Engli
 - La revisión de títulos debe haberse realizado hace menos de cinco minutos. La pestaña debe conservar su posición y tener un título único en esa ventana. El navegador debe permitir identificar sin ambigüedad su botón de cierre.
 - La última pestaña de cada ventana queda abierta. También se omite el cierre si la pestaña o sus controles cambian, son ambiguos o dejan de estar disponibles. RiverCheck nunca recurre a atajos de teclado ni al cierre del navegador. Revisa el resultado actualizado y cierra la pestaña manualmente si hace falta.
 - **RiverCheck Tabs** permite cerrar una pestaña en segundo plano si pertenece a un dominio reconocido y cumple los requisitos. Despliega el servicio, comprueba los números de ventana y pestaña, pulsa **Cerrar…** y confirma. La extensión deja abiertas las pestañas activas, las fijadas y las demás [pestañas protegidas](extension/README.es.md#closing-a-tab).
+
+## Procesos en segundo plano, servicios y VPN
+
+Activa el **Modo avanzado** junto al estado de la revisión de pestañas. La etiqueta verde **Mantener** es una recomendación. Las acciones disponibles dependen del elemento seleccionado y de tus permisos de Windows.
+
+- En **Procesos**, selecciona un solo PID. Guarda tu trabajo y revisa la ruta del archivo antes de pulsar **Finalizar proceso**. Solo puedes finalizar procesos compatibles de tu sesión. RiverCheck protege los procesos que alojan servicios, Codex Sandbox y las herramientas de seguridad reconocidas. Si no puede obtener la lista de servicios, desactiva la opción adicional para procesos en segundo plano.
+
+- En **Servicios**, **Detener servicio** envía a Windows una solicitud de detención normal. Solo se admiten servicios verificados de Everything, Listary, NVIDIA FrameView, Intel PresentMon y Razer Chroma SDK. RiverCheck comprueba el registro del servicio, el ejecutable, la firma, el editor y los permisos. El servicio debe ejecutarse en su propio proceso y no tener otros servicios activos que dependan de él. La configuración de inicio se conserva y el servicio puede volver a arrancar.
+
+- En **VPN**, pulsa **Revisar VPN**, selecciona una conexión activa y pulsa **Desconectar**. Lee el aviso antes de confirmar. El resultado caduca a los dos minutos. RiverCheck utiliza la herramienta de línea de comandos de Mullvad verificada en tu equipo o Windows RAS para tu perfil VPN personal. El servicio VPN sigue activo. Desconectar Mullvad puede afectar a todos los usuarios de este equipo. Si falta una conexión o el estado no está claro, consulta la aplicación del proveedor. Los resultados de la comprobación de VPN se excluyen de los informes.
 
 ## Cómo leer los resultados
 
@@ -91,7 +115,7 @@ Ejecuta estos comandos desde la raíz del repositorio en Windows x64 con el comp
 .\build.cmd
 .\test.cmd
 node extension/test.mjs
-.\scripts\Package.ps1 -Version 1.0.0-rc.3
+.\scripts\Package.ps1 -Version 1.0.0-rc.4
 ```
 
 El ejecutable se genera en `bin` y los archivos de distribución en `bin\release`. Consulta las [pruebas manuales](docs/testing.md) y las [instrucciones de firma para el editor](docs/signing.md).

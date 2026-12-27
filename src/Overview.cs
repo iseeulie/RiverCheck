@@ -16,6 +16,7 @@ namespace RiverCheck
 
         void Navigate(int destination,Level? level,bool clearFlagged)
         {
+            if(destination>=4 && !Advanced)return;
             tab=destination;
             detailKey="";
             selectedLevel=level;
@@ -26,14 +27,14 @@ namespace RiverCheck
 
         Grid Overview()
         {
-            var line=GridOf("a","a *");
+            var line=GridOf("a","a * a");
             var row=Stack(true);
             var icon=Glyph("\uE71C",Muted,13);
             var caption=One(T("Отфильтровать приложения","Filter apps"),12,Muted,true);
             icon.ToolTip=caption.Text;
             Add(row,Gap(icon,3,0,6));
             Add(row,Gap(caption,0,0,4));
-            line.SizeChanged+=(s,e)=>caption.Visibility=e.NewSize.Width<940?Visibility.Collapsed:Visibility.Visible;
+            line.SizeChanged+=(s,e)=>caption.Visibility=e.NewSize.Width<1000?Visibility.Collapsed:Visibility.Visible;
             for(int i=0;i<priorities.Length;i++) {
                 Level level=priorities[i];
                 var b=counts[i]=Btn("",Bg);
@@ -47,6 +48,14 @@ namespace RiverCheck
             tabSummary.HorizontalAlignment=HorizontalAlignment.Right;
             tabSummary.Click+=(s,e)=>Navigate(2,null,true);
             Add(line,tabSummary,0,1);
+            ToggleSkin(advanced);
+            advanced.ToolTip=T("На этот сеанс. Открывает действия с фоновыми процессами, службами и VPN.","Enable background process, service and VPN controls for this session.");
+            advanced.Click+=(s,e)=>{
+                if(Busy || snap==null || snap.RoomOpen){advanced.IsChecked=advanced.IsChecked!=true;return;}
+                if(!Advanced)ResetAdvanced();
+                Render(true);
+            };
+            Add(line,Gap(advanced,14,0,0,0),0,2);
             return line;
         }
 
@@ -92,6 +101,7 @@ namespace RiverCheck
             tabSummary.ToolTip=time.Length==0?text:time;
             AutomationProperties.SetName(tabSummary,text);
             tabSummary.IsEnabled=!blocked && !readingTabs;
+            advanced.IsEnabled=!blocked && snap!=null;
         }
 
         void UpdateCounts()

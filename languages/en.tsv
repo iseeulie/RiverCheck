@@ -260,7 +260,7 @@
 260	Show all apps
 261	Filter apps
 262	Tab list unavailable
-263	Refresh updates processes only. Check tab titles separately.
+263	Refresh updates processes and services. Check tabs and VPN separately.
 264	Extension
 265	End process
 266	End this process now?
@@ -293,3 +293,57 @@
 293	Tab {0} in window {1}
 294	This is the last tab in the window. Close it in the browser.
 295	Only a tab with a unique title can be closed here.
+296	Services
+297	Check VPN
+298	Codex Sandbox isolates tasks. RiverCheck protects this service from shutdown.
+299	Ending a VPN process can disrupt your connection. Open VPN in Advanced mode to check the connection.
+300	This process hosts Windows services. Review them under Services in Advanced mode.
+301	Windows processes are protected.
+302	This process is protected, elevated or failed a safety check.
+303	Could not verify that you own this process.
+304	Could not verify the process path or start time.
+305	Could not check whether this process hosts a service. Refresh the list.
+306	This process is exiting. Refresh the list.
+307	To end a background process, turn on Advanced mode and select its PID under Processes.
+308	Available
+309	Shared PID
+310	In use
+311	No access
+312	Protected
+313	Manual
+314	Pending
+315	Stopped
+316	Changed
+317	Failed
+318	Stopping this service may interrupt apps. Windows may restart it. Its startup type will stay the same.
+319	Several services share a process. RiverCheck leaves them running.
+320	Other running services depend on this one.
+321	Windows restricted access. RiverCheck does not request administrator rights.
+322	Use the VPN tab or your VPN app to disconnect.
+323	RiverCheck protects system, security and sandbox services.
+324	Only verified services on the supported list can be stopped here.
+325	The service changed. Review the new entry.
+326	Service stopped.
+327	Stop not confirmed. Refresh the list.
+328	Connected
+329	Disconnected
+330	Your public IP address may change. Calls and sessions may drop. A VPN kill switch may block internet access.
+331	Could not read the service list.
+332	No running services found.
+333	Select Check VPN on the right.
+334	No supported connections found. Check your VPN app.
+335	Stop service
+336	Check Windows and Mullvad connections on demand. Check other VPNs in their own apps.
+337	Disconnect
+338	Snapshot expired. Check VPN again.
+339	Check the connection in your VPN app and disconnect there if needed.
+340	Disconnecting Mullvad may affect everyone on this PC.
+341	Stop this service?
+342	Disconnect this VPN?
+343	Disconnect not confirmed. Check your VPN app.
+344	Could not confirm the result. Check again.
+345	Advanced mode
+346	Type
+347	Status
+348	This process has no window. Ending it may interrupt other apps or trigger a restart.
+349	Enable background process, service and VPN controls for this session.

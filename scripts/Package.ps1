@@ -3,7 +3,7 @@
 [CmdletBinding()]
 param(
     [ValidatePattern('\Av?[0-9]+\.[0-9]+\.[0-9]+(?:-rc\.[0-9]+)?\z')]
-    [string] $Version = '1.0.0-rc.3',
+    [string] $Version = '1.0.0-rc.4',
     [switch] $Signed
 )
 
@@ -79,9 +79,9 @@ foreach ($name in @(
 )) {
     $desktop[$name] = Read-PackageFile $name
 }
-# Include each localized README's three screenshots in the offline guide.
+# Include each localized README's six screenshots in the offline guide.
 foreach ($suffix in @('', '.de', '.es', '.pt-BR', '.ru')) {
-    foreach ($view in @('preview', 'preview-background', 'preview-tabs')) {
+    foreach ($view in @('preview', 'preview-background', 'preview-tabs', 'preview-process', 'preview-services', 'preview-vpn')) {
         $name = "docs/$view$suffix.png"
         $desktop[$name] = Read-PackageFile $name
     }

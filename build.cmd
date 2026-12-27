@@ -16,7 +16,7 @@ if exist "data\repository.txt" set "DATA=%DATA% /resource:data\repository.txt,Ri
 
 echo Building RiverCheck for Windows x64...
 "%FX%\csc.exe" /nologo /noconfig /codepage:65001 /langversion:5 /optimize+ ^
-    /target:winexe /platform:x64 /main:RiverCheck.Program %DATA% /reference:"%FX%\System.Web.Extensions.dll" /out:bin\RiverCheck.exe ^
+    /target:winexe /platform:x64 /main:RiverCheck.Program %DATA% /reference:"%FX%\System.Web.Extensions.dll" /reference:"%FX%\System.Management.dll" /out:bin\RiverCheck.exe ^
     /reference:"%FX%\System.dll" /reference:"%FX%\System.Core.dll" ^
     /reference:"%FX%\System.Xml.dll" /reference:"%FX%\System.Xaml.dll" /reference:"%FX%\System.Drawing.dll" ^
     /reference:"%FX%\WPF\WindowsBase.dll" /reference:"%FX%\WPF\PresentationCore.dll" ^

@@ -260,7 +260,7 @@
 260	Mostrar todos os aplicativos
 261	Filtrar aplicativos
 262	Lista de abas indisponível
-263	Atualizar verifica apenas processos. Verifique os títulos das abas separadamente.
+263	Atualiza processos e serviços. Verifique as abas e a VPN separadamente.
 264	Extensão
 265	Encerrar processo
 266	Encerrar este processo agora?
@@ -293,3 +293,57 @@
 293	Aba {0} da janela {1}
 294	Esta é a última aba da janela. Feche a aba no navegador.
 295	Aqui só é possível fechar abas com título único.
+296	Serviços
+297	Verificar VPN
+298	O Codex Sandbox isola as tarefas. O RiverCheck protege esse serviço contra interrupções.
+299	Encerrar um processo de VPN pode interromper a conexão. Para verificá-la, abra “VPN” no modo avançado.
+300	Este processo hospeda serviços do Windows. Verifique-os em “Serviços” no modo avançado.
+301	Os processos do Windows são protegidos.
+302	O processo é protegido, está em execução com permissões elevadas ou não passou em uma verificação de segurança.
+303	Não foi possível confirmar que esse processo pertence a você.
+304	Não foi possível verificar o caminho ou a hora de início do processo.
+305	Não foi possível verificar se o processo hospeda um serviço. Atualize a lista.
+306	Este processo está sendo encerrado. Atualize a lista.
+307	Para encerrar um processo em segundo plano, ative o modo avançado e selecione o PID em “Processos”.
+308	Disponível
+309	PID compartilhado
+310	Em uso
+311	Sem acesso
+312	Protegido
+313	Manual
+314	Pendente
+315	Parado
+316	Alterado
+317	Erro
+318	Parar este serviço pode interromper outros aplicativos. O Windows pode reiniciá-lo. O tipo de inicialização não muda.
+319	Vários serviços compartilham um processo. O RiverCheck os mantém em execução.
+320	Outros serviços em execução dependem deste.
+321	O Windows restringiu o acesso. O RiverCheck não solicita permissões de administrador.
+322	Use a aba “VPN” ou o aplicativo da VPN para se desconectar.
+323	O RiverCheck protege os serviços do sistema, de segurança e de isolamento.
+324	Aqui você só pode parar serviços verificados da lista de programas compatíveis.
+325	O serviço mudou. Confira a nova entrada.
+326	Serviço parado.
+327	Não foi possível confirmar se o serviço parou. Atualize a lista.
+328	Conectada
+329	Desconectada
+330	Seu endereço IP público pode mudar. Chamadas e sessões podem cair. A VPN pode bloquear o acesso à internet ao se desconectar.
+331	Não foi possível ler a lista de serviços.
+332	Nenhum serviço em execução.
+333	Selecione “Verificar VPN” à direita.
+334	Nenhuma conexão compatível encontrada. Verifique o aplicativo da VPN.
+335	Parar serviço
+336	Verifique as conexões do Windows e do Mullvad quando quiser. Confira as outras VPNs nos respectivos aplicativos.
+337	Desconectar
+338	Os dados estão desatualizados. Verifique a VPN de novo.
+339	Verifique a conexão no aplicativo da VPN e desconecte-se por lá se necessário.
+340	Desconectar o Mullvad pode afetar todos os usuários deste computador.
+341	Parar este serviço?
+342	Desconectar esta VPN?
+343	Não foi possível confirmar a desconexão. Verifique o aplicativo da VPN.
+344	Não foi possível confirmar o resultado. Verifique de novo.
+345	Modo avançado
+346	Tipo
+347	Status
+348	Este processo não tem janela. Se você encerrá-lo, ele poderá reiniciar ou interromper outros aplicativos.
+349	Ative os controles de processos em segundo plano, serviços e VPN nesta sessão.
