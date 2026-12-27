@@ -262,3 +262,34 @@
 262	Lista de pestañas no disponible
 263	Actualizar solo revisa procesos. Comprueba los títulos de las pestañas por separado.
 264	Extensión
+265	Finalizar proceso
+266	¿Finalizar este proceso ahora?
+267	Se forzará el cierre del proceso seleccionado. Podrías perder los cambios sin guardar e interrumpir llamadas o tareas en curso. Otros procesos pueden seguir activos. Intenta salir primero desde el menú de la aplicación.
+268	Proceso finalizado
+269	Solicitud de finalización enviada
+270	El proceso seleccionado sigue en segundo plano. Intenta salir primero desde el icono de la aplicación junto al reloj.
+271	Otros procesos en este grupo: {0}.
+272	No se puede finalizar este proceso desde aquí. Actualiza la lista o usa el menú de la aplicación.
+273	No se pudo confirmar el cierre del proceso. Actualiza la lista.
+274	El proceso seleccionado sigue activo.
+275	Se ha iniciado otra instancia. Revisa la nueva entrada.
+276	Segundo plano
+277	Solo el proceso con el PID seleccionado recibirá la solicitud.
+278	Si la aplicación está en la bandeja del sistema, abre su ventana y pulsa Actualizar.
+279	Elige un PID en «Procesos». Un grupo puede incluir varias aplicaciones independientes.
+280	Esto puede interrumpir tu sesión actual de ChatGPT o Codex.
+281	El proceso seleccionado ha finalizado.
+282	Cerrar pestaña
+283	¿Cerrar esta pestaña del navegador?
+284	Guarda tu trabajo primero. El navegador puede pedirte confirmación. Solo se solicitará el cierre de esta pestaña.
+285	Cerrando pestaña…
+286	La pestaña seleccionada ya no está en la ventana del navegador.
+287	La pestaña sigue abierta. Comprueba si el navegador te pide confirmación.
+288	La pestaña cambió o el botón de cierre no está disponible. Revísala en el navegador.
+289	No se pudo verificar la pestaña. Revisa el navegador antes de volver a intentarlo.
+290	Solo una revisión en directo de los títulos permite identificar la pestaña que se va a cerrar. Los resúmenes importados no pueden controlar el navegador.
+291	El navegador no proporcionó un botón de cierre que se pudiera asociar solo a esta pestaña. Ciérrala manualmente si hace falta.
+292	Vuelve a revisar los títulos antes de cerrar una pestaña.
+293	Pestaña {0} de la ventana {1}
+294	Es la última pestaña de la ventana. Ciérrala en el navegador.
+295	Aquí solo puedes cerrar pestañas con un título único.

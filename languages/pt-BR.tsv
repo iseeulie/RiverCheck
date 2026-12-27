@@ -262,3 +262,34 @@
 262	Lista de abas indisponível
 263	Atualizar verifica apenas processos. Verifique os títulos das abas separadamente.
 264	Extensão
+265	Encerrar processo
+266	Encerrar este processo agora?
+267	O processo selecionado será encerrado à força. Você pode perder alterações não salvas e interromper chamadas ou tarefas em andamento. Outros processos podem continuar ativos. Tente sair primeiro pelo menu do aplicativo.
+268	Processo encerrado
+269	Pedido de encerramento enviado
+270	O processo selecionado continua em segundo plano. Tente sair primeiro pelo ícone do aplicativo na bandeja do sistema.
+271	Outros processos neste grupo: {0}.
+272	Não é possível encerrar este processo aqui. Atualize a lista ou use o menu do aplicativo.
+273	Não foi possível confirmar o encerramento do processo. Atualize a lista.
+274	O processo selecionado continua em execução.
+275	Uma nova instância está em execução. Verifique a nova entrada.
+276	Segundo plano
+277	Só o processo com o PID selecionado receberá o pedido.
+278	Se o aplicativo estiver na bandeja do sistema, abra a janela e clique em Atualizar.
+279	Escolha um PID em “Processos”. Um grupo pode incluir vários aplicativos independentes.
+280	Isso pode interromper sua sessão atual do ChatGPT ou Codex.
+281	O processo selecionado foi encerrado.
+282	Fechar aba
+283	Fechar esta aba do navegador?
+284	Salve seu trabalho primeiro. O navegador pode pedir confirmação. Apenas esta aba receberá uma solicitação de fechamento.
+285	Fechando aba…
+286	A aba selecionada não está mais na janela do navegador.
+287	A aba continua aberta. Confira se o navegador está pedindo confirmação.
+288	A aba mudou ou o botão de fechar está indisponível. Confira a aba no navegador.
+289	Não foi possível verificar a aba. Confira o navegador antes de tentar de novo.
+290	Só a verificação dos títulos em tempo real permite identificar a aba a fechar. Os resumos importados não podem controlar o navegador.
+291	O navegador não forneceu um botão de fechar que pudesse ser associado apenas a esta aba. Feche a aba manualmente se precisar.
+292	Verifique os títulos de novo antes de fechar uma aba.
+293	Aba {0} da janela {1}
+294	Esta é a última aba da janela. Feche a aba no navegador.
+295	Aqui só é possível fechar abas com título único.

@@ -42,6 +42,145 @@ public static class IntegrationTests
         var image=new RenderTargetBitmap(900,560,96,96,PixelFormats.Pbgra32);
         image.Render(root);
     }
+    static Proc Tray(string name,int pid) {
+        var p=Item(name,pid);
+        p.HasWindow=false;p.WindowCount=0;p.WindowThread=0;p.WindowHandle=IntPtr.Zero;
+        return p;
+    }
+    static Snapshot Rows(params Proc[] items) {
+        var s=new Snapshot{At=DateTime.Now};
+        s.Items.AddRange(items);
+        return s;
+    }
+    static Button ActionButton(MainWindow w,string label) {
+        return Field<StackPanel>(w,"details").Children.OfType<WrapPanel>()
+            .SelectMany(panel=>panel.Children.OfType<Button>()).SingleOrDefault(b=>b.Content.ToString()==label);
+    }
+    static void VerifyBackground(string code) {
+        string end=I18n.T("Завершить процесс","End process"),close=I18n.T("Закрыть окно","Close window");
+        Check(end==new[]{"End process","Prozess beenden","Finalizar proceso","Encerrar processo","Завершить процесс"}[Array.IndexOf(I18n.Codes,code)],"localized end action");
+        var w=new MainWindow(false);
+        const int id=190010;
+        var visible=Item("ChatGPT",id);
+        var tray=Tray("ChatGPT",id);
+        var helper=Tray("ChatGPT",id+1);
+        var codex=Tray("codex",id+2);
+        w.Present(Rows(tray,helper,codex));
+        Check(ActionButton(w,end)==null,"no guessing before first window observation");
+        w.Present(Rows(helper,visible,codex));
+        Check(ActionButton(w,close)!=null && ActionButton(w,end)!=null,"normal and force are independent");
+        var group=Apps.Single(visible);
+        var prompt=typeof(MainWindow).GetMethod("ActionWarning",BindingFlags.NonPublic|BindingFlags.Static);
+        var warning=(string)prompt.Invoke(null,new object[]{visible,group.Key,true});
+        Check(warning.Contains("190010") && warning.Contains(visible.Path) && warning.Contains("Codex") &&
+            !warning.Contains("190011"),"separate precise warning including session risk");
+        Check(code=="en" || !warning.Contains("Unsaved work"),"translated warning");
+        typeof(MainWindow).GetField("lastTarget",Private).SetValue(w,visible);
+        typeof(MainWindow).GetField("lastGroup",Private).SetValue(w,group.Key);
+        w.Present(Rows(helper,codex,tray));
+        Layout(w);
+        Check(ActionButton(w,close)==null && ActionButton(w,end)!=null,"only end after hiding");
+        Check(ActionButton(w,end).ToolTip.ToString().Contains("190010"),"target belongs to original window");
+        Check(Field<TextBlock>(w,"status").Text.Contains("190010") &&
+            Field<TextBlock>(w,"status").Text.Contains(String.Format(I18n.T("Других процессов в группе — {0}.","Other processes in this group: {0}."),2)),
+            "status counts other PIDs separately");
+        w.Present(Rows(tray,codex,helper));
+        Check(ActionButton(w,end)!=null && Field<TextBlock>(w,"status").Text.Contains("190010"),"tray result survives refresh");
+        w.Present(Rows(helper,codex));
+        Check(ActionButton(w,end)==null,"permission cannot move to a helper");
+        Check(Field<TextBlock>(w,"status").Text.Contains(I18n.T("Выбранный процесс завершил работу.","The selected process has exited.")),
+            "other processes do not mask exit");
+        var second=Item("ChatGPT",id+5);
+        typeof(MainWindow).GetField("lastConfirmedUtc",Private).SetValue(w,(long)(id+10));
+        var newEntry=I18n.T("Запущен новый экземпляр. Проверьте новую запись.","A new instance is running. Check the new entry.");
+        w.Present(Rows(second));
+        Check(!Field<TextBlock>(w,"status").Text.Contains(newEntry),"existing sibling is not a restart");
+        w.Present(Rows(Item("ChatGPT",id+15)));
+        Check(Field<TextBlock>(w,"status").Text.Contains(newEntry),"new instance after confirmation");
+        w.Present(Rows(visible));tray.Started++;
+        w.Present(Rows(tray));
+        Check(ActionButton(w,end)==null,"reused PID has no observed window");
+        w.Present(Rows(visible,Item("codex",id+2)));
+        Check(ActionButton(w,end)==null && ActionButton(w,close)==null,"ambiguous group");
+        var room=Rows(visible);room.RoomOpen=true;
+        w.Present(room);
+        Check(ActionButton(w,end)==null,"never act with a client open");
+        w.Present(Rows(Tray("ChatGPT",id)));
+        Check(ActionButton(w,end)==null,"client detection resets prior window data");
+        w.Close();
+    }
+    static BrowserTab SampleTab(int n) {
+        return new BrowserTab{Pid=417,Started=417,Browser="Chrome",Window=new IntPtr(85),
+            Title=n==1?"Dashboard – GTO Wizard":"Fixture tab "+n,Complete=true,WindowNumber=1,Position=n,
+            ObservedUtc=DateTime.UtcNow,TabId=new[]{1,n},StripId=new[]{10},ButtonId=new[]{2,n}};
+    }
+    static void VerifyTabTargets() {
+        var wanted=SampleTab(1);var other=SampleTab(2);
+        var data=new TabSnapshot{Partial=false};
+        data.Items.Add(wanted);
+        Check(BrowserReader.Availability(wanted,data.Items)==TabAvailability.Last,"last tab");
+        data.Items.Add(other);
+        Check(BrowserReader.Availability(wanted,data.Items)==TabAvailability.Ready,"distinct tabs");
+        Check(BrowserReader.Matches(wanted,SampleTab(1)),"stable UIA identity");
+        foreach(Action<BrowserTab> mutate in new Action<BrowserTab>[]{
+            t=>t.Pid++,t=>t.Started++,t=>t.Browser="Edge",t=>t.Title+=" changed",t=>t.Position++,
+            t=>t.Window=new IntPtr(15),t=>t.TabId=new[]{11},t=>t.StripId=new[]{15},
+            t=>t.ButtonId=new[]{44},t=>t.ButtonId=null,t=>t.Complete=false
+        }){
+            var current=SampleTab(1);mutate(current);
+            Check(!BrowserReader.Matches(wanted,current),"changed target rejected");
+        }
+        other.Title=wanted.Title;
+        Check(BrowserReader.Availability(wanted,data.Items)==TabAvailability.Duplicate,"duplicate title");
+        other.Title="Fixture tab 2";other.ButtonId=wanted.ButtonId;
+        Check(BrowserReader.Availability(wanted,data.Items)==TabAvailability.Unavailable,"ambiguous close control");
+        other.ButtonId=new[]{2,2};
+        wanted.ObservedUtc=DateTime.UtcNow.AddMinutes(-5);
+        Check(BrowserReader.Availability(wanted,data.Items)==TabAvailability.Expired,"old scan");
+        wanted.ObservedUtc=DateTime.UtcNow;
+        Check(BrowserReader.Close(wanted,new Snapshot{RoomOpen=true})==TabCloseResult.Blocked,"room in snapshot");
+        var newer=Item("chrome",417);newer.Started++;
+        Check(BrowserReader.Close(wanted,Rows(newer))==TabCloseResult.Blocked,"browser PID reused");
+        Check(BrowserReader.Close(new BrowserTab{Title=wanted.Title},Rows(newer))==TabCloseResult.Blocked,"no actions on imports");
+        foreach(var label in new[]{"Close tab","Tab schließen","Cerrar pestaña","Fechar guia","Закрыть вкладку"})
+            Check(BrowserReader.CloseLabel(label),"localized close button");
+        foreach(var label in new[]{"","Close window","Close other tabs","Закрыть все вкладки","Mute","Pin"})
+            Check(!BrowserReader.CloseLabel(label),"unrelated button");
+        Check(BrowserReader.Outcome(wanted,data)==TabOutcome.Present,"browser prompt still open");
+        data.Items.Remove(wanted);
+        Check(BrowserReader.Outcome(wanted,data)==TabOutcome.Gone,"other tab remains");
+        data.Partial=true;
+        Check(BrowserReader.Outcome(wanted,data)==TabOutcome.Unknown,"partial results are inconclusive");
+        data.Partial=false;other.Title=wanted.Title;
+        Check(BrowserReader.Outcome(wanted,data)==TabOutcome.Unknown,"same title is inconclusive");
+        data.Items.Clear();
+        Check(BrowserReader.Outcome(wanted,data)==TabOutcome.Unknown,"missing window is inconclusive");
+    }
+    static Button TabAction(MainWindow w) {
+        return Field<StackPanel>(w,"details").Children.OfType<Button>()
+            .SingleOrDefault(b=>b.Content.ToString()==I18n.T("Закрыть вкладку","Close tab"));
+    }
+    static void VerifyTabUI(string code) {
+        var w=new MainWindow(false);
+        var snapshot=Rows(Item("chrome",417));
+        var data=new TabSnapshot{Partial=false};
+        var first=SampleTab(1);data.Items.Add(first);data.Items.Add(SampleTab(2));
+        w.Present(snapshot);
+        Press(Field<Button>(w,"tabSummary"));
+        typeof(MainWindow).GetMethod("ShowTitles",Private).Invoke(w,new object[]{data});
+        w.Present(snapshot);Layout(w);
+        var button=TabAction(w);
+        Check(button!=null && button.IsEnabled,"live tab control");
+        Check(button.Content.ToString()==new[]{"Close tab","Tab schließen","Cerrar pestaña","Fechar aba","Закрыть вкладку"}[Array.IndexOf(I18n.Codes,code)],"localized tab action");
+        Check(!w.Report().Contains("Dashboard") && !w.Summary().Contains("Fixture tab"),"live tab privacy");
+        first.ObservedUtc=DateTime.UtcNow.AddMinutes(-7);
+        w.Present(snapshot);
+        Check(TabAction(w)==null,"expired title check");
+        first.ObservedUtc=DateTime.UtcNow;
+        w.Present(new Snapshot{RoomOpen=true,At=DateTime.Now});
+        Check(TabAction(w)==null && Field<TabSnapshot>(w,"browser")==null,"client clears live actions");
+        w.Close();
+    }
     [STAThread] public static int Main()
     {
         try {
@@ -83,8 +222,11 @@ public static class IntegrationTests
             Check(MainWindow.SnapshotAge(null,now)!="","unknown time");
             Check(MainWindow.SnapshotAge(now.AddSeconds(1),now)!="","future time");
             Check(Policy.Match(Item("PioViewer",412)).Level==Level.Close,"PioViewer without product metadata");
+            VerifyTabTargets();
             foreach(string code in I18n.Codes)foreach(bool dark in new[]{false,true}) {
                 I18n.Dark=dark;I18n.Language=code;
+                VerifyBackground(code);
+                VerifyTabUI(code);
                 var w=new MainWindow(false);
                 w.Present(snap);Layout(w);
                 Check(w.Report().Contains(I18n.T("ЗАПУЩЕННЫЕ ПРИЛОЖЕНИЯ","RUNNING APPLICATIONS")),"report locale");
@@ -116,6 +258,7 @@ public static class IntegrationTests
                 imported.Items.Add(new TabImport.Entry{Level=Level.Close,Service="Zeno Solver",Count=1});
                 typeof(MainWindow).GetMethod("ShowImport",Private).Invoke(w,new object[]{imported});
                 Layout(w);
+                Check(TabAction(w)==null,"import cannot act on live tabs");
                 var legacy=I18n.T("Время неизвестно","Time unknown");
                 Check(AutomationProperties.GetName(summary).Contains(legacy),"old report has no clock");
                 var clockLabel=(TextBlock)summary.Content;

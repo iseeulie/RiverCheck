@@ -2,11 +2,11 @@
 
 **English** · [Deutsch](README.de.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md)
 
-[Download for Windows](https://github.com/iseeulie/RiverCheck/releases/download/v1.0.0-rc.2/RiverCheck-1.0.0-rc.2-win-x64.zip) · [Browser extension](https://github.com/iseeulie/RiverCheck/releases/download/v1.0.0-rc.2/RiverCheck-1.0.0-rc.2-tabs.zip) · [Report a detection issue](https://github.com/iseeulie/RiverCheck/issues/new?template=detection.yml)
+[Download for Windows](https://github.com/iseeulie/RiverCheck/releases/download/v1.0.0-rc.3/RiverCheck-1.0.0-rc.3-win-x64.zip) · [Browser extension](https://github.com/iseeulie/RiverCheck/releases/download/v1.0.0-rc.3/RiverCheck-1.0.0-rc.3-tabs.zip) · [Report a detection issue](https://github.com/iseeulie/RiverCheck/issues/new?template=detection.yml)
 
 Before opening a poker client, check which apps and browser tabs are still running. RiverCheck flags tools such as **PioSOLVER**, **ChatGPT** and **OBS Studio**, explains each suggestion and lets you decide what to close. Checks run locally on Windows.
 
-**1.0.0-rc.2** is a pre-release for Windows 10 and 11 x64 with .NET Framework 4.8. The executable is unsigned. The release includes SHA-256 checksums.
+**1.0.0-rc.3** is a pre-release for Windows 10 and 11 x64 with .NET Framework 4.8. The executable is unsigned. The release includes SHA-256 checksums.
 
 > **For early testing.** Detection accuracy across different PCs is still being evaluated. Use the [manual checklist](docs/testing.md) and try the close controls with disposable windows and tabs first.
 
@@ -14,28 +14,37 @@ Before opening a poker client, check which apps and browser tabs are still runni
 
 The app starts in English. In **Settings → Language**, choose English, German, Spanish, Brazilian Portuguese or Russian, then select **Done**. Use **General** for dark mode and catalog updates. The extension has its own language selector.
 
-## What changed in RC2
+## What changed in RC3
+
+**End process** is available for a process with one eligible window, or for that same process if it later runs in the background during this RiverCheck session. If the app was already hidden when you started RiverCheck, show its window and select **Refresh** first. To exit normally, try **Quit** from the tray icon.
+
+**Close tab** is available for eligible tabs found by a desktop title check. Imported summaries cannot close tabs.
+
+## Filters and detection
 
 - Select a count under **Filter apps** to show just that group. Select it again to clear the filter. The counts always cover all apps, even during a search.
 - The tab shortcut shows whether tabs were checked and flags incomplete results. After five minutes, **Recheck** reminds you to scan again. Refreshing processes leaves the tab time unchanged.
 - **RiverCheck Tabs 1.0.1** records the scan time to the minute. Older reports show **Time unknown**. Update the desktop app before importing new reports.
-- If one process has several windows or its window changes, close it manually. RiverCheck checks the specific window again before sending a close request.
 - RiverCheck recognizes PioViewer without product details and understands more German, Spanish and Portuguese terms for poker tools and AI assistants.
 
 ## Before you play
 
-1. Download `RiverCheck-1.0.0-rc.2-win-x64.zip` from the [release](https://github.com/iseeulie/RiverCheck/releases/tag/v1.0.0-rc.2), extract it and start `RiverCheck.exe` as a standard user before opening a poker client. No installation required.
+1. Download `RiverCheck-1.0.0-rc.3-win-x64.zip` from the [release](https://github.com/iseeulie/RiverCheck/releases/tag/v1.0.0-rc.3), extract it and start `RiverCheck.exe` as a standard user before opening a poker client. No installation required.
 2. Select a row in **Apps** for an explanation, process names, available publisher information, modules and related processes. **Processes** lists separate records, including background and system processes. Search by name or PID. **Flagged** shows red and orange results.
 3. Under **Tabs**, use **Check tab titles** or import a report from the extension. A tab titled “Dashboard – GTO Wizard” gets a **Close** recommendation. A ChatGPT tab gets **Review** so you can check what is open.
 4. Save your work. Quit apps yourself or select **Close window** and confirm the individual window. Click **Refresh** for a new snapshot. Auto refresh checks processes every 15 seconds while the window is not minimized. **Changes** shows which apps appeared, disappeared or restarted between snapshots. Check tabs again separately.
 5. **Exit RiverCheck** and close the extension popup before you play. The app installs no background service, startup entry or tray icon. The extension stays installed until you remove it. It runs no background scans.
 
-## Window and tab controls
+## Window, process and tab controls
 
-- **Close window** sends a normal close request to one eligible window after confirmation. Check the executable, PID and location. An app can prompt you to save, minimize to the tray or stay open. The app checks again and shows the outcome. A request in **Changes** does not establish that an app exited. There is no force-quit or bulk action.
-- When a group has multiple eligible processes, choose one under **Processes**. Unavailable actions may indicate a background process, an inaccessible window or a protected program. The app excludes known poker clients, VPNs, Windows components and its own process. It rechecks the process identity and ownership before sending a request.
+- **Close window** asks one window to close normally after confirmation. The app may ask you to save or continue running in the tray. Check the result after the list refreshes.
+- **End process** forcibly stops one eligible process, including one that stayed in the tray after a close request. **You may lose unsaved changes or interrupt active sessions.** Verify the executable name, PID and file path in the separate warning. Cancel if unsure. RiverCheck never ends a process automatically or targets an entire group or process tree.
+- After confirmation, RiverCheck checks the PID, start time, path, window state, ownership and permissions again, then verifies the outcome. Other processes may remain or restart. If a group is ambiguous, select an individual PID under **Processes** or use the app’s own menu.
+- Forced termination excludes critical, elevated and system processes, other users’ processes, recognized poker clients and VPNs, and RiverCheck itself.
 - **Installed apps** opens Windows Settings. You choose what to uninstall there. RiverCheck does not remove files.
-- To close an eligible background tab, open **RiverCheck Tabs**, run a scan and expand the matching service. Check the window and tab number. Select **Close…** and confirm. Active, pinned and other [protected tabs](extension/README.md#closing-a-tab) must be closed manually. To close only one tab, avoid closing the browser window. The desktop app never closes tabs from a title or an imported report.
+- **Close tab** acts on one tab. Save your work, run **Check tab titles**, select a tab and confirm its closure. RiverCheck uses Windows accessibility data to recheck the browser process, window, tab identity, exact title and a unique close button. It does not inspect page contents.
+- RiverCheck skips the last tab in a window and any target whose identity or controls have changed, are ambiguous or are unavailable. It never falls back to keyboard shortcuts or closing the browser. Check the updated result and close the tab manually if necessary.
+- **RiverCheck Tabs** can close an eligible background tab from its own scan. Expand the service, check the window and tab number, select **Close…** and confirm. The extension leaves active, pinned and other [protected tabs](extension/README.md#closing-a-tab) alone.
 
 ## Reading the results
 
@@ -72,7 +81,7 @@ Run these commands from the repository root on Windows x64 with the .NET Framewo
 .\build.cmd
 .\test.cmd
 node extension/test.mjs
-.\scripts\Package.ps1 -Version 1.0.0-rc.2
+.\scripts\Package.ps1 -Version 1.0.0-rc.3
 ```
 
 The executable goes to `bin` and release archives to `bin\release`. See [manual tests](docs/testing.md) and [publisher signing instructions](docs/signing.md).

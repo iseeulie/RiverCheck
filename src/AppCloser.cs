@@ -11,7 +11,7 @@ using Microsoft.Win32.SafeHandles;
 
 namespace RiverCheck
 {
-    public enum CloseResult { Sent, Gone, Blocked, Failed }
+    public enum CloseResult { Sent, Gone, Blocked, Failed, Ended, Pending }
     internal enum RemainingState { Exited, SameWindow, OtherWindow, Background, Unknown }
 
     // The caller must confirm the individual application with the user first.
@@ -46,7 +46,12 @@ namespace RiverCheck
 
         internal static bool CanManage(Proc p)
         {
-            if (p == null || p.Pid <= 4 || p.Pid == Self || !p.Owned || !p.HasWindow ||
+            return p != null && p.HasWindow && AllowedImage(p);
+        }
+
+        static bool AllowedImage(Proc p)
+        {
+            if (p == null || p.Pid <= 4 || p.Pid == Self || !p.Owned ||
                 p.Started <= 0 || String.IsNullOrWhiteSpace(p.Name) || String.IsNullOrEmpty(p.Path)) return false;
             try
             {
@@ -74,6 +79,32 @@ namespace RiverCheck
                 live.WindowHandle == selected.WindowHandle && live.WindowThread == selected.WindowThread;
         }
 
+        internal static bool SameInstance(Proc a, Proc b)
+        {
+            return a != null && b != null && a.Pid == b.Pid && a.Started > 0 &&
+                a.Started == b.Started && a.Owned && b.Owned &&
+                !String.IsNullOrEmpty(a.Path) && String.Equals(a.Path,b.Path,IgnoreCase) &&
+                !String.IsNullOrEmpty(a.Name) && String.Equals(a.Name,b.Name,IgnoreCase);
+        }
+
+        // A background helper never inherits an action from the display group.
+        // Only a process observed with an eligible window can follow it to the tray.
+        internal static bool CanEnd(Proc current, Proc observed)
+        {
+            if (current == null || current.WindowCount < 0) return false;
+            if (current.HasWindow) return Eligible(current);
+            return current.WindowCount == 0 && current.WindowHandle == IntPtr.Zero &&
+                current.WindowThread == 0 && Eligible(observed) && SameInstance(current,observed) &&
+                AllowedImage(current);
+        }
+
+        static bool SameDisposition(Proc selected, Proc live)
+        {
+            if (selected.HasWindow) return SameTarget(selected,live);
+            return live.Pid==selected.Pid && !live.HasWindow && live.WindowCount==0 &&
+                live.WindowHandle==IntPtr.Zero && live.WindowThread==0;
+        }
+
         // Include siblings and new instances, even if the original process exited.
         internal static RemainingState Remaining(Proc selected, IEnumerable<Proc> related)
         {
@@ -93,7 +124,13 @@ namespace RiverCheck
         // Null = continue to native identity checks, never an acknowledgement of closure.
         internal static CloseResult? ValidateSnapshot(Proc selected, Snapshot now)
         {
-            if (!Eligible(selected) || now == null || now.RoomOpen || now.Items == null) return CloseResult.Blocked;
+            return Validate(selected,now,null,false);
+        }
+
+        internal static CloseResult? Validate(Proc selected, Snapshot now, Proc observed, bool end)
+        {
+            if (now == null || now.RoomOpen || now.Items == null ||
+                !(end ? CanEnd(selected,observed) : Eligible(selected))) return CloseResult.Blocked;
             Proc live = null;
             foreach (var item in now.Items)
             {
@@ -103,17 +140,20 @@ namespace RiverCheck
                 live = item;
             }
             if (live == null) return CloseResult.Gone;
-            if (!Eligible(live) || !SameTarget(selected, live) || live.Started != selected.Started ||
-                !selected.Name.Equals(live.Name, IgnoreCase) || !selected.Path.Equals(live.Path, IgnoreCase))
+            if (!SameInstance(selected,live) || !SameDisposition(selected,live) ||
+                !(end ? CanEnd(live,observed) : Eligible(live)))
                 return CloseResult.Blocked;
             return null;
         }
 
         const uint QueryLimited = 0x1000, TokenQuery = 8;
+        const uint Terminate = 0x0001, Synchronize = 0x00100000;
         const int ProtectionInfo = 7, TokenElevation = 20;
         const uint Unprotected = 0xfffffffe, CloseMessage = 0x0010;
         const int Owner = 4;
         [DllImport("kernel32.dll")] static extern SafeProcessHandle OpenProcess(uint access, bool inherit, int pid);
+        [DllImport("kernel32.dll")] static extern bool TerminateProcess(SafeProcessHandle handle, uint exitCode);
+        [DllImport("kernel32.dll")] static extern uint WaitForSingleObject(SafeProcessHandle handle, uint milliseconds);
         [DllImport("kernel32.dll")] static extern bool GetProcessTimes(SafeProcessHandle h, out long creation, out long exit, out long kernel, out long user);
         [DllImport("kernel32.dll")] static extern bool IsProcessCritical(SafeProcessHandle h, out bool critical);
         [DllImport("kernel32.dll")] static extern bool GetProcessInformation(SafeProcessHandle h, int kind, out uint level, uint size);
@@ -171,7 +211,19 @@ namespace RiverCheck
         // Run off the UI thread. Only the process selected by the user can receive a message.
         public static CloseResult Request(Proc selected)
         {
-            if (!Eligible(selected) || Interlocked.CompareExchange(ref busy, 1, 0) != 0) return CloseResult.Blocked;
+            return Run(selected,null,false);
+        }
+
+        // Separate, explicit UI confirmation only. A window request has no escalation path.
+        internal static CloseResult EndProcess(Proc selected, Proc observed)
+        {
+            return Run(selected,observed,true);
+        }
+
+        static CloseResult Run(Proc selected, Proc observed, bool end)
+        {
+            if (!(end ? CanEnd(selected,observed) : Eligible(selected)) ||
+                Interlocked.CompareExchange(ref busy, 1, 0) != 0) return CloseResult.Blocked;
             try
             {
                 var target = new Proc { Pid=selected.Pid, Name=selected.Name, Started=selected.Started,
@@ -179,10 +231,11 @@ namespace RiverCheck
                     Owned=selected.Owned, HasWindow=selected.HasWindow, WindowCount=selected.WindowCount,
                     WindowHandle=selected.WindowHandle, WindowThread=selected.WindowThread };
                 if (Engine.ClientStarted()) return CloseResult.Blocked;
-                var stop = ValidateSnapshot(target, Engine.Scan());
+                var stop = Validate(target, Engine.Scan(), observed, end);
                 if (stop.HasValue) return stop.Value;
                 if (!Engine.IsLocalFile(target.Path)) return CloseResult.Blocked;
-                using (var handle = OpenProcess(QueryLimited, false, target.Pid))
+                uint rights = end ? QueryLimited | Terminate | Synchronize : QueryLimited;
+                using (var handle = OpenProcess(rights, false, target.Pid))
                 {
                     if (handle.IsInvalid || !SameImage(handle, target) || !SameUser(handle, target.Pid)) return CloseResult.Blocked;
                     using (var process = Process.GetProcessById(target.Pid))
@@ -192,9 +245,16 @@ namespace RiverCheck
                     if (Engine.ClientStarted()) return CloseResult.Blocked;
                     var probe = new Proc { Pid=target.Pid };
                     Engine.CaptureWindows(new[] { probe });
-                    if (!SameTarget(target, probe) || !SameImage(handle, target) ||
-                        !SameWindow(target.WindowHandle, target.Pid, target.WindowThread))
+                    if (!SameDisposition(target, probe) || !SameImage(handle, target) ||
+                        (target.HasWindow && !SameWindow(target.WindowHandle, target.Pid, target.WindowThread)))
                         return CloseResult.Blocked;
+                    if (end)
+                    {
+                        // Keep the verified handle pinned through termination and wait.
+                        // Never reopen by PID, retry a failure or touch child processes.
+                        if (!SameUser(handle,target.Pid) || !TerminateProcess(handle,1)) return CloseResult.Failed;
+                        return WaitForSingleObject(handle,1800)==0 ? CloseResult.Ended : CloseResult.Pending;
+                    }
                     return PostMessageW(target.WindowHandle, CloseMessage, IntPtr.Zero, IntPtr.Zero)
                         ? CloseResult.Sent : CloseResult.Failed;
                 }

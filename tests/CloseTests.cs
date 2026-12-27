@@ -3,7 +3,7 @@ using System.Diagnostics;
 
 namespace RiverCheck
 {
-    // Pure checks on synthetic rows. Never invoke Request or enumerate windows.
+    // Pure checks on synthetic rows. Never send requests or enumerate windows.
     public static class CloseTests
     {
         static int count;
@@ -29,8 +29,116 @@ namespace RiverCheck
             snapshot.Items.Add(current);
             return AppCloser.ValidateSnapshot(Item(),snapshot);
         }
+        static Proc Background(string name="ExampleEditor")
+        {
+            var p=Item(name);
+            p.HasWindow=false;
+            p.WindowCount=0;
+            p.WindowHandle=IntPtr.Zero;
+            p.WindowThread=0;
+            return p;
+        }
+        static Snapshot Rows(params Proc[] rows)
+        {
+            var snapshot=new Snapshot();
+            snapshot.Items.AddRange(rows);
+            return snapshot;
+        }
+        static void DifferentInstance(Action<Proc> edit, string label)
+        {
+            var other=Background();
+            edit(other);
+            Check(!AppCloser.SameInstance(Item(),other) && !AppCloser.SameInstance(other,Item()),
+                label+" invalidates identity in both directions");
+            Check(!AppCloser.CanEnd(other,Item()),label+" cannot inherit the window");
+            Check(AppCloser.Validate(Background(),Rows(other),Item(),true)==CloseResult.Blocked,
+                label+" rejected on rescan");
+        }
+        static void EndChecks()
+        {
+            var window=Item();
+            var tray=Background();
+            Check(AppCloser.CanEnd(window,null),"single eligible visible process");
+            Check(!AppCloser.CanEnd(null,window),"no process selected");
+            Check(!AppCloser.CanEnd(tray,null),"no window history for background process");
+            Check(!AppCloser.CanEnd(tray,Background()),"background history is insufficient");
+            Check(!AppCloser.SameInstance(null,tray) && !AppCloser.SameInstance(window,null),"missing identity");
+            Check(AppCloser.SameInstance(window,tray),"identity survives hiding the window");
+            Check(AppCloser.CanEnd(tray,window),"same process after hiding the window");
+            Check(!AppCloser.Eligible(tray),"hidden process cannot receive normal window close");
+            var chat=Item("ChatGPT");
+            var hiddenChat=Background("ChatGPT");
+            Check(AppCloser.CanEnd(hiddenChat,chat),"ChatGPT window moved to tray");
+            var sibling=Background("ChatGPT");sibling.Pid--;sibling.ParentPid=chat.Pid;
+            var codex=Background("codex");codex.Pid-=2;codex.ParentPid=chat.Pid;
+            Check(!AppCloser.SameInstance(chat,sibling) && !AppCloser.CanEnd(sibling,chat),
+                "same executable and time with different PID");
+            Check(!AppCloser.CanEnd(codex,chat),"Codex child cannot inherit a ChatGPT target");
+            Check(AppCloser.Validate(sibling,Rows(sibling,hiddenChat),chat,true)==CloseResult.Blocked,
+                "invalid background selection despite a valid sibling in the list");
+            Check(AppCloser.Validate(hiddenChat,Rows(sibling,codex),chat,true)==CloseResult.Gone,
+                "no fallback to another family member when the target exited");
+            Check(!AppCloser.Validate(hiddenChat,Rows(sibling,Background("ChatGPT"),codex),chat,true).HasValue,
+                "only the matching PID proceeds to native checks");
+            var casing=Background("exampleeditor");casing.Path=casing.Path.ToUpperInvariant();
+            Check(AppCloser.SameInstance(window,casing) && AppCloser.CanEnd(casing,window),
+                "Windows name and path casing");
+            DifferentInstance(p=>p.Started++,"reused PID");
+            DifferentInstance(p=>p.Started=0,"inaccessible start time");
+            DifferentInstance(p=>p.Owned=false,"different owner");
+            DifferentInstance(p=>p.Path=@"D:\Other\ExampleEditor.exe","different path");
+            DifferentInstance(p=>p.Path="","missing image path");
+            DifferentInstance(p=>p.Name="AnotherImage","different executable name");
+            DifferentInstance(p=>p.Name=null,"missing name");
+            var unknown=Background();unknown.Started=0;
+            Check(!AppCloser.SameInstance(unknown,unknown),"unknown start time cannot authenticate itself");
+            var oldWindow=Item();oldWindow.Started--;
+            Check(AppCloser.Validate(tray,Rows(Background()),oldWindow,true)==CloseResult.Blocked,
+                "stale window history rejected even if the current scan agrees");
+            foreach (var edit in new Action<Proc>[] { p=>p.WindowCount=2,p=>p.WindowHandle=IntPtr.Zero,
+                p=>p.WindowThread=0,p=>p.WindowCount=-1,p=>p.Product="WireGuard",p=>p.Owned=false }) {
+                var unusable=Item();edit(unusable);
+                Check(!AppCloser.CanEnd(unusable,null) && !AppCloser.CanEnd(tray,unusable),
+                    "unusable window cannot authorize a later tray action");
+            }
+            foreach (var edit in new Action<Proc>[] { p=>p.WindowCount=-1,p=>p.WindowCount=1,
+                p=>p.WindowHandle=new IntPtr(101),p=>p.WindowThread=17,p=>p.HasWindow=true,
+                p=>p.Product="SotaVPN",p=>p.Description="Windows Defender" }) {
+                var unsafeRow=Background();edit(unsafeRow);
+                Check(!AppCloser.CanEnd(unsafeRow,window) &&
+                    AppCloser.Validate(tray,Rows(unsafeRow),window,true)==CloseResult.Blocked,
+                    "incomplete, inconsistent or protected background row");
+            }
+            Check(!AppCloser.Validate(window,Rows(Item()),null,true).HasValue,"visible selection rechecked");
+            Check(!AppCloser.Validate(tray,Rows(Background()),window,true).HasValue,"tray selection rechecked");
+            Check(AppCloser.Validate(tray,Rows(Background()),window,false)==CloseResult.Blocked,
+                "normal close stays unavailable even with valid history");
+            Check(AppCloser.Validate(window,Rows(Background()),window,true)==CloseResult.Blocked,
+                "window hidden during confirmation");
+            Check(AppCloser.Validate(tray,Rows(Item()),window,true)==CloseResult.Blocked,
+                "window reopened during confirmation");
+            var changed=Item();changed.WindowHandle=new IntPtr(102);
+            Check(AppCloser.Validate(window,Rows(changed),null,true)==CloseResult.Blocked,"replaced window");
+            changed=Item();changed.WindowThread++;
+            Check(AppCloser.Validate(window,Rows(changed),null,true)==CloseResult.Blocked,"window changed thread");
+            changed=Item();changed.WindowCount=2;
+            Check(AppCloser.Validate(window,Rows(changed),null,true)==CloseResult.Blocked,"another window appeared");
+            Check(AppCloser.Validate(tray,Rows(),window,true)==CloseResult.Gone,"missing tray PID");
+            Check(AppCloser.Validate(window,Rows(),null,true)==CloseResult.Gone,"missing visible PID");
+            Check(AppCloser.Validate(tray,Rows(Background(),Background()),window,true)==CloseResult.Blocked,
+                "duplicate live rows");
+            Check(AppCloser.Validate(tray,null,window,true)==CloseResult.Blocked,"missing process snapshot");
+            Check(AppCloser.Validate(tray,Rows(Background(),null),window,true)==CloseResult.Blocked,
+                "incomplete process snapshot");
+            var active=Rows(Background());active.RoomOpen=true;
+            Check(AppCloser.Validate(tray,active,window,true)==CloseResult.Blocked,"room became active");
+            var room=Item("PokerStars");room.Pid--;
+            Check(AppCloser.Validate(tray,Rows(Background(),room),window,true)==CloseResult.Blocked,
+                "known room outranks a matching tray PID");
+        }
         public static void Main()
         {
+            EndChecks();
             Check(AppCloser.Eligible(Item()),"own visible desktop app");
             Check(AppCloser.Eligible(Item("HRC")),"study tool");
             Check(AppCloser.Eligible(Item("ChatGPT")),"desktop assistant");
@@ -57,11 +165,14 @@ namespace RiverCheck
             Refuse(p=>p.Path=@"C:\Sota Connect\bin\ExampleEditor.exe","VPN helper");
             Refuse(p=>p.Product="PokerStars","client product");
             Refuse(p=>p.Description="SotaVPN","network app");
-            foreach (var name in new[]{"RiverCheck","RiverCheck-1.0.0-rc.1","RiverCheck-1.0.0-rc.2","explorer","dwm","svchost",
+            foreach (var name in new[]{"RiverCheck","RiverCheck-1.0.0-rc.1","RiverCheck-1.0.0-rc.2","RiverCheck-1.0.0-rc.3","explorer","dwm","svchost",
                 "csrss","winlogon","lsass","Taskmgr","RuntimeBroker","SecurityHealthSystray","MsMpEng",
                 "GGNet","PokerOK","CoinPoker","888poker","PokerStars","SotaVPN","Sota Connect",
-                "kittend","WireGuard","Mullvad","Tailscale","Cloudflare Warp","Outline"})
+                "kittend","WireGuard","Mullvad","Tailscale","Cloudflare Warp","Outline"}) {
                 Check(!AppCloser.Eligible(Item(name)),name);
+                Check(!AppCloser.CanEnd(Item(name),null) && !AppCloser.CanEnd(Background(name),Item(name)),
+                    "protected window and tray process "+name);
+            }
             Check(!Compare(Item()).HasValue,"valid live candidate requires further native checks");
             var p1=Item();p1.Started++;
             Check(Compare(p1)==CloseResult.Blocked,"reused pid");

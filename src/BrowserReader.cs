@@ -13,18 +13,26 @@ namespace RiverCheck
     {
         public int Pid;
         public string Browser, Title;
+        // Transient UI Automation identities. Never exported or read from a report.
+        internal IntPtr Window;
+        internal long Started;
+        internal int Position, WindowNumber;
+        internal int[] TabId, StripId, ButtonId;
+        internal bool Complete;
+        internal DateTime ObservedUtc;
     }
 
     public class TabSnapshot
     {
         public List<BrowserTab> Items = new List<BrowserTab>();
         public string Status = "";
+        internal string ActionStatus = "";
         public bool Partial = true;
     }
 
     // One explicit request, restricted to the browser PIDs in the supplied snapshot.
     // No window text, selected-tab fallback, web documents, values or input events.
-    public static class BrowserReader
+    public static partial class BrowserReader
     {
         const int MaxWindows = 16, MaxDepth = 18, MaxNodes = 3600, MaxTabs = 500;
         const int TotalMs = 6000, PerWindowMs = 1900;
@@ -32,6 +40,7 @@ namespace RiverCheck
         delegate bool WindowVisitor(IntPtr window, IntPtr state);
         [DllImport("user32")] static extern bool EnumWindows(WindowVisitor visit, IntPtr state);
         [DllImport("user32")] static extern bool IsWindowVisible(IntPtr window);
+        [DllImport("user32")] static extern bool IsWindowEnabled(IntPtr window);
         [DllImport("user32")] static extern bool IsIconic(IntPtr window);
         [DllImport("user32")] static extern bool IsHungAppWindow(IntPtr window);
         [DllImport("user32")] static extern int GetWindowThreadProcessId(IntPtr window, out int pid);
@@ -103,7 +112,7 @@ namespace RiverCheck
             return title.Length <= 280 ? title : title.Substring(0, 279) + "…";
         }
 
-        sealed class Read
+        sealed partial class Read
         {
             readonly List<BrowserTab> found = new List<BrowserTab>();
             readonly Stopwatch time = Stopwatch.StartNew();
@@ -141,13 +150,21 @@ namespace RiverCheck
                             if (!SameWindow(hwnd, p.Pid) || Expired()) return;
                             var text = node.GetCurrentPropertyValue(AutomationElement.NameProperty, true) as string;
                             string title = Caption(text);
+                            position++;
                             if (title.Length == 0) filtered++;
-                            else lock (found)
+                            else
                             {
-                                if (stopped) return;
-                                found.Add(new BrowserTab { Pid = p.Pid, Browser = Label(p), Title = title });
+                                var tab = new BrowserTab { Pid = p.Pid, Browser = Label(p), Title = title,
+                                    Position = position, WindowNumber = checkedWindows + 1, Started = p.Started,
+                                    Window = hwnd, ObservedUtc = DateTime.UtcNow };
+                                Observe(tab, node, parent, cache, text == title);
+                                lock (found)
+                                {
+                                    if (stopped) return;
+                                    found.Add(tab);
+                                }
                             }
-                            // A TabItem can own a page. Never descend into it.
+                            // No recursion into a TabItem. Observe only checks its direct controls.
                         }
                         else if (kind == ControlType.Tab || kind == ControlType.Pane || kind == ControlType.Group
                             || kind == ControlType.ToolBar || kind == ControlType.Custom)
@@ -171,6 +188,7 @@ namespace RiverCheck
                         int pid;
                         Proc p;
                         if (stopped) return false;
+                        if (Target != null && hwnd != Target.Window) return true;
                         if (GetWindowThreadProcessId(hwnd, out pid) == 0 || !browsers.TryGetValue(pid, out p)
                             || !IsWindowVisible(hwnd) || GetWindow(hwnd, 4) != IntPtr.Zero) return true;
                         windows++;
@@ -196,8 +214,18 @@ namespace RiverCheck
                             if (root == null || root.Current.ProcessId != p.Pid ||
                                 root.Current.ControlType == ControlType.Document) { errors++; continue; }
                             int previous = found.Count;
+                            position = 0;
                             Visit(root, cache, hwnd, p, 0);
                             if (previous == found.Count) empty++;
+                            else if (!limited && !Expired() && !IsIconic(hwnd) && SameWindow(hwnd, p.Pid))
+                            {
+                                lock (found)
+                                {
+                                    if (stopped) return;
+                                    for (int i = previous; i < found.Count; i++) found[i].Complete = true;
+                                }
+                                if (Target != null) TryClose(p, cache);
+                            }
                             checkedWindows++;
                         }
                         catch (Exception) { errors++; } // Provider unavailable, denied or window disappeared.

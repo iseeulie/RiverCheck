@@ -4,7 +4,7 @@
 
 RiverCheck Tabs checks open tabs before a poker session. You can use it independently or export a summary to RiverCheck for Windows.
 
-**RiverCheck Tabs 1.0.1** exports v2 reports. **RiverCheck 1.0.0-rc.2** for Windows opens v2 and older v1 reports. Version 1.0.0-rc.1 only opens v1. Update the desktop app before importing a new report.
+**RiverCheck Tabs 1.0.1** exports v2 reports. RiverCheck for Windows **1.0.0-rc.2 and later**, including RC3, can import v1 and v2 reports. Version 1.0.0-rc.1 only accepts v1.
 
 ## Desktop installation
 

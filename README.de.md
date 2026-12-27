@@ -2,11 +2,11 @@
 
 [English](README.md) · **Deutsch** · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md)
 
-[Für Windows herunterladen](https://github.com/iseeulie/RiverCheck/releases/download/v1.0.0-rc.2/RiverCheck-1.0.0-rc.2-win-x64.zip) · [Browser-Erweiterung](https://github.com/iseeulie/RiverCheck/releases/download/v1.0.0-rc.2/RiverCheck-1.0.0-rc.2-tabs.zip) · [Erkennungsfehler melden](https://github.com/iseeulie/RiverCheck/issues/new?template=detection.yml)
+[Für Windows herunterladen](https://github.com/iseeulie/RiverCheck/releases/download/v1.0.0-rc.3/RiverCheck-1.0.0-rc.3-win-x64.zip) · [Browser-Erweiterung](https://github.com/iseeulie/RiverCheck/releases/download/v1.0.0-rc.3/RiverCheck-1.0.0-rc.3-tabs.zip) · [Erkennungsfehler melden](https://github.com/iseeulie/RiverCheck/issues/new?template=detection.yml)
 
 Prüfe vor dem Öffnen deines Pokerclients, welche Apps noch laufen und welche Browser-Tabs geöffnet sind. RiverCheck markiert Tools wie **PioSOLVER**, **ChatGPT** und **OBS Studio** und erklärt jede Empfehlung. Du entscheidest, was du schließt. Die Prüfung läuft lokal auf deinem Windows-PC.
 
-**1.0.0-rc.2** ist eine Vorabversion für Windows 10 und 11 x64 mit .NET Framework 4.8. Die EXE-Datei ist unsigniert. Auf der Versionsseite findest du die SHA-256-Prüfsummen.
+**1.0.0-rc.3** ist eine Vorabversion für Windows 10 und 11 x64 mit .NET Framework 4.8. Die EXE-Datei ist unsigniert. Auf der Versionsseite findest du die SHA-256-Prüfsummen.
 
 > **Für erste Tests.** Die Erkennungsgenauigkeit auf unterschiedlichen PCs wird noch geprüft. Nutze die [Checkliste](docs/testing.md) und teste das Schließen zuerst mit entbehrlichen Fenstern und Tabs.
 
@@ -14,28 +14,37 @@ Prüfe vor dem Öffnen deines Pokerclients, welche Apps noch laufen und welche B
 
 Beim ersten Start ist die Oberfläche auf Englisch. Wähle unter **Settings → Language** die Sprache **Deutsch** und klicke auf **Done**. Unter **Einstellungen → Sprache** kannst du jederzeit zwischen Deutsch, Englisch, Spanisch, brasilianischem Portugiesisch und Russisch wechseln. Unter **Allgemein** findest du den dunklen Modus und die Katalogupdates. Die Erweiterung hat eine eigene Sprachauswahl.
 
-## Neu in RC2
+## Neu in RC3
+
+**Prozess beenden** ist verfügbar, wenn der Prozess ein einzelnes geeignetes Fenster hat. Die Schaltfläche bleibt verfügbar, wenn derselbe Prozess während der RiverCheck-Sitzung in den Hintergrund wechselt. War die App beim Start von RiverCheck bereits ausgeblendet, öffne ihr Fenster und klicke auf **Aktualisieren**. Versuche zuerst, die App über das Menü ihres Symbols im Infobereich regulär zu beenden.
+
+**Tab schließen** ist für geeignete Tabs verfügbar, die bei der Titelprüfung in der Desktop-App gefunden wurden. Über importierte Berichte lassen sich keine Tabs schließen.
+
+## Filter und Erkennung
 
 - Klicke unter **Apps filtern** auf eine Zahl, um nur diese Gruppe zu sehen. Klicke erneut darauf, um den Filter zurückzusetzen. Die Zahlen beziehen sich auch während der Suche auf alle Apps.
 - Die Tab-Anzeige zeigt, ob die Tabs geprüft wurden und ob Ergebnisse fehlen könnten. Nach fünf Minuten erinnert **Erneut prüfen** an einen neuen Scan. Das Aktualisieren der Prozesse ändert die Prüfzeit der Tabs nicht.
 - **RiverCheck Tabs 1.0.1** erfasst die Prüfzeit minutengenau. Bei älteren Berichten erscheint **Zeit unbekannt**. Aktualisiere die Desktop-App, bevor du neue Berichte importierst.
-- Hat ein Prozess mehrere Fenster oder hat sich das Fenster geändert, schließe es selbst. RiverCheck prüft vor der Anfrage erneut, ob es sich um dasselbe Fenster handelt.
 - RiverCheck erkennt PioViewer auch ohne Produktangaben und versteht mehr deutsche, spanische und portugiesische Begriffe für Poker-Tools und KI-Assistenten.
 
 ## Vor dem Spiel
 
-1. Lade `RiverCheck-1.0.0-rc.2-win-x64.zip` von der [Versionsseite](https://github.com/iseeulie/RiverCheck/releases/tag/v1.0.0-rc.2) herunter. Entpacke die Datei und starte `RiverCheck.exe` ohne Administratorrechte, bevor du den Pokerclient öffnest. Eine Installation ist nicht nötig.
+1. Lade `RiverCheck-1.0.0-rc.3-win-x64.zip` von der [Versionsseite](https://github.com/iseeulie/RiverCheck/releases/tag/v1.0.0-rc.3) herunter. Entpacke die Datei und starte `RiverCheck.exe` ohne Administratorrechte, bevor du den Pokerclient öffnest. Eine Installation ist nicht nötig.
 2. Wähle unter **Apps** eine Zeile aus. Du siehst die Begründung, die Prozessnamen und, soweit verfügbar, Angaben zum Herausgeber, zu Modulen und zu verknüpften Prozessen. Unter **Prozesse** findest du auch Hintergrund- und Systemprozesse einzeln aufgelistet. Suche nach Name oder PID. Der Filter **Markiert** zeigt nur rote und orangefarbene Einträge.
 3. Wähle unter **Tabs** die Schaltfläche **Tab-Titel prüfen** oder importiere einen Bericht aus der Erweiterung. Für den Titel „Dashboard – GTO Wizard“ empfiehlt RiverCheck **Schließen**. Ein ChatGPT-Tab erhält die Markierung **Prüfen**, damit du selbst nachsehen kannst, was geöffnet ist.
 4. Speichere deine Arbeit. Beende die Apps selbst oder wähle **Fenster schließen** und bestätige das einzelne Fenster. Klicke für einen neuen Stand auf **Aktualisieren**. Bei aktivierter Automatik prüft RiverCheck die Prozesse alle 15 Sekunden, solange das Fenster nicht minimiert ist. **Änderungen** zeigt, welche Apps zwischen den Prüfungen hinzugekommen, verschwunden oder neu gestartet worden sind. Prüfe die Tabs separat erneut.
 5. Klicke vor dem Spiel auf **RiverCheck beenden** und schließe das Popup der Erweiterung. Die App richtet weder einen Hintergrunddienst noch einen Autostart-Eintrag oder ein Symbol im Infobereich ein. Die Erweiterung bleibt installiert, bis du sie entfernst. Sie führt keine Prüfungen im Hintergrund aus.
 
-## Fenster und Tabs verwalten
+## Fenster, Prozesse und Tabs verwalten
 
-- **Fenster schließen** fordert nach deiner Bestätigung ein einzelnes geeignetes Fenster zum regulären Schließen auf. Prüfe zuvor die EXE-Datei, die PID und den Dateipfad. Die App kann zum Speichern auffordern, sich in den Infobereich zurückziehen oder geöffnet bleiben. RiverCheck prüft den Status erneut und zeigt das Ergebnis an. Eine Anfrage unter **Änderungen** belegt noch nicht, dass die App beendet wurde. RiverCheck erzwingt kein Beenden und bietet keine Sammelaktion an.
-- Wenn eine Gruppe mehrere geeignete Prozesse enthält, wähle unter **Prozesse** einen davon aus. Bei Hintergrundprozessen, unzugänglichen Fenstern oder geschützten Programmen kann die Aktion fehlen. RiverCheck schließt bekannte Pokerclients, VPNs, Windows-Komponenten und den eigenen Prozess von dieser Funktion aus. Vor der Anfrage prüft die App erneut, ob es noch derselbe Prozess ist und ob er deinem Benutzerkonto gehört.
+- **Fenster schließen** fordert nach deiner Bestätigung ein einzelnes Fenster zum regulären Schließen auf. Die App kann zum Speichern auffordern oder im Infobereich weiterlaufen. Prüfe das Ergebnis, sobald sich die Liste aktualisiert hat.
+- **Prozess beenden** erzwingt das Beenden eines einzelnen geeigneten Prozesses, auch wenn die App nach dem Schließen im Infobereich bleibt. **Nicht gespeicherte Änderungen können verloren gehen und aktive Sitzungen abbrechen.** Prüfe in der separaten Warnmeldung den Dateinamen, die PID und den Pfad. Brich bei Zweifeln ab. RiverCheck beendet keine Prozesse automatisch und wählt keine ganzen Gruppen oder Prozessbäume aus.
+- Nach deiner Bestätigung prüft RiverCheck erneut die PID, die Startzeit, den Pfad, den Fensterstatus, das Benutzerkonto und die Berechtigungen. Anschließend prüft es das Ergebnis. Andere Prozesse können weiterlaufen oder neu starten. Wähle bei mehreren Kandidaten die gewünschte PID unter **Prozesse** oder beende die App über ihr eigenes Menü.
+- Geschützt sind kritische Prozesse, Systemprozesse, Prozesse mit erhöhten Rechten oder anderer Benutzer, erkannte Pokerclients und VPNs sowie RiverCheck selbst.
 - **Installierte Apps** öffnet die Windows-Einstellungen. Dort entscheidest du, was du deinstallierst. RiverCheck entfernt keine Dateien.
-- Um einen geeigneten Hintergrund-Tab zu schließen, öffne **RiverCheck Tabs**, starte eine Prüfung und klappe den passenden Dienst auf. Prüfe die Fenster- und Tabnummer. Wähle **Schließen…** und bestätige die Aktion. Aktive, angeheftete und andere [geschützte Tabs](extension/README.md#closing-a-tab) musst du selbst schließen. Wenn du nur einen Tab schließen willst, lass das Browserfenster geöffnet. Die Desktop-App schließt keine Tabs anhand eines Titels oder eines importierten Berichts.
+- **Tab schließen** gilt für einen einzelnen Tab. Speichere deine Arbeit, klicke auf **Tab-Titel prüfen**, wähle den Tab und bestätige das Schließen. Über die Windows-Schnittstelle für Barrierefreiheit prüft RiverCheck erneut den Browserprozess, das Fenster, die Identität des Tabs, den genauen Titel und die eindeutige Schaltfläche zum Schließen. Seiteninhalte werden nicht gelesen.
+- Der letzte Tab eines Fensters bleibt offen. Das gilt auch, wenn sich Ziel oder Bedienelemente geändert haben, mehrdeutig oder nicht verfügbar sind. RiverCheck verwendet keine Tastenkürzel und schließt auch nicht ersatzweise den Browser. Prüfe das aktualisierte Ergebnis und schließe den Tab bei Bedarf selbst.
+- **RiverCheck Tabs** kann nach einer eigenen Prüfung einen geeigneten Hintergrund-Tab schließen. Klappe den Dienst auf, prüfe die Fenster- und Tabnummer, wähle **Schließen…** und bestätige. Die Erweiterung lässt aktive, angeheftete und andere [geschützte Tabs](extension/README.de.md#einen-tab-schließen) offen.
 
 ## Die Markierungen
 
@@ -72,7 +81,7 @@ Führe die folgenden Befehle im Stammverzeichnis des Repositorys unter Windows x
 .\build.cmd
 .\test.cmd
 node extension/test.mjs
-.\scripts\Package.ps1 -Version 1.0.0-rc.2
+.\scripts\Package.ps1 -Version 1.0.0-rc.3
 ```
 
 Die EXE-Datei liegt anschließend unter `bin`, die Archive unter `bin\release`. Weitere Hinweise findest du in den Anleitungen für [manuelle Tests](docs/testing.md) und zum [Signieren der Anwendung](docs/signing.md).

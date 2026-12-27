@@ -2,11 +2,11 @@
 
 [English](README.md) · [Deutsch](README.de.md) · [Español](README.es.md) · **Português (Brasil)** · [Русский](README.ru.md)
 
-[Baixar para Windows](https://github.com/iseeulie/RiverCheck/releases/download/v1.0.0-rc.2/RiverCheck-1.0.0-rc.2-win-x64.zip) · [Extensão para o navegador](https://github.com/iseeulie/RiverCheck/releases/download/v1.0.0-rc.2/RiverCheck-1.0.0-rc.2-tabs.zip) · [Informar erro de detecção](https://github.com/iseeulie/RiverCheck/issues/new?template=detection.yml)
+[Baixar para Windows](https://github.com/iseeulie/RiverCheck/releases/download/v1.0.0-rc.3/RiverCheck-1.0.0-rc.3-win-x64.zip) · [Extensão para o navegador](https://github.com/iseeulie/RiverCheck/releases/download/v1.0.0-rc.3/RiverCheck-1.0.0-rc.3-tabs.zip) · [Informar erro de detecção](https://github.com/iseeulie/RiverCheck/issues/new?template=detection.yml)
 
 Antes de abrir o cliente de pôquer, confira quais aplicativos e abas do navegador continuam abertos. O RiverCheck identifica ferramentas como **PioSOLVER**, **ChatGPT** e **OBS Studio**, explica cada sugestão e deixa você decidir o que fechar. A verificação é feita no próprio computador, no Windows.
 
-A **1.0.0-rc.2** é uma versão preliminar para Windows 10 e 11 x64 com .NET Framework 4.8. O executável ainda não tem assinatura digital. O pacote inclui os códigos SHA-256 para verificar a integridade dos arquivos.
+A **1.0.0-rc.3** é uma versão preliminar para Windows 10 e 11 x64 com .NET Framework 4.8. O executável ainda não tem assinatura digital. O pacote inclui os códigos SHA-256 para verificar a integridade dos arquivos.
 
 > **Versão de teste.** A precisão em diferentes computadores ainda está em avaliação. Consulte a [lista de verificação](docs/testing.md) e teste o fechamento em janelas e abas sem dados importantes.
 
@@ -14,28 +14,37 @@ A **1.0.0-rc.2** é uma versão preliminar para Windows 10 e 11 x64 com .NET Fra
 
 O aplicativo inicia em inglês. Em **Settings → Language** (Configurações → Idioma), escolha inglês, alemão, espanhol, português do Brasil ou russo e clique em **Done** (Pronto). Em **Geral**, você pode ativar o modo escuro e atualizar o catálogo. A extensão tem um seletor de idioma próprio.
 
-## Novidades da RC2
+## Novidades da RC3
+
+**Encerrar processo** fica disponível quando o processo tem uma única janela compatível ou quando esse mesmo processo passa a rodar em segundo plano durante a sessão do RiverCheck. Se o aplicativo já estava oculto ao iniciar o RiverCheck, abra a janela e clique em **Atualizar**. Para sair normalmente, tente primeiro o menu do ícone na bandeja do sistema.
+
+**Fechar aba** está disponível para abas compatíveis encontradas na verificação de títulos do aplicativo para Windows. Relatórios importados não permitem fechar abas.
+
+## Filtros e detecção
 
 - Em **Filtrar aplicativos**, clique em um número para ver apenas esse grupo. Clique novamente para remover o filtro. Os totais incluem todos os aplicativos mesmo durante uma busca.
 - O indicador de abas mostra se elas foram verificadas e se o resultado pode estar incompleto. Depois de cinco minutos, aparece **Verificar de novo**. Atualizar os processos mantém o horário da verificação das abas.
 - O **RiverCheck Tabs 1.0.1** registra o horário da verificação com precisão de um minuto. Relatórios antigos mostram **Horário desconhecido**. Atualize o aplicativo antes de importar novos relatórios.
-- Se um processo tiver várias janelas ou se a janela tiver mudado, feche-a manualmente. O RiverCheck confirma a identidade da janela antes de solicitar o fechamento.
 - O RiverCheck reconhece o PioViewer mesmo sem dados do produto e identifica mais termos em alemão, espanhol e português relacionados a ferramentas de pôquer e assistentes de IA.
 
 ## Antes de jogar
 
-1. Baixe `RiverCheck-1.0.0-rc.2-win-x64.zip` na [página da versão](https://github.com/iseeulie/RiverCheck/releases/tag/v1.0.0-rc.2), extraia o arquivo e execute `RiverCheck.exe` com uma conta de usuário padrão antes de abrir o cliente de pôquer. Não é preciso instalar o aplicativo.
+1. Baixe `RiverCheck-1.0.0-rc.3-win-x64.zip` na [página da versão](https://github.com/iseeulie/RiverCheck/releases/tag/v1.0.0-rc.3), extraia o arquivo e execute `RiverCheck.exe` com uma conta de usuário padrão antes de abrir o cliente de pôquer. Não é preciso instalar o aplicativo.
 2. Em **Apps**, selecione uma linha para ver a explicação, os nomes dos processos, as informações disponíveis sobre o fornecedor, os módulos e os processos relacionados. Em **Processos**, cada processo aparece separadamente, inclusive os do sistema e os que rodam em segundo plano. Pesquise pelo nome ou PID. O filtro **Marcados** mostra os resultados em vermelho e laranja.
 3. Em **Abas**, clique em **Verificar títulos das abas** ou importe um relatório da extensão. Uma aba com o título “Dashboard – GTO Wizard” recebe a recomendação **Fechar**. Uma aba do ChatGPT recebe a marcação **Verificar** para que você confira o que está aberto.
 4. Salve seu trabalho. Saia dos aplicativos manualmente ou clique em **Fechar janela** e confirme o fechamento da janela escolhida. Clique em **Atualizar** para obter uma nova lista. A atualização automática verifica os processos a cada 15 segundos enquanto a janela não estiver minimizada. Em **Alterações**, veja quais aplicativos apareceram, desapareceram ou foram reiniciados entre duas verificações. Verifique as abas novamente em separado.
 5. Antes de jogar, clique em **Sair do RiverCheck** e feche a janela da extensão. O aplicativo não instala serviços em segundo plano, não cria uma entrada na inicialização do Windows e não adiciona um ícone à bandeja do sistema. A extensão continua instalada até você removê-la e não faz verificações em segundo plano.
 
-## Controles de janelas e abas
+## Controles de janelas, processos e abas
 
-- **Fechar janela** envia uma solicitação normal de fechamento a uma única janela compatível, após sua confirmação. Confira o executável, o PID e o caminho do arquivo. O aplicativo pode pedir para salvar alterações, minimizar para a bandeja do sistema ou continuar aberto. O RiverCheck verifica o resultado e mostra o que aconteceu. Uma solicitação registrada em **Alterações** não comprova que o aplicativo foi encerrado. Não há encerramento forçado nem ações em lote.
-- Se um grupo tiver vários processos com janelas que podem ser fechadas, escolha um em **Processos**. A ação pode estar indisponível para processos em segundo plano, janelas inacessíveis ou programas protegidos. O RiverCheck exclui dessa ação os clientes de pôquer conhecidos, as VPNs, os componentes do Windows e o próprio processo. Antes de enviar a solicitação, ele confere novamente a identidade do processo e a conta de usuário à qual pertence.
+- **Fechar janela** solicita o fechamento normal de uma única janela após sua confirmação. O aplicativo pode pedir para salvar as alterações ou continuar na bandeja do sistema. Confira o resultado quando a lista for atualizada.
+- **Encerrar processo** força o encerramento de um único processo compatível, inclusive se o aplicativo ficou na bandeja do sistema. **Você pode perder alterações não salvas ou interromper sessões ativas.** Confira o nome do executável, o PID e o caminho no aviso de confirmação separado. Em caso de dúvida, cancele. O RiverCheck nunca encerra processos automaticamente nem seleciona grupos ou árvores inteiras de processos.
+- Após a confirmação, o RiverCheck verifica novamente o PID, o horário de início, o caminho, o estado da janela, a conta de usuário e as permissões. Em seguida, confere o resultado. Outros processos podem continuar ativos ou reiniciar. Se houver várias opções, escolha um PID em **Processos** ou saia pelo menu do aplicativo.
+- O encerramento forçado exclui processos críticos, do sistema, com privilégios elevados ou de outros usuários, clientes de pôquer e VPNs reconhecidos e o próprio RiverCheck.
 - **Apps instalados** abre as Configurações do Windows. Lá você decide o que desinstalar. O RiverCheck não remove arquivos.
-- Para fechar uma aba em segundo plano, abra o **RiverCheck Tabs**, inicie uma verificação e expanda o serviço correspondente. Confira o número da janela e o da aba. Se a opção estiver disponível, clique em **Fechar…** e confirme. As abas ativas, fixadas e outras [abas protegidas](extension/README.pt-BR.md#como-fechar-uma-aba) devem ser fechadas manualmente. Para fechar só uma aba, mantenha a janela do navegador aberta. O aplicativo para Windows nunca fecha abas com base em um título ou relatório importado.
+- **Fechar aba** atua em uma única aba. Salve seu trabalho, clique em **Verificar títulos das abas**, selecione a aba e confirme o fechamento. O RiverCheck usa os dados de acessibilidade do Windows para conferir novamente o processo do navegador, a janela, a identidade da aba, o título exato e se há um único botão de fechamento identificável. Ele não lê o conteúdo da página.
+- A última aba de cada janela permanece aberta. O aplicativo também ignora a ação se a aba ou os controles mudarem, forem ambíguos ou estiverem indisponíveis. O RiverCheck nunca usa atalhos de teclado nem fecha o navegador como alternativa. Confira o resultado atualizado e feche a aba manualmente se necessário.
+- O **RiverCheck Tabs** pode fechar uma aba compatível em segundo plano após sua própria verificação. Expanda o serviço, confira os números da janela e da aba, clique em **Fechar…** e confirme. A extensão mantém abertas as abas ativas, as fixadas e as demais [abas protegidas](extension/README.pt-BR.md#como-fechar-uma-aba).
 
 ## Como ler os resultados
 
@@ -72,7 +81,7 @@ Execute os comandos a seguir na raiz do repositório em um computador com Window
 .\build.cmd
 .\test.cmd
 node extension/test.mjs
-.\scripts\Package.ps1 -Version 1.0.0-rc.2
+.\scripts\Package.ps1 -Version 1.0.0-rc.3
 ```
 
 O executável é gerado em `bin` e os pacotes da versão em `bin\release`. Consulte os [testes manuais](docs/testing.md) e as [instruções de assinatura digital para o fornecedor](docs/signing.md).

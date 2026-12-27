@@ -1,4 +1,5 @@
-﻿using System;
+using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
@@ -10,26 +11,84 @@ namespace RiverCheck
     public sealed partial class MainWindow
     {
         bool closingApp;
+        // Only retain a window observation while its exact process is still present.
+        // No process or window history is saved to disk by this feature.
+        readonly Dictionary<int,Proc> observedWindows=new Dictionary<int,Proc>();
+        Proc lastTarget;
+        string lastGroup;
+        bool lastForced;
+        long lastConfirmedUtc;
+
+        Proc Observed(Proc p)
+        {
+            Proc observed;
+            return observedWindows.TryGetValue(p.Pid,out observed) ? observed : null;
+        }
+
+        void TrackWindows(Snapshot data)
+        {
+            if(data.RoomOpen){
+                observedWindows.Clear();
+                lastTarget=null;
+                return;
+            }
+            var tracked=new Dictionary<int,Proc>();
+            foreach(var item in data.Items) {
+                if(item.HasWindow) {
+                    if(AppCloser.Eligible(item))tracked[item.Pid]=item;
+                } else {
+                    Proc previous=Observed(item);
+                    if(previous!=null && AppCloser.CanEnd(item,previous))tracked[item.Pid]=previous;
+                }
+            }
+            observedWindows.Clear();
+            foreach(var kv in tracked)observedWindows.Add(kv.Key,kv.Value);
+        }
+
+        bool EndAvailable(Proc p)
+        {
+            return AppCloser.CanEnd(p,Observed(p));
+        }
+
+        bool Busy {get{return scanning || closingApp || readingTabs || optionsOpen;}}
+        static string TargetLabel(Proc p){return Clean(Exe(p))+"   ·   PID "+p.Pid;}
 
         void AppActions(AppGroup group)
         {
-            var targets=group.Processes.Where(AppCloser.CanManage).ToList();
-            if(targets.Count==0)return;
+            var targets=group.Processes.Where(p=>AppCloser.CanManage(p) || EndAvailable(p)).ToList();
+            if(targets.Count==0) {
+                if(group.Rule.Level<=Level.Review && group.Processes.Any(p=>p.Owned && !p.HasWindow))
+                    DetailText(T("Если приложение в трее, откройте его окно и нажмите «Обновить».","If the app is in the tray, open its window and select Refresh."),12);
+                return;
+            }
             var controls=new WrapPanel();
             if(targets.Count>1) {
-                DetailText(T("Откройте «Процессы» и выберите одну программу, чтобы закрыть её окно.","Select one process under Processes to close its window."),12);
+                DetailText(T("Выберите PID в разделе «Процессы». В группе могут быть разные приложения.","Choose a PID under Processes. A group may contain several independent apps."),12);
             } else if(targets[0].WindowCount>1) {
                 DetailText(T("У этого процесса несколько окон. Закройте нужное окно вручную.","This process has multiple windows. Close the intended window manually."),12);
-            } else if(!AppCloser.Eligible(targets[0])) {
+            } else if(!EndAvailable(targets[0])) {
                 DetailText(T("Это окно нельзя закрыть отсюда. Используйте меню программы.","This window cannot be closed here. Use the app’s own menu."),12);
             } else {
                 Proc target=targets[0];
-                var close=Btn(T("Закрыть окно","Close window"),Ink,White);
-                close.ToolTip=Exe(target)+" · PID "+target.Pid;
-                close.IsEnabled=!scanning && !closingApp && !readingTabs;
-                close.Click+=async(s,e)=>await ConfirmClose(group,target);
-                close.Padding=new Thickness(10,6,10,6);close.MinHeight=31;
-                Add(controls,Gap(close,0,0,7,4));
+                DetailText(TargetLabel(target),13,Ink,true,12);
+                if(AppCloser.Eligible(target)){
+                    var close=Btn(T("Закрыть окно","Close window"),Ink,White);
+                    close.ToolTip=TargetLabel(target);
+                    close.IsEnabled=!Busy;
+                    close.Click+=async(s,e)=>await ConfirmAction(group,target,false);
+                    close.Padding=new Thickness(9,6,9,6);close.MinHeight=31;
+                    Add(controls,Gap(close,0,0,7,4));
+                }else {
+                    DetailText(T("Процесс всё ещё работает в фоне. Сначала попробуйте выйти через значок в трее.",
+                        "The selected process is still running in the background. Try quitting from the tray icon first."),13,Tint(Level.Review),true);
+                }
+                var end=Btn(T("Завершить процесс","End process"),White,Tint(Level.Close));
+                end.BorderBrush=Paint(Line);
+                end.ToolTip=TargetLabel(target)+"\n"+T("Запрос получит только выбранный PID.","Only the selected PID will receive the request.");
+                end.IsEnabled=!Busy;
+                end.Click+=async(s,e)=>await ConfirmAction(group,target,true);
+                end.Padding=new Thickness(9,6,9,6);end.MinHeight=31;
+                Add(controls,Gap(end,0,0,7,4));
             }
             var settings=Btn(T("Приложения Windows","Installed apps")+"  ↗","#F8F7F2",Accent);
             settings.ToolTip=T("Открыть параметры Windows для ручного удаления программы.","Open Windows Settings to uninstall an app yourself.");
@@ -38,52 +97,95 @@ namespace RiverCheck
                 try {Process.Start(new ProcessStartInfo("ms-settings:appsfeatures"){UseShellExecute=true});}
                 catch(Exception){MessageBox.Show(this,T("Операция не удалась.","Operation failed."),"RiverCheck");}
             };
-            Add(controls,settings);Add(details,Gap(controls,0,12));
+            Add(controls,settings);Add(details,Gap(controls,0,9));
         }
 
-        async Task ConfirmClose(AppGroup group, Proc target)
+        static string ActionWarning(Proc target, string groupKey, bool force)
         {
-            if(scanning || closingApp || readingTabs || optionsOpen || snap==null || snap.RoomOpen ||
-                !snap.Items.Contains(target) || !AppCloser.Eligible(target))return;
+            string instruction=force
+                ? T("Процесс будет принудительно остановлен. Несохранённые данные могут потеряться, а звонки и задачи — прерваться. Другие процессы могут продолжить работу. Сначала попробуйте выйти через меню приложения.",
+                    "This will force the selected process to stop. Unsaved work may be lost and active calls or tasks may be interrupted. Other processes may keep running. Try quitting from the app’s menu first.")
+                : T("Сначала сохраните работу. RiverCheck попросит окно закрыться. Приложение может остаться в трее.",
+                    "Save your work first. RiverCheck will ask this window to close. The app may stay in the system tray.");
+            if(force && groupKey=="app:chatgpt / codex")
+                instruction+="\n\n"+T("Текущая сессия ChatGPT или Codex может прерваться.","This can interrupt your current ChatGPT or Codex session.");
+            return TargetLabel(target)+"\n"+Clean(target.Path)+"\n\n"+instruction;
+        }
+
+        string Unconfirmed {get{return T("Завершение процесса не подтверждено. Обновите список.","Could not confirm that the process ended. Refresh the list.");}}
+
+        // A group can contain other apps or a new instance. Report these separately.
+        void ShowTargetStatus()
+        {
+            if(lastTarget==null || snap==null || snap.RoomOpen)return;
+            Proc current=snap.Items.FirstOrDefault(p=>p.Pid==lastTarget.Pid);
+            var family=apps.Where(a=>a.Key==lastGroup).SelectMany(a=>a.Processes).ToList();
+            var state=AppCloser.Remaining(lastTarget,snap.Items.Where(p=>AppCloser.SameInstance(lastTarget,p)));
+            string message;
+            if(current!=null && state==RemainingState.Exited)
+                message=Unconfirmed;
+            else if(state==RemainingState.Exited){
+                message=lastForced?T("Процесс завершён","Process ended")+".":T("Выбранный процесс завершил работу.","The selected process has exited.");
+                if(lastConfirmedUtc>0 && family.Any(p=>p.Started>=lastConfirmedUtc && p.HasWindow &&
+                     String.Equals(p.Path,lastTarget.Path,StringComparison.OrdinalIgnoreCase)))
+                    message+=" "+T("Запущен новый экземпляр. Проверьте новую запись.","A new instance is running. Check the new entry.");
+            }else if(state==RemainingState.Unknown)
+                message=T("Не удалось проверить окна. Обновите список.","Could not verify open windows. Refresh the list.");
+            else if(state==RemainingState.Background)
+                message=T("Приложение всё ещё работает в фоне.","The app is still running in the background.");
+            else if(!lastForced && state==RemainingState.SameWindow)
+                message=T("Окно открыто. Сохраните работу или закройте его вручную.","Window still open. Save your work or close it manually.");
+            else message=T("Выбранный процесс всё ещё работает.","The selected process is still running.");
+            int others=family.Count(p=>!AppCloser.SameInstance(lastTarget,p));
+            if(others>0)message+=" "+String.Format(T("Других процессов в группе — {0}.","Other processes in this group: {0}."),others);
+            status.Text=TargetLabel(lastTarget)+"  ·  "+message+"  "+warning;
+            if(current!=null || others>0)status.Foreground=Paint(Tint(Level.Review));
+            if(current==null && others==0)lastTarget=null;
+        }
+
+        async Task ConfirmAction(AppGroup group, Proc target, bool force)
+        {
+            if(Busy || snap==null || snap.RoomOpen || !IsVisible || !snap.Items.Contains(target) ||
+                !(force ? EndAvailable(target) : AppCloser.Eligible(target)))return;
+            Proc observed=Observed(target);
             closingApp=true;
             refresh.IsEnabled=false;
             try {
-                string instruction=T("Сначала сохраните работу. RiverCheck попросит окно закрыться. Приложение может остаться в трее.",
-                    "Save your work first. RiverCheck will ask this window to close. The app may stay in the system tray.");
-                string label=Clean(Exe(target))+"   ·   PID "+target.Pid+"\n"+Clean(target.Path);
-                if(MessageBox.Show(this,label+"\n\n"+instruction,T("Закрыть это окно?","Close this window?"),
-                    MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
+                string title=force?T("Завершить процесс сейчас?","End this process now?"):T("Закрыть это окно?","Close this window?");
+                if(MessageBox.Show(this,ActionWarning(target,group.Key,force),title,MessageBoxButton.YesNo,
+                    force?MessageBoxImage.Warning:MessageBoxImage.Question,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
                 if(!IsVisible || scanning || snap.RoomOpen || !snap.Items.Contains(target))return;
+                lastTarget=null;
+                lastConfirmedUtc=DateTime.UtcNow.Ticks;
                 RenderDetail(true);
                 stamp.Text=T("Проверяю…","Checking…");
-                var result=await Task.Run(()=>AppCloser.Request(target));
+                var result=await Task.Run(()=>force?AppCloser.EndProcess(target,observed):AppCloser.Request(target));
                 if(!IsVisible)return;
-                if(result==CloseResult.Sent){
-                    changes.Insert(0,new Change{App=group,Kind=3,At=DateTime.Now});
-                    status.Text=T("Отправлен запрос на закрытие. Проверьте, нужно ли сохранить данные.","Window close requested. Check for a save prompt.");
-                    await Task.Delay(1100);
+                if(result==CloseResult.Sent || result==CloseResult.Ended || result==CloseResult.Pending) {
+                    int kind=force?(result==CloseResult.Ended?4:5):3;
+                    changes.Insert(0,new Change{App=Apps.Single(target),Kind=kind,At=DateTime.Now});
+                    status.Text=force?T("Проверяю…","Checking…"):
+                        T("Отправлен запрос на закрытие. Проверьте, нужно ли сохранить данные.","Window close requested. Check for a save prompt.");
+                    await Task.Delay(force?650:1100);
                     if(!IsVisible)return;
                 }
                 var after=await Task.Run(()=>Engine.Scan());
                 if(!IsVisible)return;
+                if(result!=CloseResult.Failed && result!=CloseResult.Blocked) {
+                    lastTarget=target;lastGroup=group.Key;lastForced=force && result!=CloseResult.Gone;
+                }
                 Present(after);
-                if(after.RoomOpen)return;
-                var related=apps.Where(g=>g.Key==group.Key).SelectMany(g=>g.Processes)
-                    .Union(after.Items.Where(p=>Key(p)==Key(target) ||
-                        (p.Owned && String.Equals(p.Path,target.Path,StringComparison.OrdinalIgnoreCase))));
-                var remaining=AppCloser.Remaining(target,related);
+                if(after.RoomOpen || (result!=CloseResult.Blocked && result!=CloseResult.Failed))return;
                 string update;
-                if(result==CloseResult.Blocked)update=T("Это окно нельзя закрыть отсюда. Используйте меню программы.","This window cannot be closed here. Use the app’s own menu.");
-                else if(result==CloseResult.Failed)update=T("Не удалось закрыть окно. Используйте меню программы.","Close request failed. Use the app’s own menu.");
-                else if(remaining==RemainingState.Unknown)update=T("Не удалось проверить окна. Обновите список.","Could not verify open windows. Refresh the list.");
-                else if(remaining==RemainingState.SameWindow)update=T("Окно открыто. Сохраните работу или закройте его вручную.","Window still open. Save your work or close it manually.");
-                else if(remaining==RemainingState.OtherWindow)update=T("У приложения осталось открытое окно.","The app still has an open window.");
-                else if(remaining==RemainingState.Background)update=T("Приложение всё ещё работает в фоне.","The app is still running in the background.");
-                else if(result==CloseResult.Gone)update=T("Выбранный процесс больше не работает.","The selected process is no longer running.");
-                else update=T("Закрытие подтверждено.","Closed and checked.");
-                status.Text=Clean(Exe(target))+"  ·  "+update+"  "+warning;
+                if(force)update=result==CloseResult.Failed?Unconfirmed:
+                    T("Этот процесс нельзя завершить отсюда. Обновите список или используйте меню приложения.",
+                      "This process cannot be ended here. Refresh the list or use the app’s menu.");
+                else update=result==CloseResult.Blocked?
+                    T("Это окно нельзя закрыть отсюда. Используйте меню программы.","This window cannot be closed here. Use the app’s own menu."):
+                    T("Не удалось закрыть окно. Используйте меню программы.","Close request failed. Use the app’s own menu.");
+                status.Text=TargetLabel(target)+"  ·  "+update+"  "+warning;
             } catch(Exception) {
-                status.Text=T("Операция не удалась.","Operation failed.")+" "+warning;
+                status.Text=(force?Unconfirmed:T("Операция не удалась.","Operation failed."))+" "+warning;
             } finally {
                 closingApp=false;refresh.IsEnabled=true;
                 if(IsVisible){RenderDetail(true);if(snap!=null)stamp.Text=T("Снимок в ","Snapshot at ")+snap.At.ToString("HH:mm:ss");}

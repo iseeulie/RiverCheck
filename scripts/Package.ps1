@@ -3,7 +3,7 @@
 [CmdletBinding()]
 param(
     [ValidatePattern('\Av?[0-9]+\.[0-9]+\.[0-9]+(?:-rc\.[0-9]+)?\z')]
-    [string] $Version = '1.0.0-rc.2',
+    [string] $Version = '1.0.0-rc.3',
     [switch] $Signed
 )
 

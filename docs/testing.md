@@ -13,7 +13,17 @@ Save each line below as a separate UTF-8 HTML file. Use the first for a mock stu
 
 ## Desktop app
 
-For RC2, check the following cases in addition to the baseline scenarios.
+### RC3 process controls
+
+Use only a disposable test program that can minimize to the tray, with no work in progress. Leave other programs alone. Check the test executable name, PID and path before confirming anything.
+
+1. Start RiverCheck while the target is hidden in the tray. Verify that **End process** is unavailable for that PID. Show its single window and refresh. Verify that the action now appears.
+2. Select **Close window** and confirm. For a program configured to stay in the tray, check that its original PID still appears after refresh. Wait for another refresh and check that **End process** remains available for that same instance.
+3. Select **End process**, read the separate warning and cancel. Verify that the process remains. Repeat and confirm only for the disposable test PID. Check that RiverCheck verifies the result. If other processes from the same app remain, verify that the display reflects this.
+4. Open the confirmation again with a new test instance. Before confirming, exit that instance independently and start another copy. Confirm the stale selection. The new process must stay open. Repeat with two independent windows on one PID and verify that the action is unavailable.
+5. Use synthetic tests to check exclusions for system, elevated, critical and other users’ processes, known clients and VPNs. Never attempt to stop a real protected process.
+
+### Filters and detection
 
 - Select each nonzero app count. Verify the app list filters without sending any close request. Select the same count again and check that the entire list returns.
 - Start without checking tabs. Opening the tab shortcut must not scan a browser. Check titles on demand, then refresh processes. Only the process timestamp should change. Recheck the tab status after five minutes with auto refresh both on and off.
@@ -21,6 +31,7 @@ For RC2, check the following cases in addition to the baseline scenarios.
 - Use a disposable process with two independent windows. Check that no close request is available for the process. If a single target changes while confirmation is open, neither window should receive the request.
 - Verify PioViewer detection without product information and check that unrelated names such as PioViewerNotes do not match. Use synthetic fixtures for identification tests.
 
+### Baseline checks
 
 | Scenario | Expected behavior |
 | --- | --- |
@@ -40,11 +51,13 @@ For RC2, check the following cases in addition to the baseline scenarios.
 | Scenario | Expected behavior |
 | --- | --- |
 | Desktop title check | Open both test pages in a visible, regular browser window. Check tab titles manually in RiverCheck. Expect a close recommendation for `Dashboard – GTO Wizard` only. Record titles missing from the browser interface separately. |
+| Desktop tab close | Use a disposable profile and save your work. After **Check tab titles**, select a test tab with a uniquely identifiable close button. Choose **Close tab**, cancel and verify both tabs remain. Repeat and confirm. Check the refreshed result and verify that only the selected tab disappeared. If the browser does not expose an eligible control, record the case as unsupported and close it manually. |
+| Desktop tab safeguards | In a test window with a single tab, verify that the last tab cannot be closed from RiverCheck. With two tabs, change the selected tab's title or replace it with a different tab with the same title before confirmation. The changed target must be skipped. An ambiguous, missing or unavailable control must never trigger a global shortcut or a browser window close. |
 | Extension | In a disposable browser profile, open [RiverCheck Tabs](../extension/README.md) and select a language. Verify the popup labels and recommendations for all five languages. The desktop app's language should stay unchanged. |
 | Close one tab | Use an accessible, unchanged test tab with no unsaved work. Keep a second tab open. Request closure in the extension, then cancel and verify both tabs remain. Repeat, confirm and verify that only the selected tab closes. Check the updated result. |
 | Stale results | If the browser allows it, navigate the selected tab elsewhere between scanning and confirmation. The extension must leave the changed tab alone. If the tab becomes inaccessible, check that no other tab closes. |
-| Import | Save JSON from the extension or use the sample in its instructions. Import it into RiverCheck. Compare categories and counts. The summary cannot close live tabs. A truncated JSON file must be rejected. |
-| Reports | Reopen both test pages. Save a desktop report. Confirm that it omits `RC-Test-Only`, tab URLs and full paths. Verify that extension JSON contains only fixed service names, categories, format and counts. Keep reports private. |
+| Import | Save JSON from the extension or use the sample in its instructions. Import it into RiverCheck after a desktop title check. Compare categories and counts. Verify that imported rows never offer **Close tab**, even when a matching tab is still open. A truncated JSON file must be rejected. |
+| Reports | Reopen both test pages. Save a desktop report. Confirm that it omits `RC-Test-Only`, tab URLs and full paths. Verify that extension JSON contains only fixed service names, categories, format, counts and the scan time in UTC minutes. Keep reports private. |
 
 ## Release candidate status
 

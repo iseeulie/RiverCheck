@@ -4,7 +4,7 @@
 
 Mit RiverCheck Tabs prüfst du vor einer Pokersitzung deine offenen Tabs. Du kannst die Erweiterung eigenständig nutzen oder eine Zusammenfassung für RiverCheck unter Windows exportieren.
 
-**RiverCheck Tabs 1.0.1** exportiert Berichte im Format v2. **RiverCheck 1.0.0-rc.2** für Windows öffnet Berichte in den Formaten v2 und v1. Version 1.0.0-rc.1 unterstützt nur v1. Aktualisiere die Windows-App, bevor du einen neuen Bericht importierst.
+**RiverCheck Tabs 1.0.1** exportiert Berichte im Format v2. RiverCheck für Windows **ab 1.0.0-rc.2** einschließlich RC3 liest die Formate v1 und v2. Version 1.0.0-rc.1 unterstützt nur v1.
 
 ## Installation auf dem Computer
 

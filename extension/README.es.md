@@ -4,7 +4,7 @@
 
 RiverCheck Tabs revisa las pestañas abiertas antes de una sesión de póker. Puedes usar la extensión por separado o exportar un resumen a RiverCheck para Windows.
 
-**RiverCheck Tabs 1.0.1** exporta informes en formato v2. **RiverCheck 1.0.0-rc.2** para Windows abre informes v2 y v1. La versión 1.0.0-rc.1 solo admite v1. Actualiza la aplicación de escritorio antes de importar un informe nuevo.
+**RiverCheck Tabs 1.0.1** exporta informes en formato v2. RiverCheck para Windows **desde la versión 1.0.0-rc.2**, incluida la RC3, admite los formatos v1 y v2. La versión 1.0.0-rc.1 solo admite v1.
 
 ## Instalación en el navegador de escritorio
 

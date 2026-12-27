@@ -8,7 +8,6 @@ namespace RiverCheck
 {
     public sealed partial class MainWindow
     {
-        const int TabAgeMinutes=5;
         static readonly Level[] priorities={Level.Close,Level.Review,Level.Other};
         readonly Button[] counts=new Button[priorities.Length];
         readonly Button tabSummary=Btn("",Bg,Muted);
@@ -57,7 +56,7 @@ namespace RiverCheck
         {
             if(!utc.HasValue)return T("Время неизвестно","Time unknown");
             if(utc.Value>now)return T("Проверьте часы","Check clock");
-            if(now-utc.Value>=TimeSpan.FromMinutes(TabAgeMinutes))return T("Проверить снова","Recheck");
+            if(now-utc.Value>=TimeSpan.FromMinutes(BrowserReader.TabAgeMinutes))return T("Проверить снова","Recheck");
             return "";
         }
 

@@ -262,3 +262,34 @@
 262	Tab list unavailable
 263	Refresh updates processes only. Check tab titles separately.
 264	Extension
+265	End process
+266	End this process now?
+267	This will force the selected process to stop. Unsaved work may be lost and active calls or tasks may be interrupted. Other processes may keep running. Try quitting from the app’s menu first.
+268	Process ended
+269	End request sent
+270	The selected process is still running in the background. Try quitting from the tray icon first.
+271	Other processes in this group: {0}.
+272	This process cannot be ended here. Refresh the list or use the app’s menu.
+273	Could not confirm that the process ended. Refresh the list.
+274	The selected process is still running.
+275	A new instance is running. Check the new entry.
+276	Background
+277	Only the selected PID will receive the request.
+278	If the app is in the tray, open its window and select Refresh.
+279	Choose a PID under Processes. A group may contain several independent apps.
+280	This can interrupt your current ChatGPT or Codex session.
+281	The selected process has exited.
+282	Close tab
+283	Close this browser tab?
+284	Save your work first. The browser may ask for confirmation. Only this tab will receive a close request.
+285	Closing tab…
+286	The selected tab is no longer in the browser window.
+287	The tab is still open. Check the browser for a prompt.
+288	The tab changed or the close button is unavailable. Check it in the browser.
+289	Could not verify the tab. Check the browser before trying again.
+290	Only a live title check can identify a tab to close. Imported summaries cannot control your browser.
+291	The browser did not expose a unique close button for this tab. Close it manually if needed.
+292	Check titles again before closing a tab.
+293	Tab {0} in window {1}
+294	This is the last tab in the window. Close it in the browser.
+295	Only a tab with a unique title can be closed here.

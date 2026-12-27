@@ -262,3 +262,34 @@
 262	Tab-Liste nicht verfügbar
 263	Aktualisieren prüft nur Prozesse. Prüfe die Tab-Titel separat.
 264	Erweiterung
+265	Prozess beenden
+266	Diesen Prozess jetzt beenden?
+267	Der ausgewählte Prozess wird zwangsweise beendet. Ungespeicherte Daten können verloren gehen, laufende Anrufe oder Aufgaben können abbrechen. Andere Prozesse können weiterlaufen. Versuche zuerst, die App über ihr Menü zu beenden.
+268	Prozess beendet
+269	Beenden angefordert
+270	Der ausgewählte Prozess läuft noch im Hintergrund. Versuche zuerst, die App über das Symbol im Infobereich zu beenden.
+271	Weitere Prozesse in dieser Gruppe: {0}.
+272	Dieser Prozess lässt sich hier nicht beenden. Aktualisiere die Liste oder nutze das Menü der App.
+273	Das Beenden des Prozesses konnte nicht bestätigt werden. Aktualisiere die Liste.
+274	Der ausgewählte Prozess läuft noch.
+275	Eine neue Instanz läuft. Prüfe den neuen Eintrag.
+276	Hintergrund
+277	Die Anfrage geht nur an die ausgewählte PID.
+278	Wenn die App im Infobereich läuft, öffne ihr Fenster und klicke auf „Aktualisieren“.
+279	Wähle unter „Prozesse“ eine PID aus. Eine Gruppe kann mehrere unabhängige Apps enthalten.
+280	Deine aktuelle ChatGPT- oder Codex-Sitzung kann unterbrochen werden.
+281	Der ausgewählte Prozess wurde beendet.
+282	Tab schließen
+283	Diesen Browser-Tab schließen?
+284	Speichere zuerst deine Arbeit. Der Browser fragt eventuell nach einer Bestätigung. Nur für diesen Tab wird das Schließen angefordert.
+285	Tab wird geschlossen…
+286	Der ausgewählte Tab ist nicht mehr im Browserfenster.
+287	Der Tab ist noch offen. Prüfe, ob der Browser eine Bestätigung verlangt.
+288	Der Tab hat sich geändert oder die Schaltfläche zum Schließen ist nicht verfügbar. Prüfe den Tab im Browser.
+289	Der Tab konnte nicht überprüft werden. Sieh vor dem nächsten Versuch im Browser nach.
+290	Nur eine direkte Prüfung der Tab-Titel kann den zu schließenden Tab ermitteln. Importierte Übersichten können den Browser nicht steuern.
+291	Der Browser hat für diesen Tab keine eindeutig zuordenbare Schaltfläche zum Schließen bereitgestellt. Schließe ihn bei Bedarf selbst.
+292	Prüfe die Titel erneut, bevor du einen Tab schließt.
+293	Tab {0} in Fenster {1}
+294	Dies ist der letzte Tab im Fenster. Schließe ihn im Browser.
+295	Hier lassen sich nur Tabs mit eindeutigem Titel schließen.
